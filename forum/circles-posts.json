@@ -100,6 +100,31 @@
           "flagged": "no"
         },
         "replies": []
+      },
+      {
+        "id": "u2",
+        "icon": "fa-comment",
+        "title": "Test",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "views": "0",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "memberOnly": false,
+        "body": "Test",
+        "ai": {
+          "summary": "New journey post by dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
       }
     ]
   },
@@ -114,7 +139,7 @@
     },
     {
       "name": "dev_836623cc-cb72-4129-8457-32da8195e771.circles",
-      "dailyEarning": 120.0
+      "dailyEarning": 120
     }
   ]
 }
