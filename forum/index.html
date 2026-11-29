@@ -1677,48 +1677,14 @@
             </div>
           </div>
           <div class="join-btn-mobile-menu-divider"></div>
-          <button class="join-btn-mobile-menu-item" id="join-btn-mobile-identity" onclick="openIdentityModal(); closeJoinBtnMobileMenu();">
-            <i class="fas fa-user-edit"></i> <span>Pick a username</span>
-          </button>
-          <button class="join-btn-mobile-menu-item" onclick="exportUserData(); closeJoinBtnMobileMenu();">
-            <i class="fas fa-download"></i> <span>Export my data</span>
-          </button>
           <button class="join-btn-mobile-menu-item" onclick="showRecoverAccount(); closeJoinBtnMobileMenu();">
             <i class="fas fa-key"></i> <span>Account Recovery</span>
           </button>
         </div>
         </div>
-        <div class="user-badge" id="user-badge" onclick="toggleUserMenu()">
-          <span class="user-avatar" onclick="event.stopPropagation(); showUserIdInfo();"><i class="fas fa-user"></i></span>
-          <span class="user-name">Account</span>
-          <i class="fas fa-chevron-down user-menu-arrow"></i>
+        <div class="user-badge" id="user-badge" onclick="showUserIdInfo();">
+          <span class="user-avatar"><i class="fas fa-user"></i></span>
         </div>
-        <div class="user-menu" id="user-menu">
-          <div class="user-menu-header">
-            <span class="user-menu-avatar"><i class="fas fa-user"></i></span>
-            <div>
-              <div class="user-menu-name" id="user-menu-name">Guest Viewer</div>
-              <div class="user-menu-email" id="user-menu-email">Not signed in</div>
-              <div class="user-menu-id" id="user-menu-id" style="display:none;"></div>
-            </div>
-          </div>
-          <div class="user-id-info" id="user-id-info" style="display:none;">
-            <i class="fas fa-info-circle"></i>
-            <div>
-              <div class="user-id-info-title">Your User ID</div>
-              <div class="user-id-info-text">Save this ID — it's used for account recovery.</div>
-              <div class="user-id-info-value" id="user-id-info-value"></div>
-              <button class="user-id-info-copy" onclick="copyUserId();"><i class="fas fa-copy"></i> Copy</button>
-            </div>
-          </div>
-          <div class="user-menu-divider"></div>
-          <button class="user-menu-item" onclick="openIdentityModal(); closeUserMenu();">
-            <i class="fas fa-user-edit"></i> <span id="user-menu-identity">Set username</span>
-          </button>
-          <button class="user-menu-item" onclick="showRecoverAccount(); closeUserMenu();">
-            <i class="fas fa-key"></i> Account Recovery
-          </button>
-      </div>
     </header>
 
     <div class="mobile-search">
@@ -5163,16 +5129,8 @@
 
     // ========== JOIN BTN MOBILE MENU ==========
     function handleJoinBtnClick() {
-      // Top-right account button: show the fixed username (no picker).
-      // Always surface the user ID so it's easy to save for account recovery.
-      if (hasIdentity()) {
-        showToast('Your User ID: ' + authorName() + ' — save this for account recovery!');
-      }
-      if (window.matchMedia('(max-width: 768px)').matches) {
-        toggleJoinBtnMobileMenu();
-      } else {
-        toggleUserMenu();
-      }
+      // Top-right account button: show the user ID popup (no username/dropdown).
+      showUserIdInfoMobile();
     }
 
     function toggleJoinBtnMobileMenu() {
