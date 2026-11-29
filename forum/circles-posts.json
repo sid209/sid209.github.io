@@ -2,31 +2,6 @@
   "threads": {
     "journey": [
       {
-        "id": "e2e-post-001",
-        "icon": "fa-comment",
-        "title": "E2E test post",
-        "tags": [
-          {
-            "label": "NEW",
-            "cls": "new"
-          }
-        ],
-        "author": "dev_e2e-1111-2222-3333-4444-555555555555.circles",
-        "views": "0",
-        "time": "just now",
-        "comments": 0,
-        "likes": 0,
-        "lastReply": "dev_e2e-1111-2222-3333-4444-555555555555.circles",
-        "memberOnly": false,
-        "body": "E2E post body - will delete after test",
-        "ai": {
-          "summary": "New journey post by dev_e2e-1111-2222-3333-4444-555555555555.circles.",
-          "reply": "",
-          "flagged": "no"
-        },
-        "replies": []
-      },
-      {
         "id": "u1",
         "icon": "fa-comment",
         "title": "Test",
