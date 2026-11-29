@@ -1727,7 +1727,6 @@
             <div class="activity-actions">
               <button class="activity-cta" onclick="openComposeModal()"><i class="fas fa-pen"></i> New post</button>
               <button class="activity-link" onclick="showMyPosts()">My posts</button>
-              <button class="activity-link" onclick="exportUserData()"><i class="fas fa-download"></i> Export data</button>
             </div>
           </div>
 
@@ -5364,59 +5363,6 @@
       return base + '_' + name;
     }
 
-    function exportUserData() {
-      if (!hasIdentity()) { openIdentityModal(); return; }
-      const mine = myThreads();
-      const data = {
-        exportedAt: new Date().toISOString(),
-        profile: {
-          username: displayName,
-          isMember: isMember,
-          memberName: memberName,
-          claimedNames: claimedNames
-        },
-        stats: {
-          posts: mine.length,
-          responses: mine.reduce((s, x) => s + (x.thread.comments || 0), 0),
-          karma: userKarma(),
-          revenue: postRevenue(),
-          payoutTarget: PAYOUT_TARGET,
-          postsLeftToday: postsLeftToday()
-        },
-        userActions: userActions,
-        posts: mine.map(x => ({
-          id: x.thread.id,
-          category: x.cat,
-          title: x.thread.title,
-          body: x.thread.body,
-          author: x.thread.author,
-          views: x.thread.views,
-          likes: x.thread.likes,
-          comments: x.thread.comments,
-          bonusKarma: x.thread.bonusKarma || 0,
-          karma: calculateKarma(x.thread),
-          revenue: calculateRevenue(x.thread),
-          createdAt: x.thread.createdAt,
-          time: x.thread.time
-        })),
-        activityLog: userActivityLog,
-        limits: {
-          postLimit: (function(){ try { return JSON.parse(localStorage.getItem(userScopedKey(POST_LIMIT_KEY))); } catch(e){ return null; } })()
-        }
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'dotcircles-' + displayName + '-' + new Date().toISOString().slice(0,10) + '.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Your data has been downloaded.');
-      logActivity('data_exported', {});
-    }
-
     function logActivity(type, detail) {
       try {
         userActivityLog.push({ ts: new Date().toISOString(), type: type, detail: detail || {} });
@@ -5733,12 +5679,6 @@
           }
         }
       } catch (e) {}
-      if (hasIdentity() && myThreads().length) {
-        const mine = myThreads();
-        const responses = mine.reduce((s, x) => s + (x.thread.comments || 0), 0);
-        const earned = postRevenue();
-        showToast(`🔥 ${updateStreak()}-day streak · ${responses} responses · ${formatRevenue(earned)} of $${PAYOUT_TARGET}`);
-      }
       startLiveStats();
       // Grow the user's karma/revenue a little at a time while the app is open,
       // and repaint the post they are looking at.
