@@ -1,32 +1,6 @@
 {
   "threads": {
-    "journey": [
-      {
-        "id": "live-test-001",
-        "icon": "fa-comment",
-        "title": "Live Website Test",
-        "tags": [
-          {
-            "label": "NEW",
-            "cls": "new"
-          }
-        ],
-        "author": "dev_livetest-1111-2222-3333-4444-555555555555.circles",
-        "views": "0",
-        "time": "just now",
-        "comments": 0,
-        "likes": 0,
-        "lastReply": "dev_livetest-1111-2222-3333-4444-555555555555.circles",
-        "memberOnly": false,
-        "body": "Testing live website post + delete",
-        "ai": {
-          "summary": "New journey post by dev_livetest-1111-2222-3333-4444-555555555555.circles.",
-          "reply": "",
-          "flagged": "no"
-        },
-        "replies": []
-      }
-    ]
+    "journey": []
   },
   "earningMembers": [
     {
