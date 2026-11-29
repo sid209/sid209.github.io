@@ -1,0 +1,18 @@
+[
+  {
+    "id": "a1",
+    "username": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
+    "type": "post",
+    "details": "{}",
+    "karmaDelta": 300,
+    "createdAt": "2026-11-29T11:00:00.000Z"
+  },
+  {
+    "id": "a2",
+    "username": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
+    "type": "like",
+    "details": "{}",
+    "karmaDelta": 100,
+    "createdAt": "2026-11-29T11:00:00.000Z"
+  }
+]
