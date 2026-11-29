@@ -3436,15 +3436,6 @@
       try { applyPublishedData(JSON.parse(jsonString)); } catch (e) {}
     };
 
-    // Demo/sample earners with suggested username format (deviceId + ".circles").
-    // Real post-derived earnings are merged in below and take priority.
-    const DEMO_EARNERS = [
-      { name: 'dev_38f2725e-e362-4690-bc30-ec736100064c.circles', amount: 142.50 },
-      { name: 'dev_bf07c222-cfc9-490e-bdfb-000c9f6e9bf3.circles', amount: 131.25 },
-      { name: 'dev_836623cc-cb72-4129-8457-32da8195e771.circles', amount: 120.00 }
-    ];
-
-
     function renderForum() {
       renderCategoryGrid();
       renderFeatured();
