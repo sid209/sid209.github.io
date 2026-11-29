@@ -3769,6 +3769,9 @@
       if (catFeed) catFeed.hidden = true;
       if (title) title.textContent = 'Search results';
       if (list) { list.className = 'thread-list'; list.innerHTML = all.map(x => renderThreadItem(x.thread, x.cat, true)).join(''); }
+      // Also populate flat-threads for the flat feed view
+      const flatList = document.getElementById('flat-threads');
+      if (flatList) flatList.innerHTML = all.map(x => renderThreadItem(x.thread, x.cat, true)).join('');
       if (empty) empty.hidden = all.length !== 0;
     }
 
