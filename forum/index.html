@@ -5040,6 +5040,12 @@
         const isHidden = box.style.display === 'none';
         box.style.display = isHidden ? 'flex' : 'none';
       }
+      // Also show a toast so the user sees the ID immediately.
+      if (hasIdentity()) {
+        showToast('Your User ID: ' + name + ' — save this for account recovery!');
+      } else {
+        showToast('No user ID yet. Loading identity...', true);
+      }
     }
 
     // Mobile: show the user ID info box in the join-btn mobile menu.
@@ -5052,6 +5058,11 @@
         val.textContent = hasIdentity() ? name : 'guest_viewer';
         const isHidden = box.style.display === 'none';
         box.style.display = isHidden ? 'flex' : 'none';
+      }
+      if (hasIdentity()) {
+        showToast('Your User ID: ' + name + ' — save this for account recovery!');
+      } else {
+        showToast('No user ID yet. Loading identity...', true);
       }
     }
 
