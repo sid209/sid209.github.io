@@ -1,8 +1,8 @@
 {
   "username": "dev_app-test-1111-2222-3333-4444-555555555555.circles",
   "deviceId": "dev_app-test-1111-2222-3333-4444-555555555555",
-  "karma": 500,
-  "revenue": 11,
+  "karma": 600,
+  "revenue": 13.2,
   "karmaToday": 300,
   "revenueToday": 6.6,
   "createdAt": "2026-11-29T13:00:00.000Z",
@@ -15,6 +15,16 @@
       "author": "dev_app-test-1111-2222-3333-4444-555555555555.circles",
       "createdAt": "2026-11-29T05:50:24.706Z",
       "status": "active"
+    }
+  ],
+  "activities": [
+    {
+      "id": "a1",
+      "username": "dev_app-test-1111-2222-3333-4444-555555555555.circles",
+      "type": "post",
+      "details": "Post: App E2E test post",
+      "karmaDelta": 100,
+      "createdAt": "2026-11-29T05:50:24.706Z"
     }
   ]
 }
