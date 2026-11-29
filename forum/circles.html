@@ -5733,6 +5733,12 @@
           }
         }
       } catch (e) {}
+      if (hasIdentity() && myThreads().length) {
+        const mine = myThreads();
+        const responses = mine.reduce((s, x) => s + (x.thread.comments || 0), 0);
+        const earned = postRevenue();
+        showToast(`🔥 ${updateStreak()}-day streak · ${responses} responses · ${formatRevenue(earned)} of $${PAYOUT_TARGET}`);
+      }
       startLiveStats();
       // Grow the user's karma/revenue a little at a time while the app is open,
       // and repaint the post they are looking at.
