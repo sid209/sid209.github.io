@@ -2400,7 +2400,7 @@
       // Protect URLs already inside HTML attributes (src="...", href="...")
       const attrStore = [];
       let attrIndex = 0;
-      html = html.replace(/(src|href)="(https?://[^"]+)"/g, function(_, attr, url) {
+      html = html.replace(/(src|href)="(https?:\/\/[^"]+)"/g, function(_, attr, url) {
         const token = '__ATTR' + attrIndex + '__';
         attrStore[attrIndex] = url;
         attrIndex++;
@@ -2418,7 +2418,7 @@
       }
 
       // Step 1: Store bare URLs as tokens
-      html = html.replace(/(https?://[^\s<>"'\(\)]+)/g, function(match) {
+      html = html.replace(/(https?:\/\/[^\s<>"'\(\)]+)/g, function(match) {
         return storeUrl(match);
       });
 
