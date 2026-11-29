@@ -46,6 +46,16 @@
       "createdAt": "2026-11-29T13:00:00.000Z",
       "lastActive": "2026-11-29T05:50:03.409Z",
       "postsCount": 0
+    },
+    "dev_livetest-1111-2222-3333-4444-555555555555.circles": {
+      "username": "dev_livetest-1111-2222-3333-4444-555555555555.circles",
+      "karma": 100,
+      "revenue": 2.2,
+      "karmaToday": 100,
+      "revenueToday": 2.2,
+      "createdAt": "2026-11-29T14:00:00.000Z",
+      "lastActive": "2026-11-29T06:10:05.205Z",
+      "postsCount": 0
     }
   },
   "activities": [
@@ -89,6 +99,14 @@
       "details": "{}",
       "karmaDelta": 300,
       "createdAt": "2026-11-29T13:00:00.000Z"
+    },
+    {
+      "id": "t1",
+      "username": "dev_livetest-1111-2222-3333-4444-555555555555.circles",
+      "type": "post",
+      "details": "{}",
+      "karmaDelta": 100,
+      "createdAt": "2026-11-29T14:00:00.000Z"
     }
   ]
 }
