@@ -4421,6 +4421,15 @@
         }
       } catch (e) {}
       saveState();
+      // ===== REFERRAL PROGRAM: 100 karma on joining (new users only) =====
+      const bonusKey = 'circles_referral_bonus_' + (displayName || '').toLowerCase();
+      let bonusKarma = 0;
+      try { bonusKarma = parseInt(localStorage.getItem(bonusKey) || '0', 10) || 0; } catch (e) {}
+      if (bonusKarma === 0 && displayName && displayName !== 'guest') {
+        bonusKarma = 100;
+        try { localStorage.setItem(bonusKey, '100'); } catch (e) {}
+        showToast('🎁 Referral bonus: +100 karma for joining!');
+      }
       applyIdentityUI();
       const action = pendingIdentityAction;
       pendingIdentityAction = null;
@@ -4618,7 +4627,14 @@
     // the user's own post badges.
     function userKarma() {
       const mine = myThreads();
-      return mine.reduce((sum, x) => sum + calculateKarma(x.thread), 0);
+      let total = mine.reduce((sum, x) => sum + calculateKarma(x.thread), 0);
+      // Add referral joining bonus (100 karma for new users)
+      try {
+        const bonusKey = 'circles_referral_bonus_' + (displayName || '').toLowerCase();
+        const stored = localStorage.getItem(bonusKey);
+        if (stored) total += parseInt(stored, 10) || 0;
+      } catch (e) {}
+      return total;
     }
 
     // Revenue earned from total karma (karma * REVENUE_PER_KARMA).
@@ -5717,12 +5733,6 @@
           }
         }
       } catch (e) {}
-      if (hasIdentity() && myThreads().length) {
-        const mine = myThreads();
-        const responses = mine.reduce((s, x) => s + (x.thread.comments || 0), 0);
-        const earned = postRevenue();
-        showToast(`🔥 ${updateStreak()}-day streak · ${responses} responses · ${formatRevenue(earned)} of $${PAYOUT_TARGET}`);
-      }
       startLiveStats();
       // Grow the user's karma/revenue a little at a time while the app is open,
       // and repaint the post they are looking at.
