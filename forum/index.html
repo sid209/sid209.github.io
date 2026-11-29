@@ -246,7 +246,34 @@
       width: 26px; height: 26px; border-radius: 50%;
       display: grid; place-items: center;
       background: var(--surface-3); color: var(--text-2); font-size: 11px;
+      cursor: pointer;
     }
+    .user-avatar:hover { background: var(--border-strong); }
+
+    .user-menu-id {
+      font-size: 10.5px; color: var(--text-2); margin-top: 3px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      word-break: break-all;
+    }
+
+    .user-id-info {
+      display: flex; gap: 10px; padding: 10px 16px; background: var(--accent-soft);
+      border: 1px solid var(--accent-border); border-radius: 10px;
+    }
+    .user-id-info i { color: var(--accent); font-size: 14px; flex: none; }
+    .user-id-info > div { flex: 1; min-width: 0; }
+    .user-id-info-title { font-weight: 700; color: var(--text); font-size: 12.5px; }
+    .user-id-info-text { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+    .user-id-info-value { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
+      font-weight: 700; color: var(--accent); margin-top: 4px; word-break: break-all; }
+    .user-id-info-copy {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 8px; border: 1px solid var(--accent-border);
+      background: transparent; color: var(--accent); font-size: 11.5px; font-weight: 600;
+      cursor: pointer;
+    }
+    .user-id-info-copy:hover { background: var(--accent); color: #fff; }
+    .user-id-info-copy i { font-size: 10px; }
 
     /* ====== SHELL ====== */
     .shell {
@@ -1620,7 +1647,7 @@
         </div>
         </div>
         <div class="user-badge" id="user-badge" onclick="toggleUserMenu()">
-          <span class="user-avatar"><i class="fas fa-user"></i></span>
+          <span class="user-avatar" onclick="event.stopPropagation(); showUserIdInfo();"><i class="fas fa-user"></i></span>
           <span class="user-name">@guest_viewer</span>
           <i class="fas fa-chevron-down user-menu-arrow"></i>
         </div>
@@ -1630,11 +1657,24 @@
             <div>
               <div class="user-menu-name" id="user-menu-name">Guest Viewer</div>
               <div class="user-menu-email" id="user-menu-email">Not signed in</div>
+              <div class="user-menu-id" id="user-menu-id" style="display:none;"></div>
+            </div>
+          </div>
+          <div class="user-id-info" id="user-id-info" style="display:none;">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              <div class="user-id-info-title">Your User ID</div>
+              <div class="user-id-info-text">Save this ID — it's used for account recovery.</div>
+              <div class="user-id-info-value" id="user-id-info-value"></div>
+              <button class="user-id-info-copy" onclick="copyUserId();"><i class="fas fa-copy"></i> Copy</button>
             </div>
           </div>
           <div class="user-menu-divider"></div>
           <button class="user-menu-item" onclick="openIdentityModal(); closeUserMenu();">
             <i class="fas fa-user-edit"></i> <span id="user-menu-identity">Set username</span>
+          </button>
+          <button class="user-menu-item" onclick="showRecoverAccount(); closeUserMenu();">
+            <i class="fas fa-key"></i> Account Recovery
           </button>
       </div>
     </header>
@@ -4427,6 +4467,12 @@
       if (menuName) menuName.textContent = escapeHtml(name);
       if (menuEmail) menuEmail.textContent = 'Local account';
       if (menuIdentity) { menuIdentity.textContent = 'Account'; menuIdentity.parentElement.style.display = 'none'; }
+      const menuId = document.getElementById('user-menu-id');
+      if (menuId) {
+        const id = hasIdentity() ? name : '';
+        menuId.textContent = id;
+        menuId.style.display = id ? 'block' : 'none';
+      }
       if (mobileMenuName) mobileMenuName.textContent = escapeHtml(name);
       if (mobileMenuEmail) mobileMenuEmail.textContent = 'Local account';
       if (mobileIdentity) mobileIdentity.style.display = 'none';
@@ -4949,6 +4995,35 @@
         const isOpen = badge.classList.toggle('open');
         menu.classList.toggle('open', isOpen);
       }
+    }
+
+    // Show the user ID info box when clicking the avatar.
+    function showUserIdInfo() {
+      const box = document.getElementById('user-id-info');
+      const val = document.getElementById('user-id-info-value');
+      const name = authorName();
+      if (box && val) {
+        val.textContent = hasIdentity() ? name : 'guest_viewer';
+        const isHidden = box.style.display === 'none';
+        box.style.display = isHidden ? 'flex' : 'none';
+      }
+    }
+
+    // Copy the current user ID to the clipboard.
+    function copyUserId() {
+      const name = authorName();
+      if (!name || name === 'guest' || name === 'guest_viewer') {
+        showToast('No user ID to copy.', true); return;
+      }
+      navigator.clipboard.writeText(name).then(() => {
+        showToast('User ID copied: ' + name);
+      }).catch(() => {
+        // Fallback for older browsers.
+        const ta = document.createElement('textarea');
+        ta.value = name; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('User ID copied: ' + name);
+      });
     }
 
     function closeUserMenu() {
