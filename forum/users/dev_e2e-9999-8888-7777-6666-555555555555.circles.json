@@ -7,16 +7,7 @@
   "revenueToday": 8.8,
   "createdAt": "2026-11-29T11:00:00.000Z",
   "lastActive": "2026-11-29T05:03:15.440Z",
-  "posts": [
-    {
-      "id": "e2e-post-fixed-001",
-      "category": "journey",
-      "title": "E2E fixed post",
-      "author": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
-      "createdAt": "2026-11-29T05:09:00.586Z",
-      "status": "active"
-    }
-  ],
+  "posts": [],
   "activities": [
     {
       "id": "a1",
