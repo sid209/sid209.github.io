@@ -249,10 +249,10 @@
     .user-avatar {
       width: 26px; height: 26px; border-radius: 50%;
       display: grid; place-items: center;
-      background: var(--surface-3); color: var(--text-2); font-size: 11px;
+      background: var(--accent-soft); color: var(--accent); font-size: 11px;
       cursor: pointer;
     }
-    .user-avatar:hover { background: var(--border-strong); }
+    .user-avatar:hover { background: var(--accent); color: #fff; }
 
     .user-menu-id {
       font-size: 10.5px; color: var(--text-2); margin-top: 3px;
@@ -1282,6 +1282,20 @@
     }
     .modal-link:hover { background: var(--accent-soft); }
 
+    .user-id-popup-value {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 16px; font-weight: 700; color: var(--accent);
+      padding: 14px; background: var(--accent-soft); border: 1px solid var(--accent-border);
+      border-radius: 10px; text-align: center; word-break: break-all;
+      margin-bottom: 14px;
+    }
+    .user-id-popup-warning {
+      display: flex; gap: 10px; padding: 12px 14px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px;
+      font-size: 12px; color: var(--text-2); line-height: 1.5;
+    }
+    .user-id-popup-warning i { color: #e8a33d; flex: none; margin-top: 2px; }
+
     .identity-divider {
       display: flex; align-items: center; gap: 10px;
       margin: 16px 0; color: var(--text-3); font-size: 12px;
@@ -1676,7 +1690,7 @@
         </div>
         <div class="user-badge" id="user-badge" onclick="toggleUserMenu()">
           <span class="user-avatar" onclick="event.stopPropagation(); showUserIdInfo();"><i class="fas fa-user"></i></span>
-          <span class="user-name">@guest_viewer</span>
+          <span class="user-name">Account</span>
           <i class="fas fa-chevron-down user-menu-arrow"></i>
         </div>
         <div class="user-menu" id="user-menu">
@@ -2025,6 +2039,32 @@
         <input type="text" class="field-input" id="recover-name" placeholder="Enter your user ID (dev_…​.circles)" autocomplete="off" maxlength="64">
         <button class="modal-submit" onclick="recoverAccount()">
           <i class="fas fa-sign-in-alt"></i> Recover
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== USER ID POPUP MODAL ========== -->
+  <div class="modal-overlay" id="userid-modal" onclick="if(event.target===this) closeUserIdModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-id-card"></i> Your User ID</h2>
+          <p>Save this ID — it's used for account recovery.</p>
+        </div>
+        <button class="modal-close" onclick="closeUserIdModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="user-id-popup-value" id="userid-popup-value"></div>
+        <div class="user-id-popup-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span>Write this down or copy it somewhere safe. You'll need it to recover your account if you switch devices or lose your data.</span>
+        </div>
+        <button class="modal-submit" onclick="copyUserId();">
+          <i class="fas fa-copy"></i> Copy User ID
+        </button>
+        <button class="modal-link" onclick="showRecoverAccount(); closeUserIdModal();">
+          <i class="fas fa-key"></i> Recover Account
         </button>
       </div>
     </div>
@@ -5031,24 +5071,16 @@
       }
     }
 
-    // Show the user ID info box when clicking the avatar.
+    // Show the user ID popup when clicking the avatar.
     function showUserIdInfo() {
-      const menu = document.getElementById('user-menu');
-      const badge = document.getElementById('user-badge');
-      // Open the user menu if it's currently closed so the ID info is visible.
-      if (menu && !menu.classList.contains('open')) {
-        if (badge) badge.classList.add('open');
-        if (menu) menu.classList.add('open');
-      }
-      const box = document.getElementById('user-id-info');
-      const val = document.getElementById('user-id-info-value');
       const name = authorName();
-      if (box && val) {
+      const popup = document.getElementById('userid-modal');
+      const val = document.getElementById('userid-popup-value');
+      if (popup && val) {
         val.textContent = hasIdentity() ? name : 'guest_viewer';
-        const isHidden = box.style.display === 'none';
-        box.style.display = isHidden ? 'flex' : 'none';
+        popup.classList.add('active');
+        document.body.style.overflow = 'hidden';
       }
-      // Also show a toast so the user sees the ID immediately.
       if (hasIdentity()) {
         showToast('Your User ID: ' + name + ' — save this for account recovery!');
       } else {
@@ -5056,16 +5088,20 @@
       }
     }
 
-    // Mobile: show the user ID info box in the join-btn mobile menu.
+    function closeUserIdModal() {
+      const m = document.getElementById('userid-modal');
+      if (m) { m.classList.remove('active'); document.body.style.overflow = ''; }
+    }
+
+    // Mobile: show the user ID popup when clicking the avatar.
     function showUserIdInfoMobile() {
-      const menu = document.getElementById('join-btn-mobile-menu');
-      const box = document.getElementById('join-btn-mobile-id-info');
-      const val = document.getElementById('join-btn-mobile-id-value');
       const name = authorName();
-      if (box && val) {
+      const popup = document.getElementById('userid-modal');
+      const val = document.getElementById('userid-popup-value');
+      if (popup && val) {
         val.textContent = hasIdentity() ? name : 'guest_viewer';
-        const isHidden = box.style.display === 'none';
-        box.style.display = isHidden ? 'flex' : 'none';
+        popup.classList.add('active');
+        document.body.style.overflow = 'hidden';
       }
       if (hasIdentity()) {
         showToast('Your User ID: ' + name + ' — save this for account recovery!');
@@ -5283,7 +5319,7 @@
     // revenue popup removed
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeIdentityModal(); closeComposeModal(); }
+      if (e.key === 'Escape') { closeIdentityModal(); closeComposeModal(); closeUserIdModal(); closeRecoverModal(); }
     });
 
     // ==================== LOCAL PERSISTENCE ====================
