@@ -6,6 +6,16 @@
       "karma": 0,
       "createdAt": "2026-11-28T23:27:16.075109",
       "lastActive": "2026-11-28T23:27:16.075380"
+    },
+    "dev_e2e-9999-8888-7777-6666-555555555555.circles": {
+      "username": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
+      "karma": 500,
+      "revenue": 11,
+      "karmaToday": 400,
+      "revenueToday": 8.8,
+      "createdAt": "2026-11-29T11:00:00.000Z",
+      "lastActive": "2026-11-29T05:03:15.440Z",
+      "postsCount": 0
     }
   },
   "activities": [
@@ -17,6 +27,22 @@
       "details": "{}",
       "karmaDelta": 0,
       "createdAt": "2026-11-28T23:27:16.097394"
+    },
+    {
+      "id": "a1",
+      "username": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
+      "type": "post",
+      "details": "{}",
+      "karmaDelta": 300,
+      "createdAt": "2026-11-29T11:00:00.000Z"
+    },
+    {
+      "id": "a2",
+      "username": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
+      "type": "like",
+      "details": "{}",
+      "karmaDelta": 100,
+      "createdAt": "2026-11-29T11:00:00.000Z"
     }
   ]
 }
