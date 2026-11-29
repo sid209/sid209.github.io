@@ -1554,6 +1554,24 @@
         font-size: 16px; outline: none;
       }
       .mobile-search input:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .search-suggestions {
+        position: absolute; top: calc(100% + 4px); left: 12px; right: 12px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height: 300px; overflow-y: auto;
+        z-index: 100; display: none;
+      }
+      .search-suggestions.open { display: block; }
+      .search-suggestion-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px; color: var(--text);
+        border-bottom: 1px solid var(--border);
+      }
+      .search-suggestion-item:last-child { border-bottom: none; }
+      .search-suggestion-item:hover { background: var(--surface-2); }
+      .search-suggestion-icon { font-size: 14px; color: var(--accent); width: 20px; text-align: center; }
+      .search-suggestion-text { flex: 1; font-size: 14px; }
+      .search-suggestion-category { font-size: 11px; color: var(--text-3); text-transform: uppercase; }
+      .search-suggestions-empty { padding: 16px; text-align: center; color: var(--text-3); font-size: 13px; }
 
       .shell { grid-template-columns: minmax(0, 1fr); }
 
@@ -1695,6 +1713,7 @@
     <div class="mobile-search">
       <i class="fas fa-magnifying-glass"></i>
       <input type="search" id="search-input-mobile" placeholder="Search Dot Circles" autocomplete="off" oninput="syncSearch(this.value)" aria-label="Search">
+      <div class="search-suggestions" id="search-suggestions-mobile"></div>
     </div>
 
     <div class="shell">
@@ -5167,13 +5186,19 @@
       if (menu) menu.classList.remove('open');
     }
 
-    // Close user menu when clicking outside
+    // Close user menu and search suggestions when clicking outside
     document.addEventListener('click', e => {
       const badge = document.getElementById('user-badge');
       const menu = document.getElementById('user-menu');
       if (badge && menu && !badge.contains(e.target) && !menu.contains(e.target)) {
         badge.classList.remove('open');
         menu.classList.remove('open');
+      }
+      const suggestions = document.getElementById('search-suggestions-mobile');
+      const mobInput = document.getElementById('search-input-mobile');
+      if (suggestions && suggestions.classList.contains('open') && !suggestions.contains(e.target) && mobInput !== e.target) {
+        suggestions.classList.remove('open');
+        suggestions.innerHTML = '';
       }
     });
 
@@ -5576,6 +5601,52 @@
       if (desk && desk.value !== value) desk.value = value;
       if (mob && mob.value !== value) mob.value = value;
       filterThreads(value);
+      showSearchSuggestions(value);
+    }
+
+    function showSearchSuggestions(query) {
+      const suggestionsEl = document.getElementById('search-suggestions-mobile');
+      if (!suggestionsEl) return;
+      
+      const q = (query || '').trim().toLowerCase();
+      if (!q) {
+        suggestionsEl.classList.remove('open');
+        suggestionsEl.innerHTML = '';
+        return;
+      }
+
+      const matches = collectThreads().filter(({ cat, thread }) => {
+        const hay = `${thread.title} ${thread.author} ${CAT_LABELS[cat] || ''}`.toLowerCase();
+        return hay.includes(q);
+      }).slice(0, 8);
+
+      if (matches.length === 0) {
+        suggestionsEl.innerHTML = '<div class="search-suggestions-empty">No results for "<span style="font-weight:600">' + escapeHtml(query) + '</span>"</div>';
+        suggestionsEl.classList.add('open');
+        return;
+      }
+
+      suggestionsEl.innerHTML = matches.map(({ cat, thread }) => `
+        <button class="search-suggestion-item" onclick="selectSearchSuggestion('${escapeHtml(cat)}', '${escapeHtml(thread.id)}')" type="button">
+          <i class="fas ${thread.icon || 'fa-comments'} search-suggestion-icon"></i>
+          <div>
+            <div class="search-suggestion-text">${escapeHtml(thread.title)}</div>
+            <span class="search-suggestion-category">${CAT_LABELS[cat] || cat}</span>
+          </div>
+        </button>
+      `).join('');
+      suggestionsEl.classList.add('open');
+    }
+
+    function selectSearchSuggestion(cat, id) {
+      const mob = document.getElementById('search-input-mobile');
+      const desk = document.getElementById('search-input');
+      if (mob) mob.value = '';
+      if (desk) desk.value = '';
+      const suggestionsEl = document.getElementById('search-suggestions-mobile');
+      if (suggestionsEl) { suggestionsEl.classList.remove('open'); suggestionsEl.innerHTML = ''; }
+      filterThreads('');
+      openPost(cat, id);
     }
 
     // ==================== GAMES ====================
