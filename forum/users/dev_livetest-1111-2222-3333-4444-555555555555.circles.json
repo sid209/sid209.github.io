@@ -7,16 +7,7 @@
   "revenueToday": 2.2,
   "createdAt": "2026-11-29T14:00:00.000Z",
   "lastActive": "2026-11-29T06:10:05.205Z",
-  "posts": [
-    {
-      "id": "live-test-001",
-      "category": "journey",
-      "title": "Live Website Test",
-      "author": "dev_livetest-1111-2222-3333-4444-555555555555.circles",
-      "createdAt": "2026-11-29T06:10:11.806Z",
-      "status": "active"
-    }
-  ],
+  "posts": [],
   "activities": [
     {
       "id": "a1",
