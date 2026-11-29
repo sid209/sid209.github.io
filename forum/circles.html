@@ -3765,8 +3765,8 @@
         return hay.includes(searchTerm);
       });
       if (grid) grid.hidden = true;
-      if (flat) flat.hidden = true;
-      if (catFeed) catFeed.hidden = false;
+      if (flat) flat.hidden = false;
+      if (catFeed) catFeed.hidden = true;
       if (title) title.textContent = 'Search results';
       if (list) { list.className = 'thread-list'; list.innerHTML = all.map(x => renderThreadItem(x.thread, x.cat, true)).join(''); }
       if (empty) empty.hidden = all.length !== 0;
@@ -3841,7 +3841,7 @@
             <button type="button" class="submit-btn" style="background:var(--surface-2);color:var(--text);" onclick="toggleGifPicker()">
               <i class="fas fa-face-smile"></i> GIF
             </button>
-            <button class="submit-btn" onclick="submitReply('${category}', '${id}')">
+            <button class="submit-btn" id="reply-submit-btn" onclick="submitReply('${category}', '${id}')">
               <i class="fas fa-paper-plane"></i> Respond
             </button>
           </div>
