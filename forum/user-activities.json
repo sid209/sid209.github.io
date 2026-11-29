@@ -39,13 +39,13 @@
     },
     "dev_app-test-1111-2222-3333-4444-555555555555.circles": {
       "username": "dev_app-test-1111-2222-3333-4444-555555555555.circles",
-      "karma": 500,
-      "revenue": 11,
+      "karma": 600,
+      "revenue": 13.2,
       "karmaToday": 300,
       "revenueToday": 6.6,
       "createdAt": "2026-11-29T13:00:00.000Z",
       "lastActive": "2026-11-29T05:50:03.409Z",
-      "postsCount": 0
+      "postsCount": 1
     }
   },
   "activities": [
