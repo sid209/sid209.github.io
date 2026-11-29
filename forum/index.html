@@ -5124,6 +5124,10 @@
     // ========== JOIN BTN MOBILE MENU ==========
     function handleJoinBtnClick() {
       // Top-right account button: show the fixed username (no picker).
+      // Always surface the user ID so it's easy to save for account recovery.
+      if (hasIdentity()) {
+        showToast('Your User ID: ' + authorName() + ' — save this for account recovery!');
+      }
       if (window.matchMedia('(max-width: 768px)').matches) {
         toggleJoinBtnMobileMenu();
       } else {
