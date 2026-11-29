@@ -2012,6 +2012,28 @@
     </div>
   </div>
 
+  <!-- ========== USER ID POPUP MODAL ========== -->
+  <div class="modal-overlay" id="userid-modal" onclick="if(event.target===this) closeUserIdModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-id-card"></i> Your User ID</h2>
+          <p>Save this ID — it's used for account recovery.</p>
+        </div>
+        <button class="modal-close" onclick="closeUserIdModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="user-id-popup-value" id="userid-popup-value"></div>
+        <button class="modal-submit" onclick="copyUserId(); closeUserIdModal();">
+          <i class="fas fa-copy"></i> Copy User ID
+        </button>
+        <button class="modal-link" onclick="showRecoverAccount(); closeUserIdModal();">
+          <i class="fas fa-key"></i> Recover Account
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ========== COMPOSE MODAL ========== -->
   <div class="modal-overlay" id="compose-modal" onclick="if(event.target===this) closeComposeModal()">
     <div class="modal">
@@ -4309,6 +4331,11 @@
       pendingIdentityAction = null;
     }
 
+    function closeUserIdModal() {
+      const m = document.getElementById('userid-modal');
+      if (m) { m.classList.remove('active'); document.body.style.overflow = ''; }
+    }
+
     // Auto-generate + lock identity to Android device binding (deviceId + ".circles").
     function applyAndroidIdentity() {
       let autoUser = null;
@@ -5013,23 +5040,27 @@
       }
     }
 
-    // Show the user ID as a toast when clicking the avatar (no popup).
+    // Show the user ID popup when clicking the avatar.
     function showUserIdInfo() {
       const name = authorName();
-      if (hasIdentity()) {
-        showToast('Your User ID: ' + name + ' — save this for account recovery!');
-      } else {
-        showToast('No user ID yet. Loading identity...', true);
+      const popup = document.getElementById('userid-modal');
+      const val = document.getElementById('userid-popup-value');
+      if (popup && val) {
+        val.textContent = hasIdentity() ? name : 'guest_viewer';
+        popup.classList.add('active');
+        document.body.style.overflow = 'hidden';
       }
     }
 
-    // Mobile: show the user ID as a toast when clicking the avatar (no popup).
+    // Mobile: show the user ID popup when clicking the avatar.
     function showUserIdInfoMobile() {
       const name = authorName();
-      if (hasIdentity()) {
-        showToast('Your User ID: ' + name + ' — save this for account recovery!');
-      } else {
-        showToast('No user ID yet. Loading identity...', true);
+      const popup = document.getElementById('userid-modal');
+      const val = document.getElementById('userid-popup-value');
+      if (popup && val) {
+        val.textContent = hasIdentity() ? name : 'guest_viewer';
+        popup.classList.add('active');
+        document.body.style.overflow = 'hidden';
       }
     }
 
@@ -5234,7 +5265,7 @@
     // revenue popup removed
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeIdentityModal(); closeComposeModal(); closeRecoverModal(); }
+      if (e.key === 'Escape') { closeIdentityModal(); closeComposeModal(); closeUserIdModal(); closeRecoverModal(); }
     });
 
     // ==================== LOCAL PERSISTENCE ====================
