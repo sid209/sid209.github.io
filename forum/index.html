@@ -275,6 +275,17 @@
     .user-id-info-copy:hover { background: var(--accent); color: #fff; }
     .user-id-info-copy i { font-size: 10px; }
 
+    .join-btn-mobile-menu-id {
+      font-size: 10.5px; color: var(--text-2); margin-top: 3px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      word-break: break-all;
+    }
+    .join-btn-mobile-id-info {
+      display: flex; gap: 10px; margin: 0 12px 12px; padding: 10px; background: var(--accent-soft);
+      border: 1px solid var(--accent-border); border-radius: 10px;
+    }
+    .join-btn-mobile-id-info i { color: var(--accent); font-size: 14px; flex: none; }
+    .join-btn-mobile-id-info > div { flex: 1; min-width: 0; }
     /* ====== SHELL ====== */
     .shell {
       display: grid;
@@ -1631,10 +1642,20 @@
           </button>
           <div class="join-btn-mobile-menu" id="join-btn-mobile-menu">
           <div class="join-btn-mobile-menu-header">
-            <span class="join-btn-mobile-menu-avatar"><i class="fas fa-user"></i></span>
+            <span class="join-btn-mobile-menu-avatar" onclick="event.stopPropagation(); showUserIdInfoMobile();"><i class="fas fa-user"></i></span>
             <div>
               <div class="join-btn-mobile-menu-name" id="join-btn-mobile-menu-name">Guest Viewer</div>
               <div class="join-btn-mobile-menu-email" id="join-btn-mobile-menu-email">Not signed in</div>
+              <div class="join-btn-mobile-menu-id" id="join-btn-mobile-menu-id" style="display:none;"></div>
+            </div>
+          </div>
+          <div class="join-btn-mobile-id-info" id="join-btn-mobile-id-info" style="display:none;">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              <div class="user-id-info-title">Your User ID</div>
+              <div class="user-id-info-text">Save this ID — it's used for account recovery.</div>
+              <div class="user-id-info-value" id="join-btn-mobile-id-value"></div>
+              <button class="user-id-info-copy" onclick="copyUserId();"><i class="fas fa-copy"></i> Copy</button>
             </div>
           </div>
           <div class="join-btn-mobile-menu-divider"></div>
@@ -4476,6 +4497,12 @@
       if (mobileMenuName) mobileMenuName.textContent = escapeHtml(name);
       if (mobileMenuEmail) mobileMenuEmail.textContent = 'Local account';
       if (mobileIdentity) mobileIdentity.style.display = 'none';
+      const mobileMenuId = document.getElementById('join-btn-mobile-menu-id');
+      if (mobileMenuId) {
+        const id = hasIdentity() ? name : '';
+        mobileMenuId.textContent = id;
+        mobileMenuId.style.display = id ? 'block' : 'none';
+      }
 
       document.querySelectorAll('.join-btn').forEach(btn => {
         btn.classList.toggle('is-member', isMember);
@@ -4999,8 +5026,28 @@
 
     // Show the user ID info box when clicking the avatar.
     function showUserIdInfo() {
+      const menu = document.getElementById('user-menu');
+      const badge = document.getElementById('user-badge');
+      // Open the user menu if it's currently closed so the ID info is visible.
+      if (menu && !menu.classList.contains('open')) {
+        if (badge) badge.classList.add('open');
+        if (menu) menu.classList.add('open');
+      }
       const box = document.getElementById('user-id-info');
       const val = document.getElementById('user-id-info-value');
+      const name = authorName();
+      if (box && val) {
+        val.textContent = hasIdentity() ? name : 'guest_viewer';
+        const isHidden = box.style.display === 'none';
+        box.style.display = isHidden ? 'flex' : 'none';
+      }
+    }
+
+    // Mobile: show the user ID info box in the join-btn mobile menu.
+    function showUserIdInfoMobile() {
+      const menu = document.getElementById('join-btn-mobile-menu');
+      const box = document.getElementById('join-btn-mobile-id-info');
+      const val = document.getElementById('join-btn-mobile-id-value');
       const name = authorName();
       if (box && val) {
         val.textContent = hasIdentity() ? name : 'guest_viewer';
