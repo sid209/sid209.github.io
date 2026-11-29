@@ -102,6 +102,31 @@
         "replies": []
       },
       {
+        "id": "e2e-post-fixed-001",
+        "icon": "fa-comment",
+        "title": "E2E fixed post",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
+        "views": "0",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_e2e-9999-8888-7777-6666-555555555555.circles",
+        "memberOnly": false,
+        "body": "E2E post body - testing fix for B-1 write persistence",
+        "ai": {
+          "summary": "New journey post by dev_e2e-9999-8888-7777-6666-555555555555.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
+      },
+      {
         "id": "u1",
         "icon": "fa-comment",
         "title": "Test",
