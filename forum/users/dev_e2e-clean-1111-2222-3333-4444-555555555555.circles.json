@@ -1,8 +1,8 @@
 {
   "username": "dev_e2e-clean-1111-2222-3333-4444-555555555555.circles",
   "deviceId": "dev_e2e-clean-1111-2222-3333-4444-555555555555",
-  "karma": 200,
-  "revenue": 4.4,
+  "karma": 300,
+  "revenue": 6.6,
   "karmaToday": 200,
   "revenueToday": 4.4,
   "createdAt": "2026-11-29T12:00:00.000Z",
@@ -15,6 +15,16 @@
       "author": "dev_e2e-clean-1111-2222-3333-4444-555555555555.circles",
       "createdAt": "2026-11-29T05:11:33.307Z",
       "status": "active"
+    }
+  ],
+  "activities": [
+    {
+      "id": "a1",
+      "username": "dev_e2e-clean-1111-2222-3333-4444-555555555555.circles",
+      "type": "post",
+      "details": "Post: Clean test post",
+      "karmaDelta": 100,
+      "createdAt": "2026-11-29T05:11:33.307Z"
     }
   ]
 }
