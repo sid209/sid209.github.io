@@ -7,5 +7,14 @@
   "revenueToday": 0,
   "createdAt": "2026-11-29T10:00:00.000Z",
   "lastActive": "2026-11-29T04:57:09.595Z",
-  "posts": []
+  "posts": [
+    {
+      "id": "e2e-post-001",
+      "category": "journey",
+      "title": "E2E test post",
+      "author": "dev_e2e-1111-2222-3333-4444-555555555555.circles",
+      "createdAt": "2026-11-29T04:57:44.942Z",
+      "status": "active"
+    }
+  ]
 }
