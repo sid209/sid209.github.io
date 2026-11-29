@@ -2,6 +2,31 @@
   "threads": {
     "journey": [
       {
+        "id": "app-post-001",
+        "icon": "fa-comment",
+        "title": "App E2E test post",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_app-test-1111-2222-3333-4444-555555555555.circles",
+        "views": "0",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_app-test-1111-2222-3333-4444-555555555555.circles",
+        "memberOnly": false,
+        "body": "Testing post persistence through worker",
+        "ai": {
+          "summary": "New journey post by dev_app-test-1111-2222-3333-4444-555555555555.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
+      },
+      {
         "id": "u1",
         "icon": "fa-comment",
         "title": "Test",
