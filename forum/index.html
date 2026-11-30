@@ -4278,6 +4278,8 @@
       if (!t) return true;
       if (t.test === true || t.isTest === true) return true;
       if (t.title === 'Karma Booster reward') return true;
+      const title = (t.title || '').trim().toLowerCase();
+      if (title === 'test' || title === 'test post') return true;
       return false;
     }
 
