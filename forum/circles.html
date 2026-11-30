@@ -1661,8 +1661,14 @@
     }
   </style>
   <script>
+    // Redirect desktop web users to "Get the App" page (app is mobile-only)
     (function () {
       try {
+        var inApp = window.AndroidPostQueue || window.AndroidData || window.AndroidActivity;
+        if (!inApp && window.innerWidth > 768) {
+          window.location.replace('get-app.html');
+          return;
+        }
         var t = localStorage.getItem('circles_theme') || 'light';
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
@@ -1742,16 +1748,6 @@
               <i class="fas fa-bolt"></i> <span id="activity-text">Activity: just now</span>
             </div>
           </div>
-
-          <!-- Desktop-only: prompt to get the mobile app -->
-          <a href="get-app.html" class="get-app-banner desktop-only" style="display:none;">
-            <span class="get-app-icon"><i class="fas fa-mobile-screen-button"></i></span>
-            <span class="get-app-text">
-              <strong>Get the Dot Circles app</strong>
-              <span>Faster, native Android experience with push notifications</span>
-            </span>
-            <span class="get-app-arrow"><i class="fas fa-chevron-right"></i></span>
-          </a>
 
           <div class="activity-card" id="activity-card">
             <div class="activity-head">
