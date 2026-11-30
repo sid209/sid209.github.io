@@ -1,8 +1,8 @@
 {
   "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
   "deviceId": "",
-  "karma": 100,
-  "revenue": 2.2,
+  "karma": 200,
+  "revenue": 4.4,
   "karmaToday": 0,
   "revenueToday": 0,
   "createdAt": "2026-11-29T23:37:06.162Z",
@@ -33,6 +33,14 @@
       "details": "Post: Test",
       "karmaDelta": 100,
       "createdAt": "2026-11-30T03:04:29.487Z"
+    },
+    {
+      "id": "a2",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post",
+      "details": "Post: Eminem is just bad now",
+      "karmaDelta": 100,
+      "createdAt": "2026-11-30T18:30:18.491Z"
     }
   ]
 }
