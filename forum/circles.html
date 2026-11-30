@@ -1345,23 +1345,19 @@
     }
     .payout-info-notice i { color: var(--accent); flex: none; margin-top: 1px; }
 
-    /* ====== TOAST ====== */
-    .toast {
-      position: fixed; left: 50%; bottom: 26px; z-index: 200;
+    /* ====== IN-APP MESSAGE (replaces floating toast) ====== */
+    .app-message {
       display: flex; align-items: center; gap: 9px;
-      max-width: calc(100vw - 24px);
-      padding: 10px 16px;
+      margin: 10px 16px; padding: 11px 16px;
       background: var(--surface);
       border: 1px solid var(--border-strong); border-radius: 10px;
       box-shadow: var(--shadow-md);
-      font-size: 12.5px;
-      opacity: 0; pointer-events: none;
-      transform: translate(-50%, 14px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      font-size: 12.5px; color: var(--text);
     }
-
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-    .toast i { color: var(--green); font-size: 13px; }
+    .app-message[hidden] { display: none; }
+    .app-message.app-message-error { border-color: #d93025; }
+    .app-message i { color: var(--green); font-size: 13px; }
+    .app-message.app-message-error i { color: #d93025; }
 
     /* revenue popup removed */
 
@@ -1457,7 +1453,6 @@
       --ad-h: 0px;             /* no bottom ad banner */
     }
 
-    .toast { bottom: calc(26px + var(--ad-h)); }
 
     @media (min-width: 769px) { .compose-fab { display: none; } .games-topbar-btn { display: grid; } .user-badge { display: flex; } .join-btn-wrapper { display: none; } }    .compose-fab {
       position: fixed; right: 18px; z-index: 80;
@@ -1474,8 +1469,6 @@
       :root {
         --ad-h: 0px;
       }
-
-      .toast { bottom: calc(78px + var(--ad-h) + env(safe-area-inset-bottom)); }
 
       body { overscroll-behavior-y: none; }
 
@@ -2169,7 +2162,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toast-text">Success</span></div>
+  <div class="app-message" id="app-message" role="status" aria-live="polite" hidden></div>
   <!-- revenue popup removed -->
 
   <script>
@@ -5252,20 +5245,22 @@
       openPost(circle, newThread.id);
     }
 
-    // ==================== TOAST ====================
+    // ==================== IN-APP MESSAGE (replaces toast) ====================
     let toastTimer;
     function showToast(message, isError) {
-      const toast = document.getElementById('toast');
-      const text = document.getElementById('toast-text');
-      const icon = toast.querySelector('i');
-      text.textContent = message;
-      icon.className = isError ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
-      icon.style.color = isError ? '#d93025' : '#0f9d58';
-      toast.style.borderColor = isError ? '#d93025' : '';
-      toast.classList.add('show');
+      const el = document.getElementById('app-message');
+      if (!el) return;
+      el.innerHTML = (isError
+        ? '<i class="fas fa-exclamation-circle"></i> '
+        : '<i class="fas fa-check-circle"></i> ')
+        + escapeHtml(message);
+      el.classList.toggle('app-message-error', !!isError);
+      el.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+      toastTimer = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 3500);
     }
+    // Expose for native Android bridges (in-page message instead of Android toast).
+    window.showToast = showToast;
 
     // revenue popup removed
 
