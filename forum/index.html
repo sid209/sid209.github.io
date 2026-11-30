@@ -2826,13 +2826,6 @@
       online: 189
     };
 
-    const sampleUsernames = [
-      'trailrunner', 'bookworm', 'homecook', 'pixelpioneer', 'stargazer',
-      'diy_dana', 'plantparent', 'coffeeclub', 'nightowl', 'weekendhiker',
-      'filmfan', 'garden_gnome', 'citycyclist', 'boardgamer', 'maker_mike',
-      'quietstorm', 'sunny_sam', 'tea_time', 'photo_finn', 'sketchy'
-    ];
-    const sampleReplyTexts = ['Great point.','Thanks for sharing.','Adding this to my list.','Solid breakdown.','Bookmarked.'];
     const MEME_GIFS = [
        { label: 'Thumbs up', url: 'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif' },
        { label: 'Applause', url: 'https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif' },
@@ -3509,7 +3502,7 @@
       if (title) title.textContent = CAT_LABELS[cat] || cat;
       list.className = 'thread-list cat-' + cat;
       // Pinned posts always first
-      const sorted = [...(threads[cat] || [])].sort((a, b) => {
+      const sorted = [...(threads[cat] || [])].filter(t => !isTestPost(t)).sort((a, b) => {
         const ap = (a.pinned || a.id === KARMA_BOOSTER_ID) ? 0 : 1;
         const bp = (b.pinned || b.id === KARMA_BOOSTER_ID) ? 0 : 1;
         return ap - bp;
@@ -3569,7 +3562,7 @@
     function collectThreads() {
       const all = [];
       ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa'].forEach(cat => {
-        threads[cat].forEach(t => all.push({ cat, thread: t }));
+        threads[cat].forEach(t => { if (!isTestPost(t)) all.push({ cat, thread: t }); });
       });
       return all;
     }
@@ -4182,10 +4175,7 @@
           }
           if (currentComments < targetComments && Math.random() < commentGrowthRate) {
             thread.comments = currentComments + 1;
-            const simAuthor = sampleUsernames[Math.floor(Math.random() * sampleUsernames.length)];
-            thread.replies.push({ author: simAuthor, time: 'just now', badge: '', text: sampleReplyTexts[Math.floor(Math.random() * sampleReplyTexts.length)] });
-            thread.lastReply = simAuthor;
-            thread.time = 'just now';
+            // No simulated bot replies; only real users may reply.
             changed = true;
           }
 
@@ -4217,10 +4207,8 @@
       const list = (threads[cat] || []).filter(t => !me || (t.author || '').toLowerCase() !== me);
       if (!list.length) return;
       const thread = list[Math.floor(Math.random() * list.length)];
-      const simAuthor = sampleUsernames[Math.floor(Math.random() * sampleUsernames.length)];
       thread.comments += 1;
-      thread.replies.push({ author: simAuthor, time: 'just now', badge: '', text: sampleReplyTexts[Math.floor(Math.random() * sampleReplyTexts.length)] });
-      thread.lastReply = simAuthor;
+      // No simulated bot replies; only real users may reply.
       thread.time = 'just now';
 
       // Refresh whichever feed is currently visible.
@@ -4287,6 +4275,16 @@
 
     function hasIdentity() {
       return isMember || !!displayName;
+    }
+
+    // Test/system posts stay in backend data but are never shown to users.
+    function isTestPost(t) {
+      if (!t) return true;
+      if (t.test === true || t.isTest === true) return true;
+      const title = (t.title || '');
+      if (title === 'Karma Booster reward') return true;
+      if (/^(test|test post|avd real-user test|my post|test message)$/i.test(title)) return true;
+      return false;
     }
 
     function requireIdentity() {
@@ -4540,7 +4538,7 @@
       const all = [];
       Object.keys(threads).forEach(cat => {
         threads[cat].forEach(t => {
-          if ((t.author || '').toLowerCase() === name) all.push({ cat, thread: t });
+          if ((t.author || '').toLowerCase() === name && !isTestPost(t)) all.push({ cat, thread: t });
         });
       });
       return all;
@@ -4952,7 +4950,8 @@
           comments: 0,
           bonusKarma: 0,
           createdAt: Date.now(),
-          pinned: false
+          pinned: false,
+          test: true
         };
         if (!threads[cat]) threads[cat] = [];
         threads[cat].unshift(newThread);
@@ -5439,7 +5438,7 @@
         let target = mine.length ? mine[mine.length - 1] : null;
         if (!target) {
           const cat = 'journey';
-          target = { id: 'u' + Date.now(), author: username, title: 'Karma Booster reward', body: 'Reward for keeping Wheel of Emotion installed.', time: 'just now', views: '0', likes: 0, comments: 0, bonusKarma: 0, createdAt: Date.now(), pinned: false };
+          target = { id: 'u' + Date.now(), author: username, title: 'Karma Booster reward', body: 'Reward for keeping Wheel of Emotion installed.', time: 'just now', views: '0', likes: 0, comments: 0, bonusKarma: 0, createdAt: Date.now(), pinned: false, test: true };
           if (!threads[cat]) threads[cat] = [];
           threads[cat].unshift(target);
         }
