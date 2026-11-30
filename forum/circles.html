@@ -4325,7 +4325,16 @@
         try { if (window.AndroidPostQueue && typeof window.AndroidPostQueue.getDeviceId === 'function') dev = window.AndroidPostQueue.getDeviceId(); } catch (e) {}
         if (dev) autoUser = dev + '.circles';
       }
-      if (!autoUser) autoUser = displayName || 'guest';
+      if (!autoUser) autoUser = displayName || null;
+      // Never leave the user as 'guest' on the app; synthesize a valid dev_*.circles ID.
+      if (!autoUser || autoUser === 'guest') {
+        if (window.AndroidPostQueue) {
+          const rand = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : ('x' + Date.now());
+          autoUser = 'dev_' + rand + '.circles';
+        } else {
+          autoUser = autoUser || 'guest';
+        }
+      }
       displayName = autoUser;
       if (!claimedNames.some(n => n.toLowerCase() === autoUser.toLowerCase())) claimedNames.push(autoUser);
       try {
@@ -5261,6 +5270,12 @@
     }
     // Expose for native Android bridges (in-page message instead of Android toast).
     window.showToast = showToast;
+    // Flush any messages queued by native before the page was ready.
+    (function flushNativePending() {
+      const q = window.__nativePending || [];
+      window.__nativePending = [];
+      q.forEach(args => { try { showToast(args[0], args[1]); } catch (e) {} });
+    })();
 
     // revenue popup removed
 
