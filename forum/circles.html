@@ -4534,7 +4534,7 @@
       const all = [];
       Object.keys(threads).forEach(cat => {
         threads[cat].forEach(t => {
-          if ((t.author || '').toLowerCase() === name) all.push({ cat, thread: t });
+          if ((t.author || '').toLowerCase() === name && !isTestPost(t)) all.push({ cat, thread: t });
         });
       });
       return all;
