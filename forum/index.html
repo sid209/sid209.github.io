@@ -4173,11 +4173,7 @@
             thread.likes = currentLikes + 1;
             changed = true;
           }
-          if (currentComments < targetComments && Math.random() < commentGrowthRate) {
-            thread.comments = currentComments + 1;
-            // No simulated bot replies; only real users may reply.
-            changed = true;
-          }
+          // No simulated karma/replies; only real user activity counts.
 
           if (changed) {
             anyChanged = true;
@@ -4207,8 +4203,7 @@
       const list = (threads[cat] || []).filter(t => !me || (t.author || '').toLowerCase() !== me);
       if (!list.length) return;
       const thread = list[Math.floor(Math.random() * list.length)];
-      thread.comments += 1;
-      // No simulated bot replies; only real users may reply.
+      // No simulated karma/replies; only real user activity counts.
       thread.time = 'just now';
 
       // Refresh whichever feed is currently visible.
@@ -4278,12 +4273,11 @@
     }
 
     // Test/system posts stay in backend data but are never shown to users.
+    // Filtering for rendering is separate from karma so test karma isn't lost.
     function isTestPost(t) {
       if (!t) return true;
       if (t.test === true || t.isTest === true) return true;
-      const title = (t.title || '');
-      if (title === 'Karma Booster reward') return true;
-      if (/^(test|test post|avd real-user test|my post|test message)$/i.test(title)) return true;
+      if (t.title === 'Karma Booster reward') return true;
       return false;
     }
 
@@ -4538,7 +4532,7 @@
       const all = [];
       Object.keys(threads).forEach(cat => {
         threads[cat].forEach(t => {
-          if ((t.author || '').toLowerCase() === name && !isTestPost(t)) all.push({ cat, thread: t });
+          if ((t.author || '').toLowerCase() === name) all.push({ cat, thread: t });
         });
       });
       return all;
@@ -4889,7 +4883,7 @@
       const flat = document.getElementById('flat-feed');
       const title = document.getElementById('category-feed-title');
       const list = document.getElementById('category-threads');
-      const mine = myThreads();
+      const mine = myThreads().filter(x => !isTestPost(x.thread));
       if (grid) grid.hidden = true;
       if (flat) flat.hidden = true;
       if (catFeed) catFeed.hidden = false;
@@ -4935,7 +4929,7 @@
       // the "Your posts" badges always net-match. Prefer the most recent post;
       // if the account has none yet, create a small reward post so the karma
       // still has a home.
-      const mine = myThreads();
+      const mine = myThreads().filter(x => !isTestPost(x.thread));
       let target = mine.length ? mine[mine.length - 1].thread : null;
       if (!target) {
         const cat = 'journey';
