@@ -2,10 +2,9 @@
   "users": {
     "dev_3f28b31d-560f-47be-b10d-f8ba0eeeaabb.circles": {
       "username": "dev_3f28b31d-560f-47be-b10d-f8ba0eeeaabb.circles",
-      "deviceId": "dev_3f28b31d-560f-47be-b10d-f8ba0eeeaabb",
-      "karma": 0,
-      "createdAt": "2026-11-28T23:27:16.075109",
-      "lastActive": "2026-11-28T23:27:16.075380"
+      "karma": 100,
+      "revenue": 2.2,
+      "postsCount": 0
     },
     "dev_d69397d9-2355-407d-8638-47c754e28f6e.circles": {
       "username": "dev_d69397d9-2355-407d-8638-47c754e28f6e.circles",
