@@ -22,5 +22,69 @@
     "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
     "karmaDelta": 0,
     "createdAt": "2026-11-29T23:42:58.757789"
+  },
+  {
+    "id": "u1",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "post_deleted",
+    "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T08:39:54.740140"
+  },
+  {
+    "id": "u2",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "post_deleted",
+    "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T08:49:42.301374"
+  },
+  {
+    "id": "u3",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "post_created",
+    "details": "{\"id\":\"u1796008862387\",\"title\":\"Eminem is just bad now\",\"category\":\"music\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T08:51:02.399446"
+  },
+  {
+    "id": "u4",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "post_deleted",
+    "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T12:19:21.754241"
+  },
+  {
+    "id": "u5",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "reply_posted",
+    "details": "{\"postId\":\"karma-booster\",\"category\":\"testers\",\"self\":false}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T14:09:07.314337"
+  },
+  {
+    "id": "u6",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "booster_claimed",
+    "details": "{\"reward\":50}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T14:09:07.327494"
+  },
+  {
+    "id": "u7",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "post_shared",
+    "details": "{\"id\":\"karma-booster\",\"category\":\"testers\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T14:24:57.703702"
+  },
+  {
+    "id": "u8",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "report",
+    "details": "{}",
+    "karmaDelta": 0,
+    "createdAt": "2026-11-30T23:12:02.952529"
   }
 ]
