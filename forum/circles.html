@@ -5542,10 +5542,9 @@
     // becomes the base content for all visitors. It ships empty so the request
     // always succeeds; fill in a category to publish posts server-side.
     // Works over http/https; silently skipped on file://.
-    // Remote published posts win by id; local-only (queued) posts are preserved.
-    // Merge published (remote) + local without duplicating a post and without
-    // losing karma/activity on the post. Remote is source of truth, but we
-    // never discard local bonusKarma/karma/replies/activities.
+    // Local dashboard data is the source of truth; remote only fills in posts
+    // the local dashboard does not have. Remote values never overwrite local
+    // karma/activity/revenue.
     function mergeKarmaInto(target, src) {
       if (!target || !src) return;
       target.bonusKarma = Math.max(Number(target.bonusKarma || 0), Number(src.bonusKarma || 0));
@@ -5577,25 +5576,31 @@
           const body = String(t.body || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
           return ((t.author || '').toLowerCase()) + '||' + (t.title || '') + '||' + body;
         }
-        function insertDedupe(t) {
-          if (!t || isTestPost(t)) return;
+        function alreadyHave(t) {
+          if (!t) return null;
           const k = t.id != null ? t.id : null;
-          // 1) match by id
-          if (k != null && ids.has(k)) {
-            const target = out.find(x => x && x.id === k);
-            if (target) { mergeKarmaInto(target, t); }
-            return;
-          }
-          // 2) match by identical content (author + title + body)
+          if (k != null && ids.has(k)) return out.find(x => x && x.id === k);
           const ck = contentKey(t);
-          const dup = out.find(x => x && contentKey(x) === ck);
-          if (dup) { mergeKarmaInto(dup, t); return; }
-          // 3) brand new
-          out.push(t);
-          if (k != null) ids.add(k);
+          return out.find(x => x && contentKey(x) === ck);
         }
-        remote.forEach(insertDedupe);   // dedupe remote itself
-        local.forEach(insertDedupe);     // merge local in, dedupe vs remote
+        // 1) Local dashboard data is the source of truth — add it first, as-is.
+        //    Remote values never overwrite local karma/views/likes/comments.
+        local.forEach(t => {
+          if (!t || isTestPost(t)) return;
+          if (alreadyHave(t)) return;
+          out.push(t);
+          const k = t.id != null ? t.id : null;
+          if (k != null) ids.add(k);
+        });
+        // 2) Remote only fills in posts the local dashboard does not have.
+        //    Never merge remote values into local posts.
+        remote.forEach(t => {
+          if (!t || isTestPost(t)) return;
+          if (alreadyHave(t)) return;
+          out.push(t);
+          const k = t.id != null ? t.id : null;
+          if (k != null) ids.add(k);
+        });
         threads[cat] = out.filter(t => !isTestPost(t));
       });
     }
