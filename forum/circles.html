@@ -4676,6 +4676,40 @@
       } catch (e) {}
     }
 
+    // On every page load, push the current user's local engagement (karma/views/likes/comments)
+    // for all their posts back to the server. This corrects any stale server data from
+    // posts created before the sync was added, and guarantees the website always matches
+    // the app. Uses /sync-posts (batch) so one request covers all posts.
+    async function syncAllPostsToServer() {
+      if (!hasIdentity()) return;
+      const author = authorName();
+      const posts = [];
+      for (const cat of Object.keys(threads || {})) {
+        (threads[cat] || []).forEach(t => {
+          if (!t || isTestPost(t)) return;
+          if ((t.author || '').toLowerCase() !== author.toLowerCase()) return;
+          posts.push({
+            category: cat,
+            id: t.id,
+            author: t.author,
+            views: parseCount(t.views),
+            likes: number(t.likes, 0),
+            comments: number(t.comments, 0),
+            karma: number(calculateKarma(t), 0),
+            bonusKarma: number(t.bonusKarma, 0)
+          });
+        });
+      }
+      if (!posts.length) return;
+      try {
+        fetch(WORKER_URL + '/sync-posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ author, posts })
+        }).catch(e => {});
+      } catch (e) {}
+    }
+
     function accruePostEngagement() {
       const now = Date.now();
       const engagementKey = userScopedKey(ENGAGEMENT_KEY);
@@ -5727,6 +5761,9 @@
     (async function init() {
       loadState();
       await loadPublishedPosts();
+      // Push this user's local engagement to the server so stale server data
+      // (karma/views/likes = 0 from before the sync was added) is corrected.
+      await syncAllPostsToServer();
       // Hybrid: ask Android to fetch latest posts/earning-members from GitHub (async, silent).
       try {
         if (window.AndroidData && typeof window.AndroidData.fetchPublishedPosts === 'function') {
