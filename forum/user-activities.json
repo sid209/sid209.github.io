@@ -79,12 +79,12 @@
     },
     "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles": {
       "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
-      "karma": 400,
-      "revenue": 8.8,
+      "karma": 0,
+      "revenue": 0,
       "karmaToday": 0,
       "revenueToday": 0,
       "createdAt": "2026-11-29T23:37:06.162Z",
-      "lastActive": "2026-11-29T23:37:06.162Z",
+      "lastActive": "2026-12-01T01:07:12.009Z",
       "postsCount": 1
     },
     "dev_90ccd731-87e5-4092-8503-e13ef8e237ec.circles": {
@@ -181,6 +181,46 @@
       "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
       "karmaDelta": 0,
       "createdAt": "2026-11-29T23:42:58.757789"
+    },
+    {
+      "id": "u4",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post_deleted",
+      "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T12:19:21.754241"
+    },
+    {
+      "id": "u5",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "reply_posted",
+      "details": "{\"postId\":\"karma-booster\",\"category\":\"testers\",\"self\":false}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T14:09:07.314337"
+    },
+    {
+      "id": "u6",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "booster_claimed",
+      "details": "{\"reward\":50}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T14:09:07.327494"
+    },
+    {
+      "id": "u7",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post_shared",
+      "details": "{\"id\":\"karma-booster\",\"category\":\"testers\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T14:24:57.703702"
+    },
+    {
+      "id": "u8",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "report",
+      "details": "{}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T23:12:02.952529"
     }
   ]
 }
