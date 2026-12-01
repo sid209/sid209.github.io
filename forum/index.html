@@ -2774,6 +2774,9 @@
       return parseFloat(s) || 0;
     }
 
+    // Coerce to finite number with default (matches worker `number`). Used in engagement sync.
+    function number(v, d) { const n = Number(v); return Number.isFinite(n) ? n : d; }
+
     // Karma keeps sub-unit precision so a post's karma can creep upward
     // through the day instead of jumping once a whole point has accrued.
     function calculateKarma(thread) {
@@ -4651,14 +4654,17 @@
     // website sees current values. Uses fetch() so it works on the website too,
     // not just inside the Android WebView. Falls back to the Android bridge.
     function submitEngagementToServer(category, postId, author, views, likes, comments, karma, bonusKarma) {
-      const payload = JSON.stringify({
-        category, id: postId, author,
-        views: parseCount(views), likes: number(likes, 0), comments: number(comments, 0),
-        karma: number(karma, 0), bonusKarma: number(bonusKarma, 0)
-      });
+      let payload;
+      try {
+        payload = JSON.stringify({
+          category, id: postId, author,
+          views: parseCount(views), likes: number(likes, 0), comments: number(comments, 0),
+          karma: number(karma, 0), bonusKarma: number(bonusKarma, 0)
+        });
+      } catch (e) { payload = null; }
       // 1) fetch to worker (works on website + Android)
       try {
-        fetch(WORKER_URL + '/engagement', {
+        if (payload) fetch(WORKER_URL + '/engagement', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: payload
@@ -4681,32 +4687,36 @@
     // posts created before the sync was added, and guarantees the website always matches
     // the app. Uses /sync-posts (batch) so one request covers all posts.
     async function syncAllPostsToServer() {
-      if (!hasIdentity()) return;
-      const author = authorName();
-      const posts = [];
-      for (const cat of Object.keys(threads || {})) {
-        (threads[cat] || []).forEach(t => {
-          if (!t || isTestPost(t)) return;
-          if ((t.author || '').toLowerCase() !== author.toLowerCase()) return;
-          posts.push({
-            category: cat,
-            id: t.id,
-            author: t.author,
-            views: parseCount(t.views),
-            likes: number(t.likes, 0),
-            comments: number(t.comments, 0),
-            karma: number(calculateKarma(t), 0),
-            bonusKarma: number(t.bonusKarma, 0)
-          });
-        });
-      }
-      if (!posts.length) return;
       try {
-        fetch(WORKER_URL + '/sync-posts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ author, posts })
-        }).catch(e => {});
+        if (!hasIdentity()) return;
+        const author = authorName();
+        const posts = [];
+        for (const cat of Object.keys(threads || {})) {
+          (threads[cat] || []).forEach(t => {
+            try {
+              if (!t || isTestPost(t)) return;
+              if ((t.author || '').toLowerCase() !== author.toLowerCase()) return;
+              posts.push({
+                category: cat,
+                id: t.id,
+                author: t.author,
+                views: parseCount(t.views),
+                likes: number(t.likes, 0),
+                comments: number(t.comments, 0),
+                karma: number(calculateKarma(t), 0),
+                bonusKarma: number(t.bonusKarma, 0)
+              });
+            } catch (e) {}
+          });
+        }
+        if (!posts.length) return;
+        try {
+          fetch(WORKER_URL + '/sync-posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ author, posts })
+          }).catch(e => {});
+        } catch (e) {}
       } catch (e) {}
     }
 
@@ -5768,7 +5778,7 @@
       await loadPublishedPosts();
       // Push this user's local engagement to the server so stale server data
       // (karma/views/likes = 0 from before the sync was added) is corrected.
-      await syncAllPostsToServer();
+      try { await syncAllPostsToServer(); } catch (e) {}
       // Hybrid: ask Android to fetch latest posts/earning-members from GitHub (async, silent).
       try {
         if (window.AndroidData && typeof window.AndroidData.fetchPublishedPosts === 'function') {
