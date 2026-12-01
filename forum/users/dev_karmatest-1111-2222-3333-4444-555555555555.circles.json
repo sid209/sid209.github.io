@@ -8,5 +8,8 @@
   "referralBonus": 100,
   "createdAt": "2026-12-01T03:29:17.510Z",
   "lastActive": "2026-12-01T03:29:17.510Z",
-  "posts": []
+  "posts": [],
+  "banned": true,
+  "bannedAt": "2026-12-01T03:29:53.342Z",
+  "bannedReason": "test"
 }
