@@ -101,7 +101,9 @@
           <th>User ID</th>
           <th>Revenue ($)</th>
           <th>Posts</th>
+          <th>Status</th>
           <th>Last Active</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody id="users-body"></tbody>
@@ -206,15 +208,53 @@ async function loadUsers() {
   table.style.display = 'table';
   users.forEach(u => {
     const tr = document.createElement('tr');
+    if (u.banned) tr.style.background = '#3d0a0a';
+    const banBtn = u.banned
+      ? `<button class="btn btn-primary btn-sm" onclick="unbanUser('${escapeHtml(u.username)}')" title="Unban"><i class="fas fa-user-check"></i> Unban</button>`
+      : `<button class="btn btn-sm" style="background:#d97706;color:#fff;" onclick="banUser('${escapeHtml(u.username)}')" title="Ban"><i class="fas fa-user-slash"></i> Ban</button>`;
     tr.innerHTML = `
       <td class="karma-col">${u.karma}</td>
       <td>${escapeHtml(u.username)}</td>
-      <td>$${u.revenue.toFixed(2)}</td>
+      <td>$${(u.revenue || 0).toFixed(2)}</td>
       <td>${u.postsCount}</td>
+      <td>${u.banned ? '<span class="badge" style="background:#d93025;">BANNED</span>' : '<span class="badge" style="background:#2e7d32;">active</span>'}</td>
       <td>${escapeHtml(u.lastActive || '-')}</td>
+      <td>
+        <button class="btn btn-primary btn-sm" onclick="recomputeKarma('${escapeHtml(u.username)}')" title="Recompute karma from real posts"><i class="fas fa-calculator"></i></button>
+        ${banBtn}
+        <button class="btn btn-danger btn-sm" onclick="deleteUser('${escapeHtml(u.username)}')" title="Delete account"><i class="fas fa-trash"></i></button>
+      </td>
     `;
     body.appendChild(tr);
   });
+}
+
+// ---------- User management ----------
+async function banUser(username) {
+  if (!confirm(`Ban user "${username}"? Their posts will be removed and karma frozen.`)) return;
+  const j = await api('/admin/ban-user', { method: 'POST', body: { userId: username, banned: true } });
+  if (!j.ok) { showMsg('Ban failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg(`Banned ${username} (${j.removedPosts || 0} post(s) removed)`);
+  loadUsers(); loadPosts(); loadStats();
+}
+async function unbanUser(username) {
+  const j = await api('/admin/ban-user', { method: 'POST', body: { userId: username, banned: false } });
+  if (!j.ok) { showMsg('Unban failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg(`Unbanned ${username}`);
+  loadUsers(); loadStats();
+}
+async function deleteUser(username) {
+  if (!confirm(`PERMANENTLY delete user account "${username}"? This removes their shard, activities, posts, and aggregate entry. Cannot be undone.`)) return;
+  const j = await api('/admin/delete-user', { method: 'POST', body: { userId: username } });
+  if (!j.ok) { showMsg('Delete user failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg(`Deleted ${username} (${j.removedPosts || 0} post(s) removed)`);
+  loadUsers(); loadPosts(); loadStats();
+}
+async function recomputeKarma(username) {
+  const j = await api('/admin/recompute-karma', { method: 'POST', body: { userId: username } });
+  if (!j.ok) { showMsg('Recompute failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg(`Recomputed karma for ${username}: ${j.karma} (posts ${j.postKarma} + activity ${j.activityKarma} + referral ${j.referralBonus})`);
+  loadUsers(); loadStats();
 }
 
 // ---------- Dedupe ----------
