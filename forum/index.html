@@ -5484,21 +5484,30 @@
         if (!Array.isArray(data.threads[cat])) return;
         const remote = data.threads[cat];
         const local = Array.isArray(threads[cat]) ? threads[cat] : [];
-        const out = remote.slice();
-        const ids = new Set(out.filter(t => t && t.id != null).map(t => t.id));
-        local.forEach(t => {
-          if (!t) return;
-          if (isTestPost(t)) return; // never surface test posts
+        const out = [];                 // dedupe target list
+        const ids = new Set();
+        function contentKey(t) {
+          return ((t.author || '').toLowerCase()) + '||' + (t.title || '') + '||' + (t.body || '');
+        }
+        function insertDedupe(t) {
+          if (!t || isTestPost(t)) return;
           const k = t.id != null ? t.id : null;
-          const dupById = k != null && ids.has(k);
-          const dupByContent = remote.find(r =>
-            r && (r.author || '').toLowerCase() === (t.author || '').toLowerCase()
-            && r.title === t.title && r.body === t.body);
-          if (dupById) { const target = out.find(x => x && x.id === k); mergeKarmaInto(target, t); return; }
-          if (dupByContent) { mergeKarmaInto(dupByContent, t); return; }
+          // 1) match by id
+          if (k != null && ids.has(k)) {
+            const target = out.find(x => x && x.id === k);
+            if (target) { mergeKarmaInto(target, t); }
+            return;
+          }
+          // 2) match by identical content (author + title + body)
+          const ck = contentKey(t);
+          const dup = out.find(x => x && contentKey(x) === ck);
+          if (dup) { mergeKarmaInto(dup, t); return; }
+          // 3) brand new
           out.push(t);
           if (k != null) ids.add(k);
-        });
+        }
+        remote.forEach(insertDedupe);   // dedupe remote itself
+        local.forEach(insertDedupe);     // merge local in, dedupe vs remote
         threads[cat] = out.filter(t => !isTestPost(t));
       });
     }
