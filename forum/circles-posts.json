@@ -51,6 +51,31 @@
           "flagged": "no"
         },
         "replies": []
+      },
+      {
+        "id": "u3",
+        "icon": "fa-comment",
+        "title": "Eminem is just bad now",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "views": "0",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "memberOnly": false,
+        "body": "I used to love em songs but now i think the songs are not only bad I think Eminem has lost his ear for good music",
+        "ai": {
+          "summary": "New music post by dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
       }
     ]
   },
