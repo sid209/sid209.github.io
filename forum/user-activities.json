@@ -1,11 +1,5 @@
 {
   "users": {
-    "dev_3f28b31d-560f-47be-b10d-f8ba0eeeaabb.circles": {
-      "username": "dev_3f28b31d-560f-47be-b10d-f8ba0eeeaabb.circles",
-      "karma": 100,
-      "revenue": 2.2,
-      "postsCount": 0
-    },
     "dev_d69397d9-2355-407d-8638-47c754e28f6e.circles": {
       "username": "dev_d69397d9-2355-407d-8638-47c754e28f6e.circles",
       "karma": 0,
@@ -58,15 +52,6 @@
     }
   },
   "activities": [
-    {
-      "id": "u1",
-      "username": "dev_3f28b31d-560f-47be-b10d-f8ba0eeeaabb.circles",
-      "deviceId": "dev_3f28b31d-560f-47be-b10d-f8ba0eeeaabb",
-      "type": "user_created",
-      "details": "{}",
-      "karmaDelta": 0,
-      "createdAt": "2026-11-28T23:27:16.097394"
-    },
     {
       "id": "u2",
       "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
