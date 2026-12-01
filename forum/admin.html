@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dot Circles — Admin Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f0f0f; color: #eee; padding: 20px; }
+  h1 { font-size: 1.5rem; margin-bottom: 20px; color: #ff8c00; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+  .stat-card { background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 15px; text-align: center; }
+  .stat-card .value { font-size: 1.75rem; font-weight: bold; color: #00d4ff; }
+  .stat-card .label { font-size: 0.85rem; color: #aaa; margin-top: 4px; }
+  .section { background: #1a1a1a; border: 1px solid #333; border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+  .section-header { background: #252525; padding: 15px 20px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
+  .section-title { font-size: 1.1rem; font-weight: 600; color: #fff; }
+  .section-title i { color: #ff8c00; margin-right: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+  th { background: #252525; color: #00d4ff; font-size: 0.85rem; text-transform: uppercase; }
+  tr:hover { background: #222; }
+  .btn { display: inline-block; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; text-decoration: none; }
+  .btn-primary { background: #00d4ff; color: #000; }
+  .btn-primary:hover { background: #33e0ff; }
+  .btn-danger { background: #d93025; color: #fff; }
+  .btn-danger:hover { background: #e5483d; }
+  .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; background: #333; color: #fff; }
+  .badge-high { background: #ff8c00; }
+  .msg { margin-top: 10px; padding: 10px; border-radius: 6px; font-size: 0.9rem; display: none; }
+  .msg-success { background: #0a3d0a; color: #6fcf6f; border: 1px solid #2e7d32; }
+  .msg-error { background: #3d0a0a; color: #cf6f6f; border: 1px solid #7d2e2e; }
+  .empty { text-align: center; padding: 40px; color: #666; }
+  .refresh-btn { margin-left: 15px; }
+  .action-col { width: 120px; }
+  .karma-col { width: 80px; }
+  .views-col { width: 70px; }
+  @media (max-width: 768px) { table { font-size: 0.85rem; } th, td { padding: 8px 10px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1><i class="fas fa-user-shield"></i> Dot Circles — Admin Dashboard</h1>
+
+  <div id="msg" class="msg"></div>
+
+  <!-- Stats -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><i class="fas fa-chart-pie"></i> Overview</span>
+      <button class="btn btn-primary btn-sm refresh-btn" onclick="loadStats()"><i class="fas fa-refresh"></i> Refresh</button>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card"><div class="value" id="stat-posts">-</div><div class="label">Total Posts</div></div>
+      <div class="stat-card"><div class="value" id="stat-users">-</div><div class="label">Total Users</div></div>
+      <div class="stat-card"><div class="value" id="stat-karma">-</div><div class="label">Total Karma</div></div>
+      <div class="stat-card"><div class="value" id="stat-revenue">-</div><div class="label">Total Revenue ($)</div></div>
+      <div class="stat-card"><div class="value" id="stat-views">-</div><div class="label">Total Views</div></div>
+      <div class="stat-card"><div class="value" id="stat-cats">-</div><div class="label">Categories</div></div>
+    </div>
+  </div>
+
+  <!-- Posts -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><i class="fas fa-list"></i> All Posts</span>
+      <button class="btn btn-primary btn-sm refresh-btn" onclick="loadPosts()"><i class="fas fa-refresh"></i> Refresh</button>
+      <button class="btn btn-primary btn-sm" onclick="dedupePosts()"><i class="fas fa-broom"></i> Dedupe</button>
+    </div>
+    <div id="posts-loading" style="padding: 15px;">Loading posts...</div>
+    <table id="posts-table">
+      <thead>
+        <tr>
+          <th class="karma-col">Karma</th>
+          <th class="views-col">Views</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Category</th>
+          <th class="action-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="posts-body"></tbody>
+    </table>
+    <div id="posts-empty" class="empty" style="display:none;">No posts found.</div>
+  </div>
+
+  <!-- Users -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><i class="fas fa-users"></i> All Users</span>
+      <button class="btn btn-primary btn-sm refresh-btn" onclick="loadUsers()"><i class="fas fa-refresh"></i> Refresh</button>
+    </div>
+    <div id="users-loading" style="padding: 15px;">Loading users...</div>
+    <table id="users-table">
+      <thead>
+        <tr>
+          <th class="karma-col">Karma</th>
+          <th>User ID</th>
+          <th>Revenue ($)</th>
+          <th>Posts</th>
+          <th>Last Active</th>
+        </tr>
+      </thead>
+      <tbody id="users-body"></tbody>
+    </table>
+    <div id="users-empty" class="empty" style="display:none;">No users found.</div>
+  </div>
+</div>
+
+<script>
+const WORKER = 'https://dotcircles-proxy.dotcircles-proxy.workers.dev';
+const msgEl = document.getElementById('msg');
+
+function showMsg(text, type) {
+  msgEl.textContent = text;
+  msgEl.className = 'msg ' + (type === 'error' ? 'msg-error' : 'msg-success');
+  msgEl.style.display = 'block';
+  setTimeout(() => { msgEl.style.display = 'none'; }, 5000);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(WORKER + path, {
+    method: opts.method || 'GET',
+    headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  return res.json();
+}
+
+// ---------- Stats ----------
+async function loadStats() {
+  const j = await api('/admin/stats');
+  if (!j.ok) { showMsg('Stats failed: ' + (j.error || 'unknown'), 'error'); return; }
+  const s = j.stats;
+  document.getElementById('stat-posts').textContent = s.totalPosts;
+  document.getElementById('stat-users').textContent = s.totalUsers;
+  document.getElementById('stat-karma').textContent = s.totalKarma;
+  document.getElementById('stat-revenue').textContent = s.totalUserRevenue;
+  document.getElementById('stat-views').textContent = s.totalViews;
+  document.getElementById('stat-cats').textContent = s.categories;
+}
+
+// ---------- Posts ----------
+async function loadPosts() {
+  const loading = document.getElementById('posts-loading');
+  const table = document.getElementById('posts-table');
+  const empty = document.getElementById('posts-empty');
+  const body = document.getElementById('posts-body');
+  loading.style.display = 'block';
+  table.style.display = 'none';
+  empty.style.display = 'none';
+  body.innerHTML = '';
+
+  const j = await api('/admin/posts');
+  loading.style.display = 'none';
+  if (!j.ok) { showMsg('Posts failed: ' + (j.error || 'unknown'), 'error'); return; }
+  const posts = j.posts || [];
+  if (!posts.length) { empty.style.display = 'block'; return; }
+  table.style.display = 'table';
+  posts.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="karma-col">${p.karma}</td>
+      <td class="views-col">${p.views}</td>
+      <td>${escapeHtml(p.title)}</td>
+      <td>${escapeHtml(p.author)}</td>
+      <td>${escapeHtml(p.category)}</td>
+      <td class="action-col">
+        <button class="btn btn-danger btn-sm" onclick="deletePost('${escapeHtml(p.category)}', '${escapeHtml(p.id)}', '${escapeHtml(p.title)}')" title="Delete post">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+      </td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+async function deletePost(cat, postId, title) {
+  if (!confirm(`Delete post "${title}"? This cannot be undone.`)) return;
+  const j = await api('/admin/delete', { method: 'POST', body: { category: cat, postId } });
+  if (!j.ok) { showMsg('Delete failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg(`Deleted "${title}" (${j.removed} post(s))`);
+  loadPosts();
+  loadStats();
+}
+
+// ---------- Users ----------
+async function loadUsers() {
+  const loading = document.getElementById('users-loading');
+  const table = document.getElementById('users-table');
+  const empty = document.getElementById('users-empty');
+  const body = document.getElementById('users-body');
+  loading.style.display = 'block';
+  table.style.display = 'none';
+  empty.style.display = 'none';
+  body.innerHTML = '';
+
+  const j = await api('/admin/users');
+  loading.style.display = 'none';
+  if (!j.ok) { showMsg('Users failed: ' + (j.error || 'unknown'), 'error'); return; }
+  const users = j.users || [];
+  if (!users.length) { empty.style.display = 'block'; return; }
+  table.style.display = 'table';
+  users.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="karma-col">${u.karma}</td>
+      <td>${escapeHtml(u.username)}</td>
+      <td>$${u.revenue.toFixed(2)}</td>
+      <td>${u.postsCount}</td>
+      <td>${escapeHtml(u.lastActive || '-')}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+// ---------- Dedupe ----------
+async function dedupePosts() {
+  if (!confirm('Run server-side deduplication? This will collapse duplicate posts and merge karma.')) return;
+  const j = await api('/dedupe', { method: 'GET' });
+  if (!j.ok) { showMsg('Dedupe failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg(`Dedupe complete: ${j.removedDuplicates} duplicate(s) removed`);
+  loadPosts();
+  loadStats();
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ---------- Init ----------
+loadStats();
+loadPosts();
+loadUsers();
+</script>
+</body>
+</html>
