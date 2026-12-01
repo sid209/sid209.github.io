@@ -4706,6 +4706,18 @@
         mine.forEach(({ thread }) => {
           thread.views = parseCount(thread.views) + share;
         });
+        // Push engagement updates to the server so the website sees current karma/views/likes
+        try {
+          if (window.AndroidPostQueue && typeof window.AndroidPostQueue.submitEngagement === 'function') {
+            mine.forEach(({ thread }) => {
+              window.AndroidPostQueue.submitEngagement(
+                thread.category, thread.id, thread.author,
+                parseCount(thread.views), thread.likes || 0, thread.comments || 0,
+                calculateKarma(thread), thread.bonusKarma || 0
+              );
+            });
+          }
+        } catch (e) {}
         saveState();
       }
 
@@ -5232,6 +5244,16 @@
       };
 
       threads[circle].unshift(newThread);
+      // Push initial engagement values to the server so the website sees them
+      try {
+        if (window.AndroidPostQueue && typeof window.AndroidPostQueue.submitEngagement === 'function') {
+          window.AndroidPostQueue.submitEngagement(
+            circle, newThread.id, newThread.author,
+            parseCount(newThread.views), newThread.likes || 0, newThread.comments || 0,
+            calculateKarma(newThread), newThread.bonusKarma || 0
+          );
+        }
+      } catch (e) {}
       recordPostToday();
       logActivity('post_created', { id: newThread.id, title: title, category: circle });
       categoryCounts[circle] += 1;
