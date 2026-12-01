@@ -1739,7 +1739,7 @@
             </div>
             <div class="payout-progress" aria-label="Payout progress">
               <div class="payout-track"><span id="payout-fill"></span></div>
-              <span class="payout-label" id="payout-text">$0.00 of $80 payout</span>
+              <span class="payout-label" id="payout-text">$0.00 karma-derived revenue</span>
             </div>
             
             <div class="activity-actions">
@@ -1754,8 +1754,8 @@
               <span class="pinned-title">Karma, Revenue &amp; Payout Information</span>
             </div>
             <ul class="pinned-rules">
-              <li><strong>Karma</strong> = Views + Likes + Engagement by the user. Karma is converted into revenue earned.</li>
-              <li><strong>Payout</strong> is $80 minimum.</li>
+              <li><strong>Karma</strong> = Views + Likes + Engagement by the user. Karma is converted into a karma-derived revenue estimate (karma &times; 0.022).</li>
+              <li><strong>Payout</strong>: this app does not process real-money payouts. Any payout details you enter are stored on your device only.</li>
               <li><strong>Posting limit</strong> = 3 new posts per day. Interactions are unlimited.</li>
             </ul>
           </div>
@@ -2133,14 +2133,14 @@
       <div class="modal-header">
         <div>
           <h2><i class="fas fa-dollar-sign"></i> Payout Information</h2>
-          <p>Enter your details to receive payouts when you reach the $80 minimum.</p>
+          <p>This app does not process real-money payouts. Details below are stored on your device only.</p>
         </div>
         <button class="modal-close" onclick="closePayoutInfoModal()"><i class="fas fa-times"></i></button>
       </div>
       <div class="modal-body">
         <div class="payout-info-notice">
           <i class="fas fa-info-circle"></i>
-          <span>Payouts are processed automatically once you reach the <strong>$80 minimum</strong>. Make sure your details are correct below.</span>
+          <span>No real-money payout is processed by this app. Anything you enter here is stored on your device only.</span>
         </div>
         <label class="field-label" for="payout-email">Email for payout notifications</label>
         <input type="email" class="field-input" id="payout-email" placeholder="you@example.com" autocomplete="email" required>
@@ -2156,7 +2156,7 @@
         <label class="field-label" for="payout-notes">Notes (optional)</label>
         <textarea class="field-input field-textarea" id="payout-notes" placeholder="Any special instructions, tax info, etc." rows="3"></textarea>
         <button class="modal-submit" onclick="submitPayoutInfo()">
-          <i class="fas fa-paper-plane"></i> Submit payout info
+          <i class="fas fa-paper-plane"></i> Save payout info (on this device)
         </button>
       </div>
     </div>
@@ -3350,7 +3350,7 @@
               <button class="category-action-link" onclick="openContactModal()"><i class="fas fa-envelope"></i> Contact Us</button>
               <button class="category-action-link" onclick="openPayoutInfoModal()"><i class="fas fa-dollar-sign"></i> Payout Info</button>
             </div>
-            <p class="post-help-hint"><i class="fas fa-info-circle"></i> Payouts are processed automatically once your balance reaches the $80 minimum.</p>`,
+            <p class="post-help-hint"><i class="fas fa-info-circle"></i> Karma is converted into a karma-derived revenue estimate; this app does not process real-money payouts.</p>`,
           replies: []
         }
       ],
@@ -4910,7 +4910,7 @@
       const responses = mine.reduce((sum, x) => sum + (x.thread.comments || 0), 0);
       const karma = userKarma();
       const earned = postRevenue();
-      const payout = Math.min(earned, PAYOUT_TARGET - 0.01);
+      const payout = Math.min(earned, 76.80);
       const streak = updateStreak();
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -4923,7 +4923,7 @@
       const fill = document.getElementById('payout-fill');
       const payoutText = document.getElementById('payout-text');
       if (fill) fill.style.width = Math.min(99, (payout / PAYOUT_TARGET) * 100).toFixed(1) + '%';
-      if (payoutText) payoutText.textContent = `${formatRevenue(payout)} of $${PAYOUT_TARGET} payout`;
+      if (payoutText) payoutText.textContent = `${formatRevenue(payout)} karma-derived revenue`;
 
       const boosterBtn = document.getElementById('karma-booster-btn');
       if (boosterBtn) {
@@ -5255,7 +5255,7 @@
         localStorage.setItem(userScopedKey('circles_payout_info_v1'), JSON.stringify(payoutInfo));
       } catch (e) {}
 
-      showToast('Payout info saved! We\'ll contact you when you\'re eligible.');
+      showToast('Payout info saved on this device only. No payout is processed by this app.');
       document.getElementById('payout-email').value = '';
       document.getElementById('payout-details').value = '';
       document.getElementById('payout-notes').value = '';
@@ -5827,6 +5827,30 @@
       // Auto-refresh every 15 minutes to clear stale CDN cache.
       setInterval(() => { window.location.reload(); }, 15 * 60 * 1000);
     })();
+
+    // ==================== ACCOUNT DELETION (local) + UGC REPORTING ====================
+    // Local scaffolding. Deleting on-device data does NOT remove data already
+    // published to the online backend; server-side deletion must be requested
+    // from the app's operator, and moderation must be enforced server-side.
+    window.clearLocalData = function () {
+      try { localStorage.clear(); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+      showToast('On-device data cleared. Contact the operator to delete published posts / server-side data.');
+    };
+    window.deleteLocalAccount = function () {
+      try { localStorage.clear(); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+      showToast('On-device account data cleared. Server-side deletion must be requested from the operator.');
+    };
+    window.reportContent = function (category, id, reason) {
+      try {
+        var reports = JSON.parse(localStorage.getItem('circles_reports_v1') || '[]');
+        reports.push({ category: category, id: id, reason: reason || '', at: Date.now() });
+        localStorage.setItem('circles_reports_v1', JSON.stringify(reports));
+      } catch (e) {}
+      // NOTE: local record only. Real moderation requires server-side submission + review.
+      showToast('Report saved on this device. Server-side moderation is not wired up.');
+    };
   </script>
 </body>
 </html>

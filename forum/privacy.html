@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dot Circles — Privacy Policy</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;line-height:1.6;color:#1a1a1a}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:1.6em}code{background:#f3f3f3;padding:1px 5px;border-radius:4px}.note{background:#fff7ed;border:1px solid #ffe0b2;padding:10px 14px;border-radius:8px}</style>
+</head>
+<body>
+<h1>Dot Circles — Privacy Policy</h1>
+<p><em>Last updated: please set date on publish.</em></p>
+<div class="note"><strong>Draft.</strong> This is a starting template generated for you. Have it reviewed for legal accuracy and completeness before publishing, and host it at a public URL.</div>
+
+<h2>What this app is</h2>
+<p>Dot Circles is a native Android app that opens a live community forum. It does not require a sign-up form or a password. An internet connection is required for forum content. Bundled mini-games work without a connection. An offline maintenance screen is shown if a page cannot load.</p>
+
+<h2>Data we collect / process</h2>
+<ul>
+  <li><strong>Generated identity:</strong> a username auto-generated on your device (e.g. <code>&lt;deviceId&gt;.circles</code> / <code>dev_*.circles</code>); <strong>device ID</strong> saved on device.</li>
+  <li><strong>On-device data:</strong> local storage (theme, drafts, daily limits, streak, engagement, karma-derived revenue estimate, saved <em>payout info you voluntarily enter</em>, local reports). <code>android:allowBackup=true</code> may back up app data to your Google account via Android backup.</li>
+  <li><strong>User-generated content:</strong> posts, replies, coupons, uploaded files, engagement (views/likes/comments/karma). <strong>Public posts and contributions are visible to other users and are synced to the app's online backend.</strong></li>
+  <li><strong>Backend sync:</strong> data is sent to a Cloudflare Worker (<code>dotcircles-proxy...workers.dev</code>) and a public GitHub backend (<code>sid209/sid209.github.io</code>) to sync posts/engagement and read community data. Inside the app, no password is collected.</li>
+  <li><strong>Advertising:</strong> Google AdMob banner; <strong>Advertising ID</strong>; UMP consent. AdMob may collect device/ad data per Google's policies. (Ads must be configured with real AdMob IDs before production.)</li>
+  <li><strong>Notifications:</strong> optional; revenue-earned-today summaries; nothing pushed to any server by the app's own notifications.</li>
+</ul>
+
+<h2>Karma &amp; "revenue"</h2>
+<p>Karma is an in-app reputation score. "Revenue" shown is <strong>karma &times; 0.022</strong>, a karma-derived estimate. <strong>This app does not process real-money payouts.</strong> Payout details you enter are stored on your device only and are not sent to any server by this app.</p>
+
+<h2>What we do NOT collect</h2>
+<ul><li>No password. No account login. (No payment processing in-app.)</li></ul>
+
+<h2>Sharing</h2>
+<p>Public UGC and engagement are shared with the community backend and may be publicly visible. AdMob receives ad-related data per Google. See backend/operator policies. <em>We do not sell your personal information</em> (template statement — verify against actual backend/operator behavior).</p>
+
+<h2>Your choices &amp; deletion</h2>
+<ul>
+  <li><strong>On-device:</strong> <code>clearLocalData()</code> / <code>deleteLocalAccount()</code> clear on-device storage. Clearing on-device data does NOT remove data already published to the online backend.</li>
+  <li><strong>Server-side deletion:</strong> request removal of your published posts / account data from the app operator. <strong>A server-side deletion endpoint is NOT wired up in this build.</strong></li>
+  <li><strong>Reporting UGC:</strong> <code>reportContent(...)</code> scaffolding saves a local report; <strong>server-side moderation is NOT wired up.</strong></li>
+</ul>
+
+<h2>Children</h2>
+<p>Not intended for children; complete Play Console target-audience + content-rating honestly.</p>
+
+<h2>Contact</h2>
+<p>Privacy questions: <strong>____ (your contact email)</strong>. Operator / backend contact: ____.</p>
+</body>
+</html>
