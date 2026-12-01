@@ -5459,15 +5459,47 @@
     // always succeeds; fill in a category to publish posts server-side.
     // Works over http/https; silently skipped on file://.
     // Remote published posts win by id; local-only (queued) posts are preserved.
+    // Merge published (remote) + local without duplicating a post and without
+    // losing karma/activity on the post. Remote is source of truth, but we
+    // never discard local bonusKarma/karma/replies/activities.
+    function mergeKarmaInto(target, src) {
+      if (!target || !src) return;
+      target.bonusKarma = Math.max(Number(target.bonusKarma || 0), Number(src.bonusKarma || 0));
+      target.karma      = Math.max(Number(target.karma      || 0), Number(src.karma      || 0));
+      target.likes      = Math.max(Number(target.likes      || 0), Number(src.likes      || 0));
+      target.comments   = Math.max(Number(target.comments   || 0), Number(src.comments   || 0));
+      if (target.activities || src.activities) {
+        target.activities = (target.activities || []).concat(src.activities || []);
+      }
+      if (src.replies && src.replies.length) {
+        const existing = target.replies || [];
+        const seen = new Set(existing.map(r => (r && (r.author + '|' + r.time + '|' + r.text)) || ''));
+        target.replies = existing.concat(src.replies.filter(r => !r || !seen.has((r.author + '|' + r.time + '|' + r.text))));
+      }
+    }
+
     function mergePublishedThreads(data) {
       if (!data || !data.threads) return;
       Object.keys(data.threads).forEach(cat => {
         if (!Array.isArray(data.threads[cat])) return;
         const remote = data.threads[cat];
         const local = Array.isArray(threads[cat]) ? threads[cat] : [];
-        const ids = {};
-        remote.forEach(t => { if (t && t.id != null) ids[t.id] = true; });
-        threads[cat] = remote.concat(local.filter(t => !t || t.id == null || !ids[t.id]));
+        const out = remote.slice();
+        const ids = new Set(out.filter(t => t && t.id != null).map(t => t.id));
+        local.forEach(t => {
+          if (!t) return;
+          if (isTestPost(t)) return; // never surface test posts
+          const k = t.id != null ? t.id : null;
+          const dupById = k != null && ids.has(k);
+          const dupByContent = remote.find(r =>
+            r && (r.author || '').toLowerCase() === (t.author || '').toLowerCase()
+            && r.title === t.title && r.body === t.body);
+          if (dupById) { const target = out.find(x => x && x.id === k); mergeKarmaInto(target, t); return; }
+          if (dupByContent) { mergeKarmaInto(dupByContent, t); return; }
+          out.push(t);
+          if (k != null) ids.add(k);
+        });
+        threads[cat] = out.filter(t => !isTestPost(t));
       });
     }
 
