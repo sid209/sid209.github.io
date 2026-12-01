@@ -5468,6 +5468,8 @@
       target.karma      = Math.max(Number(target.karma      || 0), Number(src.karma      || 0));
       target.likes      = Math.max(Number(target.likes      || 0), Number(src.likes      || 0));
       target.comments   = Math.max(Number(target.comments   || 0), Number(src.comments   || 0));
+      // keep the best views (do not reset to zero)
+      target.views      = String(Math.max(parseCount(target.views), parseCount(src.views)));
       if (target.activities || src.activities) {
         target.activities = (target.activities || []).concat(src.activities || []);
       }
