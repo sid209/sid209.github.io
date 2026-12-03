@@ -47,6 +47,13 @@
 
   <div id="msg" class="msg"></div>
 
+  <!-- Admin auth key (sent as x-admin-key; server checks env.ADMIN_KEY) -->
+  <div style="margin:10px 0;padding:10px;background:#1a1a1a;border:1px solid #333;border-radius:8px;">
+    <label style="font-size:0.85rem;color:#aaa;">Admin key:</label>
+    <input id="admin-key" type="password" placeholder="ADMIN_KEY" style="padding:6px 10px;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:#eee;width:240px;">
+    <button class="btn btn-primary btn-sm" onclick="setAdminKey()">Set key</button>
+  </div>
+
   <!-- Stats -->
   <div class="section">
     <div class="section-header">
@@ -87,6 +94,31 @@
     <div id="posts-empty" class="empty" style="display:none;">No posts found.</div>
   </div>
 
+  <!-- Pending approval (approval-to-earn + karma-booster manual approval) -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><i class="fas fa-check-double"></i> Pending Approval <span style="font-size:0.8rem;color:#aaa;">(post approved to earn revenue + push notification; karma-booster replies approved manually)</span></span>
+      <button class="btn btn-primary btn-sm refresh-btn" onclick="loadPending()"><i class="fas fa-refresh"></i> Refresh</button>
+    </div>
+    <div id="pending-loading" style="padding: 15px;">Loading pending...</div>
+    <table id="pending-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Karma Booster</th>
+          <th class="action-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="pending-body"></tbody>
+    </table>
+    <div id="pending-empty" class="empty" style="display:none;">No pending items.</div>
+    <div class="msg" style="margin:12px 15px;font-size:0.85rem;color:#aaa;display:block;">
+      <i class="fas fa-bell"></i> Approving a post queues a server-side notification for the author. The Android app must poll <code>GET /notifications</code> + show a local notification. <strong>No FCM push infra in repo</strong>; real push notifications need Firebase Cloud Messaging + device tokens.
+    </div>
+  </div>
+
   <!-- Users -->
   <div class="section">
     <div class="section-header">
@@ -123,12 +155,14 @@ function showMsg(text, type) {
   setTimeout(() => { msgEl.style.display = 'none'; }, 5000);
 }
 
+let ADMIN_KEY = sessionStorage.getItem('admin_key') || '';
+function setAdminKey() { ADMIN_KEY = document.getElementById('admin-key').value; sessionStorage.setItem('admin_key', ADMIN_KEY); loadStats(); loadPosts(); loadPending(); loadUsers(); }
+
 async function api(path, opts = {}) {
-  const res = await fetch(WORKER + path, {
-    method: opts.method || 'GET',
-    headers: opts.body ? { 'Content-Type': 'application/json' } : {},
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
+  const headers = {};
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  if (ADMIN_KEY) headers['x-admin-key'] = ADMIN_KEY;   // admin auth
+  const res = await fetch(WORKER + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
   return res.json();
 }
 
@@ -187,6 +221,40 @@ async function deletePost(cat, postId, title) {
   showMsg(`Deleted "${title}" (${j.removed} post(s))`);
   loadPosts();
   loadStats();
+}
+
+// ---------- Pending approval ----------
+async function loadPending() {
+  const loading = document.getElementById('pending-loading');
+  const table = document.getElementById('pending-table');
+  const empty = document.getElementById('pending-empty');
+  const body = document.getElementById('pending-body');
+  loading.style.display = 'block'; table.style.display = 'none'; empty.style.display = 'none'; body.innerHTML = '';
+  const j = await api('/admin/pending');
+  loading.style.display = 'none';
+  if (!j.ok) { showMsg('Pending failed: ' + (j.error || 'unknown'), 'error'); return; }
+  const items = j.pending || [];
+  if (!items.length) { empty.style.display = 'block'; return; }
+  table.style.display = 'table';
+  items.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHtml(p.category)}</td>
+      <td>${escapeHtml(p.title)}</td>
+      <td>${escapeHtml(p.author)}</td>
+      <td>${p.karmaBooster ? '<span class="badge" style="background:#ff8c00;">karma-booster</span>' : '-'}</td>
+      <td class="action-col">
+        <button class="btn btn-primary btn-sm" onclick="approvePost('${escapeHtml(p.category)}', '${escapeHtml(p.id)}')" title="Approve (earn revenue + notify)"><i class="fas fa-check"></i> Approve</button>
+      </td>`;
+    body.appendChild(tr);
+  });
+}
+
+async function approvePost(cat, postId) {
+  const j = await api('/admin/approve', { method: 'POST', body: { category: cat, postId, approved: true } });
+  if (!j.ok) { showMsg('Approve failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg('Approved. Can earn revenue. Notification queued for author.' + (j.notified ? '' : ' (notify failed)'));
+  loadPending(); loadPosts(); loadStats(); loadUsers();
 }
 
 // ---------- Users ----------
@@ -280,6 +348,7 @@ function escapeHtml(s) {
 // ---------- Init ----------
 loadStats();
 loadPosts();
+loadPending();
 loadUsers();
 </script>
 </body>

@@ -1754,7 +1754,7 @@
               <span class="pinned-title">Karma, Revenue &amp; Payout Information</span>
             </div>
             <ul class="pinned-rules">
-              <li><strong>Karma</strong> = Views + Likes + Engagement by the user. Karma is converted into a karma-derived revenue estimate (karma &times; 0.022).</li>
+              <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation). <strong>Revenue</strong> counts only <strong>admin-approved</strong> posts + manually-approved karma-booster rewards &times; 0.022; referral + generic activity karma do <strong>not</strong> earn revenue.</li>
               <li><strong>Posting limit</strong> = Only 3 new posts per day. Interactions are unlimited.</li>
             </ul>
           </div>
@@ -2779,6 +2779,10 @@
     // Karma keeps sub-unit precision so a post's karma can creep upward
     // through the day instead of jumping once a whole point has accrued.
     function calculateKarma(thread) {
+      // Approval-to-earn: only admin-approved posts are revenue/karma-eligible.
+      // Backward-compatible: existing posts without `approved` field count; explicit false excludes.
+      if (thread.approved === false) return 0;
+      if (thread.requiresApproval && thread.approved !== true) return 0;
       const views = parseCount(thread.views);
       const total =
         views             * KARMA_WEIGHTS.views +
@@ -3353,7 +3357,8 @@
           replies: []
         }
       ],
-      competitions: []
+      competitions: [],
+      'karma-booster': []
     };
 
     // ==================== RENDER ====================
@@ -3372,7 +3377,8 @@
       music: 'Music',
       games: 'Games',
       qa: 'Help Q&A',
-      competitions: 'Competitions & Prizes'
+      competitions: 'Competitions & Prizes',
+      'karma-booster': 'Karma Booster'
     };
 
     const CATEGORY_ICONS = {
@@ -3390,7 +3396,8 @@
       music: 'fa-music',
       games: 'fa-dice',
       qa: 'fa-circle-question',
-      competitions: 'fa-trophy'
+      competitions: 'fa-trophy',
+      'karma-booster': 'fa-bolt'
     };
 
     let feedMode = 'categories';
@@ -3486,7 +3493,7 @@
     function renderCategoryGrid() {
       const grid = document.getElementById('category-grid');
       if (!grid) return;
-      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions'].map(cat => `
+      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions', 'karma-booster'].map(cat => `
         <button class="category-tile cat-${cat}${selectedCategory === cat ? ' active' : ''}" onclick="selectCategory('${cat}')">
           <span class="category-tile-icon"><i class="fas ${CATEGORY_ICONS[cat]}"></i></span>
           <span class="category-tile-name">${CAT_LABELS[cat]}</span>
@@ -3957,7 +3964,7 @@
       }
       const thread = threads[category].find(t => t.id === threadId);
       if (!thread) return;
-      const isBooster = thread.id === KARMA_BOOSTER_ID;
+      const isBooster = thread.id === KARMA_BOOSTER_ID || category === 'karma-booster';
  
       // Replying to your own post is allowed for conversation continuity,
       // but it must not award karma or revenue — otherwise a single user
@@ -3972,9 +3979,19 @@
       thread.replies.push({ author: authorName(), time: 'just now', badge: 'You', text: text });
       thread.comments += 1;
       logActivity('reply_posted', { postId: threadId, category: category, self: false });
-      // A Karma Booster reply pays its own 50 karma instead of the usual
-      // interaction karma, so the jump in the activity card is exactly 50.
-      const awarded = isBooster ? claimKarmaBooster() : 0;
+      // Karma Booster replies require MANUAL admin approval to earn karma/revenue;
+      // no automatic +50 karma is granted here (approval happens server-side in admin).
+      const awarded = 0;
+      // Persist karma-booster replies to the worker so admin can manually approve them.
+      if (category === 'karma-booster') {
+        try {
+          fetch(WORKER_URL + '/reply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category, postId: threadId, author: authorName(), text, id: 'r' + Date.now() })
+          }).catch(() => {});
+        } catch (e) {}
+      }
       if (!isBooster) userActions.replies += 1;
       thread.time = 'just now';
       thread.lastReply = authorName();
@@ -3982,9 +3999,7 @@
       liveStats.posts += 1;
       updateStatDisplay('posts', liveStats.posts);
       if (isBooster) {
-        showToast(awarded
-          ? `+${awarded} karma added. Keep Wheel of Emotion installed and reply again tomorrow with more feedback.`
-          : 'Thanks for the feedback! You already earned today’s 50 karma — reply again tomorrow.');
+        showToast('Reply submitted. Karma-booster replies require manual admin approval to earn karma.');
       } else {
         showToast('Response posted! Your voice is live in the conversation.');
       }
@@ -4199,7 +4214,7 @@
     }
 
     function bumpRandomThread() {
-      const categories = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'competitions'];
+      const categories = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'competitions', 'karma-booster'];
       const cat = categories[Math.floor(Math.random() * categories.length)];
       const me = hasIdentity() ? authorName().toLowerCase() : '';
       const list = (threads[cat] || []).filter(t => !me || (t.author || '').toLowerCase() !== me);
@@ -4222,9 +4237,9 @@
       }
     }
 
-    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, general: 120, review: 74, hobbies: 98, tech: 156, entertainment: 142, movies: 118, music: 96, games: 174, qa: 58, competitions: 0 };
+    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, general: 120, review: 74, hobbies: 98, tech: 156, entertainment: 142, movies: 118, music: 96, games: 174, qa: 58, competitions: 0, 'karma-booster': 0 };
     function incrementCategoryCount() {
-      const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions'];
+      const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions', 'karma-booster'];
       const cat = cats[Math.floor(Math.random() * cats.length)];
       categoryCounts[cat] += 1;
       renderCategoryGrid();
@@ -4595,7 +4610,7 @@
     // The Karma Booster is a single pinned post about Wheel of Emotion. Replying
     // to it pays this much karma, once per calendar day.
     const KARMA_BOOSTER_ID = 'karma-booster';
-    const KARMA_BOOSTER_CAT = 'testers';
+    const KARMA_BOOSTER_CAT = 'karma-booster';
     const KARMA_BOOSTER_REWARD = 50;
     // Every calendar day earns a different amount using a skewed distribution:
     // - Most days: $0.20 - $1.50 (common)
