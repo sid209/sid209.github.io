@@ -91,7 +91,7 @@
         "author": "dev_e2eui-1796350464.circles",
         "views": "1",
         "time": "just now",
-        "comments": 0,
+        "comments": 1,
         "likes": 0,
         "lastReply": "dev_e2eui-1796350464.circles",
         "memberOnly": false,
@@ -106,7 +106,17 @@
           "reply": "",
           "flagged": "no"
         },
-        "replies": []
+        "replies": [
+          {
+            "id": "r1796350464",
+            "author": "dev_e2euireplier-1796350464.circles",
+            "time": "just now",
+            "badge": "You",
+            "text": "UI reply count verification",
+            "approved": true,
+            "requiresApproval": false
+          }
+        ]
       }
     ]
   },
