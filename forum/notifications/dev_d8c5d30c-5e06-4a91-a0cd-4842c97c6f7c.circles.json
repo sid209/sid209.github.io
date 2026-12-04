@@ -16,5 +16,14 @@
     "category": "movies",
     "postId": "u1796130292170",
     "at": "2026-12-04T05:50:44.936Z"
+  },
+  {
+    "id": "n1796363454450",
+    "type": "post_approved",
+    "title": "Post approved",
+    "body": "Your post \"Give some horror movies recommend.\" was approved and can now earn revenue.",
+    "category": "movies",
+    "postId": "u1796130292170",
+    "at": "2026-12-04T05:50:44.357Z"
   }
 ]
