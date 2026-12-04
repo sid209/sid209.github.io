@@ -106,70 +106,8 @@
         "karma": 134
       }
     ],
-    "tech": [
-      {
-        "id": "u1796350687700",
-        "icon": "fa-comment",
-        "title": "Publish path verification",
-        "tags": [
-          {
-            "label": "NEW",
-            "cls": "new"
-          }
-        ],
-        "author": "dev_e5576bb6-410d-4d32-a1ee-8882ff25b517.circles",
-        "views": "1.2281284404333999",
-        "time": "just now",
-        "comments": 0,
-        "likes": 0,
-        "lastReply": "dev_e5576bb6-410d-4d32-a1ee-8882ff25b517.circles",
-        "memberOnly": false,
-        "body": "<p>Checking the direct worker publish request.</p>",
-        "bonusKarma": 0,
-        "karma": 0,
-        "activities": [],
-        "approved": false,
-        "requiresApproval": false,
-        "ai": {
-          "summary": "New tech post by dev_e5576bb6-410d-4d32-a1ee-8882ff25b517.circles.",
-          "reply": "",
-          "flagged": "no"
-        },
-        "replies": []
-      }
-    ],
-    "lounge": [
-      {
-        "id": "u1796351338753",
-        "icon": "fa-comment",
-        "title": "Backfill verification 1796351338753",
-        "tags": [
-          {
-            "label": "NEW",
-            "cls": "new"
-          }
-        ],
-        "author": "dev_e5576bb6-410d-4d32-a1ee-8882ff25b517.circles",
-        "views": "7",
-        "time": "just now",
-        "comments": 3,
-        "likes": 2,
-        "lastReply": "dev_e5576bb6-410d-4d32-a1ee-8882ff25b517.circles",
-        "memberOnly": false,
-        "body": "<p>One-time backfill verification body</p>",
-        "bonusKarma": 0,
-        "karma": 0,
-        "activities": [],
-        "approved": false,
-        "requiresApproval": false,
-        "ai": {
-          "summary": "New lounge post by dev_e5576bb6-410d-4d32-a1ee-8882ff25b517.circles.",
-          "reply": "",
-          "flagged": "no"
-        },
-        "replies": []
-      }
-    ]
+    "tech": [],
+    "lounge": []
   },
   "earningMembers": [
     {
