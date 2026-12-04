@@ -5732,6 +5732,129 @@
       }
     }
 
+    // ==================== ONE-TIME UNPUBLISHED POST BACKFILL ====================
+    // Older builds saved posts to localStorage but never reached the worker: the
+    // publish call ran before the post object existed, and the exception was
+    // swallowed. Publish each local post that is missing from the source once per
+    // account. Normal publishes now go straight to the worker, so this is only a
+    // migration for posts created before the fix.
+    const BACKFILL_KEY_BASE = 'circles_publish_backfill_v1';
+    let backfillInFlight = null;
+
+    function backfillCandidates() {
+      if (!hasIdentity()) return [];
+      const me = authorName();
+      // The source only accepts device-bound IDs. Old local aliases cannot be
+      // attributed safely, so leave those alone rather than reassign authorship.
+      if (!/^dev_[A-Za-z0-9-]+\.circles$/i.test(me)) return [];
+      const out = [];
+      Object.keys(threads || {}).forEach(cat => {
+        (threads[cat] || []).forEach(t => {
+          if (!t || isTestPost(t)) return;
+          if ((t.author || '').toLowerCase() !== me.toLowerCase()) return;
+          if (t.id == null || String(t.id).trim() === '') return;
+          if (publishedStatsFor(t)) return; // already in the source
+          if (!String(t.title || '').trim()) return;
+          if (!String(t.body || '').trim()) return;
+          out.push({ category: cat, thread: t });
+        });
+      });
+      return out;
+    }
+
+    async function publishUnpublishedPosts(opts) {
+      const force = !!(opts && opts.force);
+      if (!hasIdentity()) return { ok: false, reason: 'no-identity', published: 0 };
+      let finished = false;
+      try {
+        finished = !!JSON.parse(localStorage.getItem(userScopedKey(BACKFILL_KEY_BASE)) || 'null');
+      } catch (e) {}
+      if (finished && !force) return { ok: true, alreadyDone: true, published: 0 };
+      if (backfillInFlight) return backfillInFlight;
+
+      backfillInFlight = (async () => {
+        // Read a fresh source snapshot. If the source is unreachable, leave the
+        // migration unfinished so it retries next launch. Never post blind: an
+        // offline copy cannot tell whether a post already exists.
+        let source = null;
+        try {
+          const res = await fetch(WORKER_URL + '/posts?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) source = await res.json();
+        } catch (e) {}
+        if (!source || !source.threads) {
+          return { ok: false, reason: 'source-unavailable', published: 0 };
+        }
+        indexPublishedStats(source);
+        const candidates = backfillCandidates();
+        let published = 0;
+        let duplicates = 0;
+        let failed = 0;
+
+        // Sequential: every /post rewrites the same GitHub file, so parallel
+        // writes would race and drop posts.
+        for (const item of candidates) {
+          const t = item.thread;
+          try {
+            const res = await fetch(WORKER_URL + '/post', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id: t.id,
+                author: t.author,
+                category: item.category,
+                title: t.title,
+                body: t.body,
+                views: t.views,
+                // Keep the engagement this post already had on this device.
+                likes: Number(t.likes) || 0,
+                comments: Math.max(
+                  Number(t.comments) || 0,
+                  Array.isArray(t.replies) ? t.replies.length : 0
+                ),
+                bonusKarma: Number(t.bonusKarma) || 0
+              })
+            });
+            let payload = null;
+            try { payload = await res.json(); } catch (e) {}
+            if (res.ok && payload && payload.ok) {
+              if (payload.duplicate) duplicates += 1;
+              else published += 1;
+            } else {
+              failed += 1;
+            }
+          } catch (e) {
+            failed += 1;
+          }
+        }
+
+        // Only finish the migration when every candidate reached the source.
+        // Failures retry on the next launch (the worker is idempotent).
+        if (failed === 0) {
+          try {
+            localStorage.setItem(userScopedKey(BACKFILL_KEY_BASE), JSON.stringify({
+              doneAt: new Date().toISOString(),
+              published: published,
+              duplicates: duplicates
+            }));
+          } catch (e) {}
+        }
+
+        if (published > 0) {
+          try { await loadPublishedPosts(); } catch (e) {}
+          try { renderActivityCard(); } catch (e) {}
+          try {
+            showToast('Published ' + published + ' unpublished post' + (published === 1 ? '' : 's') + '.');
+          } catch (e) {}
+        }
+        return { ok: failed === 0, published: published, duplicates: duplicates, failed: failed, candidates: candidates.length };
+      })().finally(() => { backfillInFlight = null; });
+
+      return backfillInFlight;
+    }
+
+    // Manual escape hatch for support/testing. Normal launches run it once.
+    window.publishMyUnpublishedPosts = publishUnpublishedPosts;
+
     // ==================== THEME / NAV ====================
     function syncThemeIcon() {
       const theme = document.documentElement.getAttribute('data-theme') || 'light';
@@ -5897,6 +6020,9 @@
 
       // Username picking removed: always apply the auto-generated, fixed identity (deviceId + ".circles").
       applyAndroidIdentity();
+      // One-time migration: publish posts saved by older builds that never
+      // reached the source. Safe to retry; the worker is idempotent.
+      publishUnpublishedPosts().catch(() => {});
       // Open a shared post link if present in the URL.
       try {
         const params = new URLSearchParams(location.search);
