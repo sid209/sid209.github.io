@@ -1,11 +1,10 @@
 {
   "username": "dev_67eab289-51e4-4015-b852-e74bb7694f44.circles",
   "deviceId": "dev_67eab289-51e4-4015-b852-e74bb7694f44",
-  "karma": 100,
-  "revenue": 2.2,
+  "karma": 0,
+  "revenue": 0,
   "karmaToday": 0,
   "revenueToday": 0,
-  "referralBonus": 100,
   "createdAt": "2026-12-02T07:41:22.900",
   "lastActive": "2026-12-01T18:41:25.379Z",
   "posts": []
