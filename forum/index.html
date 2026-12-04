@@ -624,6 +624,7 @@
     .activity-stat strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .activity-stat span { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
     .activity-stat.activity-revenue strong { color: var(--revenue); }
+    .activity-stat.activity-streak strong { color: var(--accent); }
     .payout-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
     .payout-track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .payout-track span { display: block; height: 100%; width: 0%; background: var(--revenue); border-radius: 999px; transition: width 0.4s ease; }
@@ -1729,7 +1730,7 @@
               <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
               <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
-              <div class="activity-stat" title="Consecutive days visited"><strong id="my-streak">1</strong><span>day streak</span></div>
+              <div class="activity-stat activity-streak" title="Consecutive days visited"><strong id="my-streak">1</strong><span>day streak</span></div>
             </div>
             <div class="payout-progress" aria-label="Payout progress">
               <div class="payout-track"><span id="payout-fill"></span></div>
