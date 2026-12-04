@@ -5387,27 +5387,30 @@
         bonusKarma: 0
       };
 
-      // Publish to the source. Android stores it in the native queue (pushed to
-      // git on the next new-day restart); the website posts directly to the
-      // worker so circles-posts.json is updated immediately.
+      // Publish to the source. Always POST to the worker so circles-posts.json
+      // is updated immediately; on Android also queue natively as an offline
+      // fallback (the worker treats a re-submit as a no-op, so nothing resets).
       try {
         if (window.AndroidPostQueue && typeof window.AndroidPostQueue.submitPost === 'function') {
           const devId = window.AndroidPostQueue.getDeviceId ? window.AndroidPostQueue.getDeviceId() : null;
           window.AndroidPostQueue.submitPost(circle, title, body, authorName(), devId, newThread.id);
-        } else {
-          fetch(WORKER_URL + '/post', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              id: newThread.id,
-              author: newThread.author,
-              category: circle,
-              title: title,
-              body: newThread.body,
-              views: newThread.views
-            })
-          }).catch(() => {});
         }
+      } catch (e) {}
+      try {
+        fetch(WORKER_URL + '/post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: newThread.id,
+            author: newThread.author,
+            category: circle,
+            title: title,
+            body: newThread.body,
+            views: newThread.views
+          })
+        }).then(r => r.json()).then(j => {
+          if (j && j.ok) loadPublishedPosts().then(() => renderActivityCard());
+        }).catch(() => {});
       } catch (e) {}
 
       threads[circle].unshift(newThread);
