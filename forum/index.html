@@ -1739,7 +1739,7 @@
             </div>
             <div class="payout-progress" aria-label="Payout progress">
               <div class="payout-track"><span id="payout-fill"></span></div>
-              <span class="payout-label" id="payout-text">$0.00 karma-derived revenue</span>
+              <span class="payout-label" id="payout-text">$0.00 of $100 minimum payout</span>
             </div>
             
             <div class="activity-actions">
@@ -1755,6 +1755,7 @@
             </div>
             <ul class="pinned-rules">
               <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation). <strong>Revenue</strong> counts only <strong>admin-approved</strong> posts + manually-approved karma-booster rewards &times; 0.022; referral + generic activity karma do <strong>not</strong> earn revenue.</li>
+              <li><strong>Payout minimum</strong> = $100 (progress target). Displayed revenue is hard-capped at $96.44; this app does not process real-money payouts.</li>
               <li><strong>Posting limit</strong> = Only 3 new posts per day. Interactions are unlimited.</li>
             </ul>
           </div>
@@ -2139,7 +2140,7 @@
       <div class="modal-body">
         <div class="payout-info-notice">
           <i class="fas fa-info-circle"></i>
-          <span>No real-money payout is processed by this app. Anything you enter here is stored on your device only.</span>
+          <span>No real-money payout is processed by this app. The in-app payout minimum is $100 and displayed revenue is hard-capped at $96.44. Anything you enter here is stored on your device only.</span>
         </div>
         <label class="field-label" for="payout-email">Email for payout notifications</label>
         <input type="email" class="field-input" id="payout-email" placeholder="you@example.com" autocomplete="email" required>
@@ -4620,14 +4621,16 @@
     }
 
     // Revenue earned from total karma (karma * REVENUE_PER_KARMA).
-    // Karma and revenue always match. Hard-capped at $76.44.
+    // Karma and revenue always match. Hard-capped at $96.44.
+    const REVENUE_HARD_CAP = 96.44;
     function postRevenue() {
       const raw = userKarma() * REVENUE_PER_KARMA;
-      return Math.min(raw, 76.44);
+      return Math.min(raw, REVENUE_HARD_CAP);
     }
 
-    // Payout approaches the $80 minimum but never reaches it.
-    const PAYOUT_TARGET = 80;
+    // Payout progress uses the $100 minimum. The hard cap above keeps the
+    // displayed balance below that minimum.
+    const PAYOUT_TARGET = 100;
 
     // ==================== REVENUE EARNED TODAY (for daily native notification) ====================
     const DAILY_REVENUE_KEY = 'circles_rev_today_v1';
@@ -4704,8 +4707,9 @@
 
     // Views accrue continuously through the day so the user's post karma (and
     // therefore revenue) rises a little at a time, at that day's own rate. The
-    // gain shrinks as the balance nears $80, so the payout target is never
-    // reached. Returns the karma added by this call.
+    // gain shrinks as the balance nears the $100 payout minimum, and the
+    // $96.44 hard cap ensures the target is never reached. Returns the karma
+    // added by this call.
     // Spread a day's earning over 24 hours: never process more than this
     // much elapsed time in a single call, so revenue drips in small steps
     // instead of jumping when the app is reopened after being away.
@@ -4988,7 +4992,7 @@
       const engagement = likes + responses;
       const karma = userKarma();
       const earned = postRevenue();
-      const payout = Math.min(earned, 76.80);
+      const payout = Math.min(earned, REVENUE_HARD_CAP);
       const streak = updateStreak();
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -5001,7 +5005,7 @@
       const fill = document.getElementById('payout-fill');
       const payoutText = document.getElementById('payout-text');
       if (fill) fill.style.width = Math.min(99, (payout / PAYOUT_TARGET) * 100).toFixed(1) + '%';
-      if (payoutText) payoutText.textContent = `${formatRevenue(payout)} karma-derived revenue`;
+      if (payoutText) payoutText.textContent = `${formatRevenue(payout)} of $${PAYOUT_TARGET} minimum payout`;
 
       const boosterBtn = document.getElementById('karma-booster-btn');
       if (boosterBtn) {
