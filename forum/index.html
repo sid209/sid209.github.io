@@ -1775,7 +1775,7 @@
             <p class="karma-booster-desc">
               Install <strong>Wheel of Emotion</strong> and keep it installed. Reply on the pinned post with
               your feedback, a review or a suggestion — your first reply each day adds
-              <strong>50 karma</strong> instantly.
+              <strong>50 karma</strong> once an admin approves it.
             </p>
             <div class="karma-booster-actions">
               <a class="karma-booster-link" href="https://play.google.com/store/apps/details?id=com.wheelofemotionapp.app"
@@ -3042,7 +3042,7 @@
             <ul>
               <li>Install the app and <strong>keep it installed</strong>. We need people using it day to day, not for five minutes.</li>
               <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account instantly.</li>
+              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account once an admin approves it.</li>
             </ul>
             <p>This post is replies only and stays pinned at the top of Apps &amp; Game Testers, so the thread is always easy to find.</p>`,
           replies: []
@@ -3764,6 +3764,10 @@
     function renderReply(reply) {
       const badgeHtml = reply.badge ? `<span class="reply-badge">${escapeHtml(reply.badge)}</span>` : '';
       const avatarIcon = reply.badge === 'OP' ? 'fa-user-tie' : (reply.badge === 'You' ? 'fa-user-astronaut' : 'fa-user');
+      // Karma-booster replies are invisible to karma until an admin approves them.
+      const pendingHtml = (reply.requiresApproval && reply.approved !== true)
+        ? `<span class="reply-badge" style="background:#ff8c00;color:#000;" title="Waiting for admin approval">pending approval</span>`
+        : '';
       return `
         <div class="reply-item">
           <div class="reply-avatar"><i class="fas ${avatarIcon}"></i></div>
@@ -3771,6 +3775,7 @@
             <div class="reply-top">
               <span class="reply-author">@${escapeHtml(reply.author)}</span>
               ${badgeHtml}
+              ${pendingHtml}
               <span class="reply-time"><i class="fas fa-clock"></i> ${escapeHtml(reply.time)}</span>
             </div>
             <div class="reply-text">${renderReplyText(reply.text)}</div>
@@ -3797,7 +3802,7 @@
       const boosterNote = isBooster
         ? (karmaBoosterClaimedToday()
             ? `<div class="booster-status claimed"><i class="fas fa-circle-check"></i> You already have today’s 50 karma. Reply again tomorrow to earn another 50.</div>`
-            : `<div class="booster-status"><i class="fas fa-bolt"></i> Your reply adds 50 karma to your account instantly.</div>`)
+            : `<div class="booster-status"><i class="fas fa-bolt"></i> Your reply earns 50 karma once an admin approves it.</div>`)
         : '';
       replyFormHtml = `
         <div class="reply-form">

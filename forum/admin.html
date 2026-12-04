@@ -299,13 +299,17 @@ async function loadPending() {
   table.style.display = 'table';
   items.forEach(p => {
     const tr = document.createElement('tr');
+    const isReply = !!p.replyId;
+    const approveBtn = isReply
+      ? `<button class="btn btn-primary btn-sm" onclick="approveReply('${escapeHtml(p.category)}', '${escapeHtml(p.id)}', '${escapeHtml(p.replyId)}')" title="Approve reply (grants +50 karma)"><i class="fas fa-check"></i> Approve</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="approvePost('${escapeHtml(p.category)}', '${escapeHtml(p.id)}')" title="Approve (earn revenue + notify)"><i class="fas fa-check"></i> Approve</button>`;
     tr.innerHTML = `
       <td>${escapeHtml(p.category)}</td>
-      <td>${escapeHtml(p.title)}</td>
+      <td>${escapeHtml(p.title)}${isReply ? ' <span class="badge" style="background:#444;color:#eee;">reply</span>' : ''}</td>
       <td>${escapeHtml(p.author)}</td>
       <td>${p.karmaBooster ? '<span class="badge" style="background:#ff8c00;">karma-booster</span>' : '-'}</td>
       <td class="action-col">
-        <button class="btn btn-primary btn-sm" onclick="approvePost('${escapeHtml(p.category)}', '${escapeHtml(p.id)}')" title="Approve (earn revenue + notify)"><i class="fas fa-check"></i> Approve</button>
+        ${approveBtn}
       </td>`;
     body.appendChild(tr);
   });
@@ -315,6 +319,14 @@ async function approvePost(cat, postId) {
   const j = await api('/admin/approve', { method: 'POST', body: { category: cat, postId, approved: true } });
   if (!j.ok) { showMsg('Approve failed: ' + (j.error || 'unknown'), 'error'); return; }
   showMsg('Approved. Can earn revenue. Notification queued for author.' + (j.notified ? '' : ' (notify failed)'));
+  loadPending(); loadPosts(); loadStats(); loadUsers();
+}
+
+// Approve a pending reply. Karma-booster replies pay +50 karma here.
+async function approveReply(cat, postId, replyId) {
+  const j = await api('/admin/approve-reply', { method: 'POST', body: { category: cat, postId, replyId, approved: true } });
+  if (!j.ok) { showMsg('Approve reply failed: ' + (j.error || 'unknown'), 'error'); return; }
+  showMsg('Reply approved.' + (j.karmaBooster ? ' Karma-booster +50 karma granted.' : '') + ' Notification queued for author.' + (j.notified ? '' : ' (notify failed)'));
   loadPending(); loadPosts(); loadStats(); loadUsers();
 }
 
