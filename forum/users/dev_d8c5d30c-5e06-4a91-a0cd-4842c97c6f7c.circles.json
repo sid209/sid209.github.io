@@ -1,8 +1,8 @@
 {
   "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
   "deviceId": "",
-  "karma": 308.78,
-  "revenue": 4.59,
+  "karma": 209.7,
+  "revenue": 4.61,
   "karmaToday": 0,
   "revenueToday": 0,
   "createdAt": "2026-11-29T23:37:06.162Z",
@@ -58,6 +58,5 @@
       "karmaDelta": 100,
       "createdAt": "2026-12-01T01:06:41.371Z"
     }
-  ],
-  "referralBonus": 100
+  ]
 }
