@@ -89,7 +89,7 @@
           }
         ],
         "author": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
-        "views": "114.87550845524204",
+        "views": "84.09014025398946",
         "time": "just now",
         "comments": 0,
         "likes": 0,
@@ -103,11 +103,43 @@
         },
         "replies": [],
         "bonusKarma": 50,
-        "karma": 165
+        "karma": 134
       }
     ],
     "tech": [],
-    "lounge": []
+    "lounge": [],
+    "movies": [
+      {
+        "id": "u1796130292170",
+        "icon": "fa-comment",
+        "title": "Give some horror movies recommend.",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "views": "40.327480652333506",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "memberOnly": false,
+        "body": "<p>Give some horror movies recommends for 2026</p>",
+        "bonusKarma": 0,
+        "karma": 0,
+        "activities": [],
+        "approved": false,
+        "requiresApproval": false,
+        "ai": {
+          "summary": "New movies post by dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
+      }
+    ]
   },
   "earningMembers": [
     {
