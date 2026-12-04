@@ -107,7 +107,38 @@
       }
     ],
     "tech": [],
-    "lounge": [],
+    "lounge": [
+      {
+        "id": "u1796352210",
+        "icon": "fa-comment",
+        "title": "Revenue cap test 1796352210",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_captest-1796352210.circles",
+        "views": "10000000",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_captest-1796352210.circles",
+        "memberOnly": false,
+        "body": "<p>Revenue cap verification body</p>",
+        "bonusKarma": 0,
+        "karma": 0,
+        "activities": [],
+        "approved": false,
+        "requiresApproval": false,
+        "ai": {
+          "summary": "New lounge post by dev_captest-1796352210.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
+      }
+    ],
     "movies": [
       {
         "id": "u1796130292170",
