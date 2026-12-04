@@ -624,7 +624,14 @@
     .activity-stat strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .activity-stat span { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
     .activity-stat.activity-revenue strong { color: var(--revenue); }
-    .activity-stat.activity-streak strong { color: var(--accent); }
+    .activity-stat.activity-streak strong {
+      align-self: flex-start;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
     .payout-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
     .payout-track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .payout-track span { display: block; height: 100%; width: 0%; background: var(--revenue); border-radius: 999px; transition: width 0.4s ease; }
