@@ -622,7 +622,7 @@
       padding: 3px 9px; border-radius: 999px; white-space: nowrap;
     }
     .activity-stats {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px; margin: 12px 0;
     }
     .activity-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -1733,7 +1733,6 @@
             </div>
             <div class="activity-stats">
               <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
-              <div class="activity-stat" title="Likes + responses on your posts (source data)"><strong id="my-engagement">0</strong><span>engagement</span></div>
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
               <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
             </div>
@@ -4999,26 +4998,7 @@
       const card = document.getElementById('activity-card');
       if (!card) return;
       accruePostEngagement();
-      const mine = myThreads();
-      const posts = mine.length;
-      // Engagement comes from the post source (worker /posts). For posts not
-      // published yet, fall back to the local post record so new posts show.
-      let likes = 0;
-      let responses = 0;
-      mine.forEach(({ thread }) => {
-        const published = publishedStatsFor(thread);
-        if (published) {
-          likes += published.likes;
-          responses += published.comments;
-        } else {
-          likes += Number(thread.likes) || 0;
-          responses += Math.max(
-            Number(thread.comments) || 0,
-            Array.isArray(thread.replies) ? thread.replies.length : 0
-          );
-        }
-      });
-      const engagement = likes + responses;
+      const posts = myThreads().length;
       const karma = userKarma();
       const earned = postRevenue();
       const payout = Math.min(earned, REVENUE_HARD_CAP);
@@ -5026,7 +5006,6 @@
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       set('my-posts', posts);
-      set('my-engagement', formatKarma(engagement));
       set('my-karma', formatKarma(karma));
       set('my-revenue', formatRevenue(earned));
       set('activity-streak', `🔥 ${streak}-day streak`);
@@ -5055,6 +5034,16 @@
         if (actions) actions.innerHTML = `<button class="activity-cta" onclick="openComposeModal()"><i class="fas fa-pen"></i> New post</button>
           <button class="activity-link" onclick="showMyPosts()">My posts</button>`;
       }
+
+      // The Home tab's unseen-response badge still needs the response total. It is
+      // no longer displayed in the activity card.
+      let responses = 0;
+      myThreads().forEach(({ thread }) => {
+        const published = publishedStatsFor(thread);
+        responses += published
+          ? published.comments
+          : Math.max(Number(thread.comments) || 0, Array.isArray(thread.replies) ? thread.replies.length : 0);
+      });
 
       let seen = 0;
       try { seen = parseInt(localStorage.getItem(userScopedKey(SEEN_RESPONSES_KEY)) || '0', 10) || 0; } catch (e) {}
