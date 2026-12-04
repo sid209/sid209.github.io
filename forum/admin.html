@@ -50,8 +50,10 @@
   <!-- Admin auth key (sent as x-admin-key; server checks env.ADMIN_KEY) -->
   <div style="margin:10px 0;padding:10px;background:#1a1a1a;border:1px solid #333;border-radius:8px;">
     <label style="font-size:0.85rem;color:#aaa;">Admin key:</label>
-    <input id="admin-key" type="password" placeholder="ADMIN_KEY" style="padding:6px 10px;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:#eee;width:240px;">
+    <input id="admin-key" type="password" placeholder="ADMIN_KEY" autocomplete="off" style="padding:6px 10px;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:#eee;width:240px;">
     <button class="btn btn-primary btn-sm" onclick="setAdminKey()">Set key</button>
+    <button class="btn btn-sm" style="background:#333;color:#eee;" onclick="clearAdminKey()">Clear</button>
+    <span id="auth-state" style="font-size:0.8rem;color:#888;margin-left:8px;">No key set</span>
   </div>
 
   <!-- Stats -->
@@ -155,15 +157,74 @@ function showMsg(text, type) {
   setTimeout(() => { msgEl.style.display = 'none'; }, 5000);
 }
 
-let ADMIN_KEY = sessionStorage.getItem('admin_key') || '';
-function setAdminKey() { ADMIN_KEY = document.getElementById('admin-key').value; sessionStorage.setItem('admin_key', ADMIN_KEY); loadStats(); loadPosts(); loadPending(); loadUsers(); }
+const keyInput = document.getElementById('admin-key');
+const authState = document.getElementById('auth-state');
+let ADMIN_KEY = (sessionStorage.getItem('admin_key') || '').trim();
+
+function setAuthState(text, ok) {
+  if (!authState) return;
+  authState.textContent = text;
+  authState.style.color = ok ? '#6fcf6f' : '#cf6f6f';
+}
+
+function setAdminKey() {
+  // Trim accidental whitespace/newlines from pasted keys; one stray newline
+  // makes the worker reject an otherwise correct key.
+  const key = keyInput.value.trim();
+  if (!key) {
+    ADMIN_KEY = '';
+    sessionStorage.removeItem('admin_key');
+    setAuthState('No key entered', false);
+    showMsg('Enter the admin key first.', 'error');
+    return;
+  }
+  ADMIN_KEY = key;
+  sessionStorage.setItem('admin_key', key);
+  keyInput.value = key;
+  setAuthState('Checking key...', true);
+  refreshAll();
+}
+
+function clearAdminKey() {
+  ADMIN_KEY = '';
+  sessionStorage.removeItem('admin_key');
+  keyInput.value = '';
+  setAuthState('Key cleared', false);
+  showMsg('Admin key cleared.');
+}
+
+function refreshAll() {
+  loadStats();
+  loadPosts();
+  loadPending();
+  loadUsers();
+}
 
 async function api(path, opts = {}) {
+  if (!ADMIN_KEY) return { ok: false, error: 'enter the admin key first' };
   const headers = {};
   if (opts.body) headers['Content-Type'] = 'application/json';
-  if (ADMIN_KEY) headers['x-admin-key'] = ADMIN_KEY;   // admin auth
-  const res = await fetch(WORKER + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
-  return res.json();
+  headers['x-admin-key'] = ADMIN_KEY;   // admin auth
+  let res;
+  try {
+    res = await fetch(WORKER + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  } catch (e) {
+    // A blocked CORS preflight rejects fetch without any response object.
+    setAuthState('Network/CORS error', false);
+    return { ok: false, error: 'network/CORS failure: ' + ((e && e.message) || 'fetch failed') };
+  }
+  let data;
+  try {
+    data = await res.json();
+  } catch (e) {
+    return { ok: false, error: 'invalid server response (HTTP ' + res.status + ')' };
+  }
+  if (res.status === 403) {
+    setAuthState('Key rejected by worker', false);
+    return { ok: false, error: 'invalid admin key (HTTP 403 forbidden)' };
+  }
+  if (data && data.ok) setAuthState('Connected', true);
+  return data;
 }
 
 // ---------- Stats ----------
@@ -346,10 +407,23 @@ function escapeHtml(s) {
 }
 
 // ---------- Init ----------
-loadStats();
-loadPosts();
-loadPending();
-loadUsers();
+function init() {
+  keyInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') setAdminKey();
+  });
+  if (ADMIN_KEY) {
+    keyInput.value = ADMIN_KEY;
+    setAuthState('Key loaded', true);
+    refreshAll();
+  } else {
+    setAuthState('No key set', false);
+    ['posts', 'pending', 'users'].forEach(id => {
+      const el = document.getElementById(id + '-loading');
+      if (el) el.textContent = 'Enter the admin key above, then click Set key.';
+    });
+  }
+}
+init();
 </script>
 </body>
 </html>
