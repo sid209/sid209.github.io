@@ -9,5 +9,9 @@
       "createdAt": "2026-12-04T02:43:31.912Z",
       "status": "active"
     }
-  ]
+  ],
+  "karma": 100,
+  "revenue": 0,
+  "referralBonus": 100,
+  "activities": []
 }
