@@ -4411,7 +4411,9 @@
     }
 
     // ========== RECOVER ACCOUNT ==========
-    // Account recovery removed: username is auto-generated + fixed per device.
+    // Recovery is by user ID (username == user ID). The local snapshot is used
+    // when present; otherwise the worker's GitHub shard is read on demand, so a
+    // fresh device/reinstall/cleared browser can still restore the account.
     function showRecoverAccount() {
       const m = document.getElementById('recover-modal');
       if (m) { m.classList.add('active'); document.body.style.overflow = 'hidden'; }
@@ -4437,60 +4439,102 @@
       `).join('');
     }
 
-    function recoverUser(username) {
-      const success = loadUserState(username);
-      if (success) {
-        closeRecoverModal();
-        applyIdentityUI();
-        saveState();
-        // Re-render an open post under the new identity so its Delete button
-        // and stats belong to the account that is now signed in.
-        if (currentPost) {
-          const found = findThreadById(currentPost.id);
-          if (found) openPost(found.cat, found.id);
-          else showForum();
-        }
-        logActivity('account_recovered', { username: username });
-        showToast(`Recovered account: @${username}`);
-        if (typeof pendingIdentityAction === 'function') {
-          pendingIdentityAction();
-          pendingIdentityAction = null;
-        }
-      } else {
-        showToast('Failed to recover account. Data may be corrupted.', true);
+    // Recovery must work on a NEW device, after a reinstall, and after browser
+    // storage is cleared. Local storage is only that device's copy: the account
+    // itself lives in the worker's GitHub shard. So prefer the local snapshot
+    // when this device has one, otherwise pull the record from the server and
+    // seed a fresh local profile from it. Without the server fallback every
+    // fresh device failed with "Failed to recover account".
+    async function recoverUser(username) {
+      if (!username) return false;
+      let success = false;
+      try { success = loadUserState(username); } catch (e) { success = false; }
+
+      if (!success) {
+        const rec = await fetchAccountRecord(username);
+        if (!rec) return false;
+        const resolved = rec.username || username;
+        try {
+          // Seed this device's local copy so it joins the saved-accounts index.
+          const snapshot = {
+            isMember: !!rec.isMember,
+            memberName: rec.memberName || 'member',
+            displayName: resolved,
+            claimedNames: [resolved],
+            userActions: { replies: 0, likes: 0, boosterKarma: 0 },
+            userActivityLog: [],
+            recoveredAt: Date.now(),
+            savedAt: Date.now()
+          };
+          localStorage.setItem(getUserStorageKey(resolved), JSON.stringify(snapshot));
+          let index = {};
+          try { index = JSON.parse(localStorage.getItem(INDEX_KEY)) || {}; } catch (e) {}
+          index[resolved.toLowerCase()] = Date.now();
+          localStorage.setItem(INDEX_KEY, JSON.stringify(index));
+        } catch (e) { return false; }
+        try { success = loadUserState(resolved); } catch (e) { success = false; }
+        if (!success) return false;
       }
+
+      closeRecoverModal();
+      applyIdentityUI();
+      saveState();
+      // Re-render an open post under the new identity so its Delete button
+      // and stats belong to the account that is now signed in.
+      if (currentPost) {
+        const found = findThreadById(currentPost.id);
+        if (found) openPost(found.cat, found.id);
+        else showForum();
+      }
+      logActivity('account_recovered', { username: username });
+      showToast(`Recovered account: @${authorName()}`);
+      if (typeof pendingIdentityAction === 'function') {
+        pendingIdentityAction();
+        pendingIdentityAction = null;
+      }
+      return true;
     }
 
-    // Account recovery removed: username is auto-generated + fixed per device.
-    function recoverAccount() {
+    // Read a user's account record from the worker (authoritative GitHub shard).
+    // Returns the user object, or null when the account does not exist.
+    async function fetchAccountRecord(username) {
+      const url = WORKER_URL + '/recover?id=' + encodeURIComponent(username) + '&t=' + Date.now();
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return null;                 // 404: no such account
+        const data = await res.json();
+        if (data && data.ok && data.user) return data.user;
+      } catch (e) {}
+      return null;
+    }
+
+    // Recover an account from the user ID input (native bridge first, then web).
+    async function recoverAccount() {
       // Recover by entering user ID. username == user ID == dev_<uuid>.circles (immutable).
       const input = document.getElementById('recover-name');
       const raw = ((input ? input.value : '') || '').trim().replace(/^@/, '');
-      if (!raw) { showToast('Enter your user ID.', true); return; }
+      if (!raw) { showToast('Enter your user ID.', true); return false; }
       if (!/^dev_[A-Za-z0-9-]+\.circles$/i.test(raw)) {
-        showToast('User ID must look like dev_…​.circles', true); return;
+        showToast('User ID must look like dev_<uuid>.circles', true); return false;
       }
-      // Native app: restore from sharded GitHub DB.
+      // Native app: restore from sharded GitHub DB. The bridge writes this
+      // device's username + karma, then the web side hydrates the feed.
       try {
         if (window.AndroidAccount && typeof window.AndroidAccount.recover === 'function') {
           const res = JSON.parse(window.AndroidAccount.recover(raw));
           if (res && res.ok) {
-            recoverUser(res.username);
-            closeRecoverModal();
-            showToast('Recovered account: @' + res.username);
-            return;
+            return await recoverUser(res.username || raw);
           }
         }
       } catch (e) {}
-      // Web fallback: read the sharded per-user record from GitHub.
-      try {
-        fetch('https://raw.githubusercontent.com/sid209/sid209.github.io/main/forum/users/' + encodeURIComponent(raw) + '.json', { cache: 'no-store' })
-          .then(r => r.ok ? r.json() : null)
-          .then(d => {
-            if (d && (d.username || d.userId)) { recoverUser(d.username || raw); closeRecoverModal(); showToast('Recovered account: @' + raw); }
-            else showToast('No account found for that user ID.', true);
-          }).catch(() => showToast('Could not recover. Check the user ID.', true));
-      } catch (e) { showToast('Could not recover. Check the user ID.', true); }
+      // Web (hosted pages): the worker owns the record. recoverUser() falls back
+      // to /recover when this device has no local snapshot for the ID.
+      const ok = await recoverUser(raw);
+      if (!ok) {
+        const rec = await fetchAccountRecord(raw);
+        showToast(rec ? 'Could not finish recovery. Please try again.' : 'No account found for that user ID.', true);
+      }
+      return ok;
     }
 
     function isNameTaken(name) {
