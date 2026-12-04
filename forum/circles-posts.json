@@ -54,7 +54,7 @@
         "bonusKarma": 0,
         "karma": 42,
         "activities": [],
-        "approved": false,
+        "approved": true,
         "requiresApproval": false,
         "ai": {
           "summary": "New movies post by dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles.",
