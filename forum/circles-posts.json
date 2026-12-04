@@ -107,38 +107,7 @@
       }
     ],
     "tech": [],
-    "lounge": [
-      {
-        "id": "u1796351385412",
-        "icon": "fa-comment",
-        "title": "Auto backfill verification 1796351385412",
-        "tags": [
-          {
-            "label": "NEW",
-            "cls": "new"
-          }
-        ],
-        "author": "dev_backfillauto-1796351385412.circles",
-        "views": "11",
-        "time": "just now",
-        "comments": 2,
-        "likes": 1,
-        "lastReply": "dev_backfillauto-1796351385412.circles",
-        "memberOnly": false,
-        "body": "<p>Auto backfill verification body</p>",
-        "bonusKarma": 0,
-        "karma": 0,
-        "activities": [],
-        "approved": false,
-        "requiresApproval": false,
-        "ai": {
-          "summary": "New lounge post by dev_backfillauto-1796351385412.circles.",
-          "reply": "",
-          "flagged": "no"
-        },
-        "replies": []
-      }
-    ]
+    "lounge": []
   },
   "earningMembers": [
     {
