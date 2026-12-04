@@ -622,7 +622,7 @@
       padding: 3px 9px; border-radius: 999px; white-space: nowrap;
     }
     .activity-stats {
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px; margin: 12px 0;
     }
     .activity-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -1733,8 +1733,7 @@
             </div>
             <div class="activity-stats">
               <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
-              <div class="activity-stat"><strong id="my-likes">0</strong><span>likes</span></div>
-              <div class="activity-stat"><strong id="my-responses">0</strong><span>responses</span></div>
+              <div class="activity-stat"><strong id="my-likes-responses">0 / 0</strong><span>likes / responses</span></div>
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
               <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
             </div>
@@ -3472,8 +3471,30 @@
     }
 
 
+    // Authoritative engagement stats: likes/responses are read from the
+    // published posts (circles-posts.json), not from local-only counters.
+    let publishedStatsIndex = null;
+
+    function postStatsKey(t) {
+      const body = String(t.body || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+      return ((t.author || '').toLowerCase()) + '||' + (t.title || '') + '||' + body;
+    }
+
+    function indexPublishedStats(data) {
+      const idx = new Map();
+      if (data && data.threads) {
+        Object.keys(data.threads).forEach(cat => {
+          (data.threads[cat] || []).forEach(t => {
+            if (t && t.author) idx.set(postStatsKey(t), { likes: Number(t.likes) || 0, comments: Number(t.comments) || 0 });
+          });
+        });
+      }
+      publishedStatsIndex = idx;
+    }
+
     function applyPublishedData(data) {
       if (!data || !data.threads) return false;
+      indexPublishedStats(data);
       mergePublishedThreads(data);
       renderForum();
       return true;
@@ -4922,8 +4943,21 @@
       accruePostEngagement();
       const mine = myThreads();
       const posts = mine.length;
-      const likes = mine.reduce((sum, x) => sum + (Number(x.thread.likes) || 0), 0);
-      const responses = mine.reduce((sum, x) => sum + (x.thread.comments || 0), 0);
+      // Read actual likes/responses from the post records. The published post
+      // (server) values win when they are current; local replies that have not
+      // synced yet are still counted.
+      let likes = 0;
+      let responses = 0;
+      mine.forEach(({ thread }) => {
+        const published = publishedStatsIndex ? publishedStatsIndex.get(postStatsKey(thread)) : null;
+        const localLikes = Number(thread.likes) || 0;
+        const localResponses = Math.max(
+          Number(thread.comments) || 0,
+          Array.isArray(thread.replies) ? thread.replies.length : 0
+        );
+        likes += Math.max(published ? published.likes : 0, localLikes);
+        responses += Math.max(published ? published.comments : 0, localResponses);
+      });
       const karma = userKarma();
       const earned = postRevenue();
       const payout = Math.min(earned, 76.80);
@@ -4931,8 +4965,7 @@
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       set('my-posts', posts);
-      set('my-likes', formatKarma(likes));
-      set('my-responses', responses);
+      set('my-likes-responses', formatKarma(likes) + ' / ' + formatKarma(responses));
       set('my-karma', formatKarma(karma));
       set('my-revenue', formatRevenue(earned));
       set('activity-streak', `🔥 ${streak}-day streak`);
@@ -5639,6 +5672,7 @@
         if (!res.ok) return false;
         const data = await res.json();
         if (!data || !data.threads) return false;
+        indexPublishedStats(data);
         mergePublishedThreads(data);
         return true;
       } catch (e) {
