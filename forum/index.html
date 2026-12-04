@@ -622,7 +622,7 @@
       padding: 3px 9px; border-radius: 999px; white-space: nowrap;
     }
     .activity-stats {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px; margin: 12px 0;
     }
     .activity-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -1733,6 +1733,7 @@
             </div>
             <div class="activity-stats">
               <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
+              <div class="activity-stat"><strong id="my-likes">0</strong><span>likes</span></div>
               <div class="activity-stat"><strong id="my-responses">0</strong><span>responses</span></div>
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
               <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
@@ -4921,6 +4922,7 @@
       accruePostEngagement();
       const mine = myThreads();
       const posts = mine.length;
+      const likes = mine.reduce((sum, x) => sum + (Number(x.thread.likes) || 0), 0);
       const responses = mine.reduce((sum, x) => sum + (x.thread.comments || 0), 0);
       const karma = userKarma();
       const earned = postRevenue();
@@ -4929,6 +4931,7 @@
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       set('my-posts', posts);
+      set('my-likes', formatKarma(likes));
       set('my-responses', responses);
       set('my-karma', formatKarma(karma));
       set('my-revenue', formatRevenue(earned));
