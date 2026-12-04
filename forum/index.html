@@ -3503,6 +3503,20 @@
           || null;
     }
 
+    // After a reply is confirmed by the worker, keep the in-memory source index
+    // in step so the Engagement stat updates immediately.
+    function bumpPublishedStats(thread) {
+      if (!thread) return;
+      const stats = publishedStatsFor(thread);
+      if (!stats) return;
+      stats.likes = Math.max(stats.likes, Number(thread.likes) || 0);
+      stats.comments = Math.max(
+        stats.comments,
+        Number(thread.comments) || 0,
+        Array.isArray(thread.replies) ? thread.replies.length : 0
+      );
+    }
+
     function applyPublishedData(data) {
       if (!data || !data.threads) return false;
       indexPublishedStats(data);
@@ -4020,6 +4034,8 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ category, postId: threadId, author: authorName(), text, id: replyObj.id })
+        }).then(r => r.json()).then(j => {
+          if (j && j.ok) { bumpPublishedStats(thread); renderActivityCard(); }
         }).catch(() => {});
       } catch (e) {}
       const awarded = 0;
