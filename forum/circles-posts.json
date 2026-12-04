@@ -63,6 +63,37 @@
         },
         "replies": []
       }
+    ],
+    "testers": [
+      {
+        "id": "karma-booster",
+        "icon": "fa-bolt",
+        "title": "Karma Booster: keep Wheel of Emotion installed and tell us what to improve",
+        "tags": [],
+        "author": "dev_dot-circles.circles",
+        "views": "0",
+        "time": "always open",
+        "comments": 1,
+        "likes": 0,
+        "lastReply": "dev_dot-circles.circles",
+        "memberOnly": false,
+        "body": "Install Wheel of Emotion and keep it installed. Reply with your feedback, a review or a suggestion.",
+        "replies": [
+          {
+            "id": "rkbtest1796400947568",
+            "author": "dev_kbtest-d9022833-77e9a2f0-81f2b46e-5ab52dec-8150bb43.circles",
+            "time": "just now",
+            "badge": "You",
+            "text": "karma booster approval test",
+            "approved": false,
+            "requiresApproval": true
+          }
+        ],
+        "pinned": true,
+        "createdAt": "2026-12-04T16:15:53.929Z",
+        "approved": true,
+        "requiresApproval": false
+      }
     ]
   },
   "earningMembers": [
