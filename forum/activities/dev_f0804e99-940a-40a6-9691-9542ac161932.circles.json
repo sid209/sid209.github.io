@@ -6,5 +6,21 @@
     "details": "{}",
     "karmaDelta": 0,
     "createdAt": "2026-12-04T12:48:54.614747"
+  },
+  {
+    "id": "u5",
+    "username": "dev_f0804e99-940a-40a6-9691-9542ac161932.circles",
+    "type": "account_recovered",
+    "details": "{\"username\":\"dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-12-04T20:40:12.289014"
+  },
+  {
+    "id": "u6",
+    "username": "dev_f0804e99-940a-40a6-9691-9542ac161932.circles",
+    "type": "account_recovered",
+    "details": "{\"username\":\"dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-12-04T22:12:04.590364"
   }
 ]
