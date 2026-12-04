@@ -91,7 +91,7 @@
         "author": "dev_e2etest-1796350419.circles",
         "views": "1",
         "time": "just now",
-        "comments": 0,
+        "comments": 1,
         "likes": 0,
         "lastReply": "dev_e2etest-1796350419.circles",
         "memberOnly": false,
@@ -106,7 +106,17 @@
           "reply": "",
           "flagged": "no"
         },
-        "replies": []
+        "replies": [
+          {
+            "id": "r1796350419",
+            "author": "dev_e2ereplier-1796350419.circles",
+            "time": "just now",
+            "badge": "You",
+            "text": "E2E reply verification",
+            "approved": true,
+            "requiresApproval": false
+          }
+        ]
       }
     ]
   },
