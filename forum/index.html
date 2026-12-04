@@ -1733,7 +1733,7 @@
             </div>
             <div class="activity-stats">
               <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
-              <div class="activity-stat"><strong id="my-likes-responses">0 / 0</strong><span>likes / responses</span></div>
+              <div class="activity-stat" title="Likes + responses on your posts (source data)"><strong id="my-engagement">0</strong><span>engagement</span></div>
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
               <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
             </div>
@@ -3472,7 +3472,7 @@
 
 
     // Authoritative engagement stats: likes/responses are read from the
-    // published posts (circles-posts.json), not from local-only counters.
+    // published posts source (worker /posts -> GitHub circles-posts.json).
     let publishedStatsIndex = null;
 
     function postStatsKey(t) {
@@ -3481,15 +3481,26 @@
     }
 
     function indexPublishedStats(data) {
-      const idx = new Map();
+      const byId = new Map();
+      const byContent = new Map();
       if (data && data.threads) {
         Object.keys(data.threads).forEach(cat => {
           (data.threads[cat] || []).forEach(t => {
-            if (t && t.author) idx.set(postStatsKey(t), { likes: Number(t.likes) || 0, comments: Number(t.comments) || 0 });
+            if (!t || !t.author) return;
+            const stats = { likes: Number(t.likes) || 0, comments: Number(t.comments) || 0 };
+            byId.set(String(t.author).toLowerCase() + '|' + String(t.id), stats);
+            byContent.set(postStatsKey(t), stats);
           });
         });
       }
-      publishedStatsIndex = idx;
+      publishedStatsIndex = { byId, byContent };
+    }
+
+    function publishedStatsFor(thread) {
+      if (!publishedStatsIndex || !thread) return null;
+      return publishedStatsIndex.byId.get(String(thread.author || '').toLowerCase() + '|' + String(thread.id))
+          || publishedStatsIndex.byContent.get(postStatsKey(thread))
+          || null;
     }
 
     function applyPublishedData(data) {
@@ -3998,22 +4009,20 @@
         return;
       }
  
-      thread.replies.push({ author: authorName(), time: 'just now', badge: 'You', text: text });
+      const replyObj = { id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), author: authorName(), time: 'just now', badge: 'You', text: text };
+      thread.replies.push(replyObj);
       thread.comments += 1;
       logActivity('reply_posted', { postId: threadId, category: category, self: false });
-      // Karma Booster replies require MANUAL admin approval to earn karma/revenue;
-      // no automatic +50 karma is granted here (approval happens server-side in admin).
+      // Persist every reply to the source so response counts are real for all
+      // visitors. Karma Booster replies are stored pending manual admin approval.
+      try {
+        fetch(WORKER_URL + '/reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category, postId: threadId, author: authorName(), text, id: replyObj.id })
+        }).catch(() => {});
+      } catch (e) {}
       const awarded = 0;
-      // Persist karma-booster replies to the worker so admin can manually approve them.
-      if (category === 'karma-booster') {
-        try {
-          fetch(WORKER_URL + '/reply', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ category, postId: threadId, author: authorName(), text, id: 'r' + Date.now() })
-          }).catch(() => {});
-        } catch (e) {}
-      }
       if (!isBooster) userActions.replies += 1;
       thread.time = 'just now';
       thread.lastReply = authorName();
@@ -4943,21 +4952,24 @@
       accruePostEngagement();
       const mine = myThreads();
       const posts = mine.length;
-      // Read actual likes/responses from the post records. The published post
-      // (server) values win when they are current; local replies that have not
-      // synced yet are still counted.
+      // Engagement comes from the post source (worker /posts). For posts not
+      // published yet, fall back to the local post record so new posts show.
       let likes = 0;
       let responses = 0;
       mine.forEach(({ thread }) => {
-        const published = publishedStatsIndex ? publishedStatsIndex.get(postStatsKey(thread)) : null;
-        const localLikes = Number(thread.likes) || 0;
-        const localResponses = Math.max(
-          Number(thread.comments) || 0,
-          Array.isArray(thread.replies) ? thread.replies.length : 0
-        );
-        likes += Math.max(published ? published.likes : 0, localLikes);
-        responses += Math.max(published ? published.comments : 0, localResponses);
+        const published = publishedStatsFor(thread);
+        if (published) {
+          likes += published.likes;
+          responses += published.comments;
+        } else {
+          likes += Number(thread.likes) || 0;
+          responses += Math.max(
+            Number(thread.comments) || 0,
+            Array.isArray(thread.replies) ? thread.replies.length : 0
+          );
+        }
       });
+      const engagement = likes + responses;
       const karma = userKarma();
       const earned = postRevenue();
       const payout = Math.min(earned, 76.80);
@@ -4965,7 +4977,7 @@
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       set('my-posts', posts);
-      set('my-likes-responses', formatKarma(likes) + ' / ' + formatKarma(responses));
+      set('my-engagement', formatKarma(engagement));
       set('my-karma', formatKarma(karma));
       set('my-revenue', formatRevenue(earned));
       set('activity-streak', `🔥 ${streak}-day streak`);
@@ -5338,14 +5350,6 @@
       if (!body)  { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
       if (!ok) { showToast('Add a title and some content to post', true); return; }
 
-      // Queue post locally via Android bridge; pushed to git on next new-day restart.
-      try {
-        if (window.AndroidPostQueue && typeof window.AndroidPostQueue.submitPost === 'function') {
-          const devId = window.AndroidPostQueue.getDeviceId ? window.AndroidPostQueue.getDeviceId() : null;
-          window.AndroidPostQueue.submitPost(circle, title, body, authorName(), devId, newThread.id);
-        }
-      } catch (e) {}
-
       const iconMap = CATEGORY_ICONS;
 
       const newThread = {
@@ -5367,15 +5371,30 @@
         bonusKarma: 0
       };
 
-      threads[circle].unshift(newThread);
-      // Push initial engagement values to the server so the website sees them
+      // Publish to the source. Android stores it in the native queue (pushed to
+      // git on the next new-day restart); the website posts directly to the
+      // worker so circles-posts.json is updated immediately.
       try {
-        submitEngagementToServer(
-          circle, newThread.id, newThread.author,
-          parseCount(newThread.views), newThread.likes || 0, newThread.comments || 0,
-          calculateKarma(newThread), newThread.bonusKarma || 0
-        );
+        if (window.AndroidPostQueue && typeof window.AndroidPostQueue.submitPost === 'function') {
+          const devId = window.AndroidPostQueue.getDeviceId ? window.AndroidPostQueue.getDeviceId() : null;
+          window.AndroidPostQueue.submitPost(circle, title, body, authorName(), devId, newThread.id);
+        } else {
+          fetch(WORKER_URL + '/post', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: newThread.id,
+              author: newThread.author,
+              category: circle,
+              title: title,
+              body: newThread.body,
+              views: newThread.views
+            })
+          }).catch(() => {});
+        }
       } catch (e) {}
+
+      threads[circle].unshift(newThread);
       recordPostToday();
       logActivity('post_created', { id: newThread.id, title: title, category: circle });
       categoryCounts[circle] += 1;
@@ -5667,8 +5686,22 @@
 
     async function loadPublishedPosts() {
       if (!/^https?:$/.test(location.protocol)) return false;
+      // 1) Worker source of truth: reads circles-posts.json from GitHub directly
+      //    (the GitHub Pages copy is CDN-cached and can be up to 10 minutes stale).
       try {
-        const res = await fetch('circles-posts.json', { cache: 'no-store' });
+        const res = await fetch(WORKER_URL + '/posts?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.threads) {
+            indexPublishedStats(data);
+            mergePublishedThreads(data);
+            return true;
+          }
+        }
+      } catch (e) {}
+      // 2) Fallback: static copy next to the page (cache-busted).
+      try {
+        const res = await fetch('circles-posts.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
         if (!data || !data.threads) return false;
