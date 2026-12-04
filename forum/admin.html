@@ -382,7 +382,7 @@ async function deleteUser(username) {
 async function recomputeKarma(username) {
   const j = await api('/admin/recompute-karma', { method: 'POST', body: { userId: username } });
   if (!j.ok) { showMsg('Recompute failed: ' + (j.error || 'unknown'), 'error'); return; }
-  showMsg(`Recomputed karma for ${username}: ${j.karma} (posts ${j.postKarma} + activity ${j.activityKarma} + referral ${j.referralBonus})`);
+  showMsg(`Recomputed karma for ${username}: ${j.karma} (posts ${j.postKarma} + activity ${j.activityKarma})`);
   loadUsers(); loadStats();
 }
 

@@ -1754,7 +1754,7 @@
               <span class="pinned-title">Karma, Revenue &amp; Payout Information</span>
             </div>
             <ul class="pinned-rules">
-              <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation). <strong>Revenue</strong> counts only <strong>admin-approved</strong> posts + manually-approved karma-booster rewards &times; 0.022; referral + generic activity karma do <strong>not</strong> earn revenue.</li>
+              <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation). <strong>Revenue</strong> counts only <strong>admin-approved</strong> posts + manually-approved karma-booster rewards &times; 0.022; generic activity karma does <strong>not</strong> earn revenue.</li>
               <li><strong>Payout minimum</strong> = $100 (progress target). Displayed revenue is hard-capped at $96.44; this app does not process real-money payouts.</li>
               <li><strong>Posting limit</strong> = Only 3 new posts per day. Interactions are unlimited.</li>
             </ul>
@@ -4404,15 +4404,6 @@
         }
       } catch (e) {}
       saveState();
-      // ===== REFERRAL PROGRAM: 100 karma on joining (new users only) =====
-      const bonusKey = 'circles_referral_bonus_' + (displayName || '').toLowerCase();
-      let bonusKarma = 0;
-      try { bonusKarma = parseInt(localStorage.getItem(bonusKey) || '0', 10) || 0; } catch (e) {}
-      if (bonusKarma === 0 && displayName && displayName !== 'guest') {
-        bonusKarma = 100;
-        try { localStorage.setItem(bonusKey, '100'); } catch (e) {}
-        showToast('🎁 Referral bonus: +100 karma for joining!');
-      }
       applyIdentityUI();
       const action = pendingIdentityAction;
       pendingIdentityAction = null;
@@ -4611,12 +4602,6 @@
     function userKarma() {
       const mine = myThreads();
       let total = mine.reduce((sum, x) => sum + calculateKarma(x.thread), 0);
-      // Add referral joining bonus (100 karma for new users)
-      try {
-        const bonusKey = 'circles_referral_bonus_' + (displayName || '').toLowerCase();
-        const stored = localStorage.getItem(bonusKey);
-        if (stored) total += parseInt(stored, 10) || 0;
-      } catch (e) {}
       return total;
     }
 
