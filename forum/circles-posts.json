@@ -85,7 +85,7 @@
             "time": "just now",
             "badge": "You",
             "text": "karma booster approval test",
-            "approved": false,
+            "approved": true,
             "requiresApproval": true
           }
         ],
