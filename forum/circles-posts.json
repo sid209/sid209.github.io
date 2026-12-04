@@ -129,7 +129,7 @@
         "bonusKarma": 0,
         "karma": 0,
         "activities": [],
-        "approved": false,
+        "approved": true,
         "requiresApproval": false,
         "ai": {
           "summary": "New lounge post by dev_captest-1796352210.circles.",
