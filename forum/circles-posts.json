@@ -77,7 +77,38 @@
         "replies": []
       }
     ],
-    "lounge": []
+    "lounge": [
+      {
+        "id": "u1796350464",
+        "icon": "fa-comment",
+        "title": "E2E UI test 1796350464",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_e2eui-1796350464.circles",
+        "views": "1",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_e2eui-1796350464.circles",
+        "memberOnly": false,
+        "body": "<p>UI engagement source test</p>",
+        "bonusKarma": 0,
+        "karma": 0,
+        "activities": [],
+        "approved": false,
+        "requiresApproval": false,
+        "ai": {
+          "summary": "New lounge post by dev_e2eui-1796350464.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
+      }
+    ]
   },
   "earningMembers": [
     {
