@@ -1741,7 +1741,7 @@
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
               <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
               <div class="activity-stat activity-streak" title="Consecutive days visited">
-                <strong id="my-streak">1-day streak</strong>
+                <strong id="my-streak">🔥 1-day streak</strong>
               </div>
             </div>
             <div class="payout-progress" aria-label="Payout progress">
@@ -5020,7 +5020,7 @@
       set('my-posts', posts);
       set('my-karma', formatKarma(karma));
       set('my-revenue', formatRevenue(earned));
-      set('my-streak', `${streak}-day streak`);
+      set('my-streak', `\u{1F525} ${streak}-day streak`);
 
       const fill = document.getElementById('payout-fill');
       const payoutText = document.getElementById('payout-text');
