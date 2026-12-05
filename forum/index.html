@@ -30,7 +30,6 @@
       --accent-hover: #d94400;
       --accent-soft: #fff1ea;
       --accent-border: #ffd2bd;
-      --accent-glow: rgba(245, 78, 0, 0.45);
       --green: #1a7f37;
       --green-soft: #e9f5ec;
       --revenue: #22a95a;
@@ -72,7 +71,6 @@
       --accent-hover: #ff8049;
       --accent-soft: #2b1811;
       --accent-border: #4a2a1a;
-      --accent-glow: rgba(255, 106, 43, 0.55);
       --green: #4ade80;
       --green-soft: #142519;
       --revenue: #5ee89a;
@@ -636,16 +634,8 @@
       padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
-      box-shadow: 0 0 0 1px var(--accent-glow), 0 0 10px 2px var(--accent-glow);
-      animation: streakGlow 2.4s ease-in-out infinite;
     }
-    @keyframes streakGlow {
-      0%, 100% { box-shadow: 0 0 0 1px var(--accent-glow), 0 0 10px 2px var(--accent-glow); }
-      50% { box-shadow: 0 0 0 1px var(--accent-glow), 0 0 20px 4px var(--accent-glow); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .activity-stat.activity-streak strong { animation: none; }
-    }
+
     .payout-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
     .payout-track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .payout-track span { display: block; height: 100%; width: 0%; background: var(--revenue); border-radius: 999px; transition: width 0.4s ease; }
