@@ -137,7 +137,7 @@
       "karmaToday": 0,
       "revenueToday": 0,
       "createdAt": "2026-12-04T12:48:54.612712",
-      "lastActive": "2026-12-05T02:50:23.217Z",
+      "lastActive": "2026-12-05T02:54:23.011Z",
       "postsCount": 0
     }
   },
@@ -229,6 +229,14 @@
       "details": "Approved: Give some horror movies recommend.",
       "karmaDelta": 0,
       "createdAt": "2026-12-04T05:50:44.357Z"
+    },
+    {
+      "id": "u9",
+      "username": "dev_f0804e99-940a-40a6-9691-9542ac161932.circles",
+      "type": "account_recovered",
+      "details": "{\"username\":\"dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-12-05T08:20:37.088477"
     }
   ]
 }
