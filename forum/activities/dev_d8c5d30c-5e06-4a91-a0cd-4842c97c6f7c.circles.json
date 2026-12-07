@@ -198,5 +198,13 @@
     "details": "{\"username\":\"dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles\"}",
     "karmaDelta": 0,
     "createdAt": "2026-12-04T14:34:09.523438"
+  },
+  {
+    "id": "u2",
+    "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+    "type": "account_recovered",
+    "details": "{\"username\":\"dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles\"}",
+    "karmaDelta": 0,
+    "createdAt": "2026-12-04T14:34:09.523438"
   }
 ]
