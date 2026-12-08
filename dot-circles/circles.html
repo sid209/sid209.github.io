@@ -4138,12 +4138,19 @@
           // Increment toward target (deterministic small steps, no random gate for views)
           let changed = false;
           if (currentViews < targetViews) {
-            thread.views = String(currentViews + Math.floor(Math.random() * 2) + 1);
+            const previousDisplayedViews = Math.round(currentViews);
+            const increment = Math.floor(Math.random() * 2) + 1;
+            thread.views = String(currentViews + increment);
             changed = true;
+            const currentDisplayedViews = Math.round(parseCount(thread.views));
+            if (currentDisplayedViews > previousDisplayedViews) {
+              notifyPostEngagement('views', cat, thread, currentDisplayedViews - previousDisplayedViews, currentDisplayedViews);
+            }
           }
           if (currentLikes < targetLikes && Math.random() < likeGrowthRate) {
             thread.likes = currentLikes + 1;
             changed = true;
+            notifyPostEngagement('likes', cat, thread, 1, thread.likes);
           }
           // No simulated karma/replies; only real user activity counts.
 
@@ -4586,8 +4593,14 @@
 
       if (gained > 0.0001) {
         const share = gained / mine.length;
-        mine.forEach(({ thread }) => {
-          thread.views = parseCount(thread.views) + share;
+        mine.forEach(({ cat, thread }) => {
+          const previousViews = parseCount(thread.views);
+          const previousDisplayedViews = Math.round(previousViews);
+          thread.views = previousViews + share;
+          const currentDisplayedViews = Math.round(parseCount(thread.views));
+          if (currentDisplayedViews > previousDisplayedViews) {
+            notifyPostEngagement('views', cat, thread, currentDisplayedViews - previousDisplayedViews, currentDisplayedViews);
+          }
         });
         saveState();
       }
@@ -5192,6 +5205,49 @@
       const name = (displayName || (isMember ? memberName : '') || 'guest').toLowerCase();
       return base + '_' + name;
     }
+
+    // ==================== LOCAL POST ENGAGEMENT NOTIFICATIONS ====================
+    // Android WebView shows local push notifications for views + likes on a post.
+    // Browser builds safely no-op. No notification content or user activity is sent remotely.
+    function notifyPostEngagement(kind, cat, thread, delta, total) {
+      try {
+        if (!thread || !delta || Number(delta) <= 0) return;
+        const bridge = window.AndroidNotifications;
+        if (!bridge) return;
+        const safeKind = kind === 'likes' ? 'likes' : 'views';
+        const title = thread.title || thread.name || 'Post';
+        const postId = thread.id || '';
+        const category = cat || '';
+        const amount = Math.max(1, Math.round(Number(delta) || 1));
+        const totalCount = Number.isFinite(Number(total)) ? Math.round(Number(total)) : -1;
+        if (typeof bridge.notifyEngagement === 'function') {
+          bridge.notifyEngagement(safeKind, category, String(postId), String(title), amount, totalCount);
+        } else if (safeKind === 'likes' && typeof bridge.notifyLikes === 'function') {
+          bridge.notifyLikes(category, String(postId), String(title), amount, totalCount);
+        } else if (safeKind === 'views' && typeof bridge.notifyViews === 'function') {
+          bridge.notifyViews(category, String(postId), String(title), amount, totalCount);
+        }
+      } catch (e) {}
+    }
+    window.notifyPostEngagement = notifyPostEngagement;
+
+    window.getPushNotificationCount = function () {
+      try { return window.AndroidNotifications?.getNotificationCount?.() || 0; } catch (e) { return 0; }
+    };
+    window.getActivePushNotificationCount = function () {
+      try { return window.AndroidNotifications?.getActiveNotificationCount?.() || window.getPushNotificationCount() || 0; } catch (e) { return 0; }
+    };
+    window.getScheduledPushNotificationCount = function () {
+      try { return window.AndroidNotifications?.getScheduledNotificationCount?.() || 0; } catch (e) { return 0; }
+    };
+    window.getPushNotificationSummary = function () {
+      try {
+        if (typeof window.AndroidNotifications?.getNotificationSummary === 'function') {
+          return JSON.parse(window.AndroidNotifications.getNotificationSummary());
+        }
+      } catch (e) {}
+      return { active: window.getPushNotificationCount(), scheduledDailyRevenue: window.getScheduledPushNotificationCount() };
+    };
 
     function logActivity(type, detail) {
       try {
