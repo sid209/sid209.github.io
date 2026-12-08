@@ -4278,14 +4278,20 @@
       if (m) { m.classList.remove('active'); document.body.style.overflow = ''; }
     }
 
-    // Auto-generate + lock identity to Android device binding (deviceId + ".circles").
+    // Auto-generate + lock identity. User identity + activity persist in localStorage;
+    // Android/app-local generated binding is only a local fallback. Nothing is sent remotely.
     function applyAndroidIdentity() {
       let autoUser = null;
-      try {
-        if (window.AndroidPostQueue && typeof window.AndroidPostQueue.getAutoUsername === 'function') {
-          autoUser = window.AndroidPostQueue.getAutoUsername();
-        }
-      } catch (e) {}
+      // localStorage is the source of truth for the generated local account.
+      try { autoUser = localStorage.getItem('circles_suggested_username'); } catch (e) {}
+      if (!autoUser || !/^dev_[A-Za-z0-9-]+\.circles$/.test(autoUser)) autoUser = null;
+      if (!autoUser) {
+        try {
+          if (window.AndroidPostQueue && typeof window.AndroidPostQueue.getAutoUsername === 'function') {
+            autoUser = window.AndroidPostQueue.getAutoUsername();
+          }
+        } catch (e) {}
+      }
       if (!autoUser) {
         let dev = null;
         try { if (window.AndroidPostQueue && typeof window.AndroidPostQueue.getDeviceId === 'function') dev = window.AndroidPostQueue.getDeviceId(); } catch (e) {}
@@ -4294,14 +4300,11 @@
       if (!autoUser) autoUser = displayName || null;
       // Never leave the user as 'guest' on the app; synthesize a valid dev_*.circles ID.
       if (!autoUser || autoUser === 'guest') {
-        if (window.AndroidPostQueue) {
-          const rand = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : ('x' + Date.now());
-          autoUser = 'dev_' + rand + '.circles';
-        } else {
-          autoUser = autoUser || 'guest';
-        }
+        const rand = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : ('x' + Date.now());
+        autoUser = 'dev_' + rand + '.circles';
       }
       displayName = autoUser;
+      try { localStorage.setItem('circles_suggested_username', autoUser); } catch (e) {}
       if (!claimedNames.some(n => n.toLowerCase() === autoUser.toLowerCase())) claimedNames.push(autoUser);
       try {
         if (window.AndroidPostQueue && typeof window.AndroidPostQueue.saveUsername === 'function') {

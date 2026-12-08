@@ -46,7 +46,13 @@ public class MainActivity extends AppCompatActivity {
     private static final String LOCAL_HOST = "appassets.androidplatform.net";
     private static final String LOCAL_ORIGIN = "https://" + LOCAL_HOST;
     private static final String FORUM_ROOT = "www/forum";
-    private static final String ENTRY_URL = LOCAL_ORIGIN + "/forum/circles.html";
+    private static final String LOCAL_ENTRY_URL = LOCAL_ORIGIN + "/forum/circles.html";
+    /* Set to your GitHub Pages/raw GitHub website URL, e.g.
+       https://YOUR_USERNAME.github.io/YOUR_REPO/web/forum/circles.html
+       Blank keeps packaged app-local mode. No user data is added to the URL. */
+    private static final String GITHUB_WEBAPP_URL = "";
+    private static final String ENTRY_URL = GITHUB_WEBAPP_URL.trim().isEmpty()
+            ? LOCAL_ENTRY_URL : GITHUB_WEBAPP_URL.trim();
     private static final String MAINTENANCE_URL = "file:///android_res/raw/maintenance.html";
     private static final int FILE_CHOOSER_REQUEST = 1001;
 
@@ -57,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean wasBackgrounded = false;
     private boolean gameLifecycleReady = false;
     private boolean maintenanceShowing = false;
+    private boolean triedLocalFallback = false;
 
     private String deviceId;
     private String username;
@@ -90,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(false);
         settings.setTextZoom(100);
-        settings.setAllowFileAccess(true);             // only app-local resources; external web requests are blocked
+        settings.setAllowFileAccess(true);             // app-local fallback + generated local files; only read-only GitHub external content is allowed
         settings.setAllowContentAccess(true);          // local file chooser + generated local files
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
@@ -155,12 +162,14 @@ public class MainActivity extends AppCompatActivity {
             if (scheme == null) return true;
 
             if (isLocalUri(uri)) return false;
+            // Permit read-only GitHub-hosted website/server content; block arbitrary external navigation.
+            if (isGitHubContentUri(uri)) return false;
             if ("about".equalsIgnoreCase(scheme)
                     || "javascript".equalsIgnoreCase(scheme)
                     || "data".equalsIgnoreCase(scheme)
                     || "blob".equalsIgnoreCase(scheme)) return false;
 
-            // Consume external links/navigation. Nothing is opened or fetched externally.
+            // Consume external links/navigation. Nothing external is opened or fetched.
             return true;
         }
 
@@ -185,14 +194,14 @@ public class MainActivity extends AppCompatActivity {
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             super.onReceivedError(view, request, error);
             if (webView == null || request == null || !request.isForMainFrame()) return;
-            showMaintenance();
+            recoverFromMainFrameFailure(view);
         }
 
         @Override
         public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
             super.onReceivedHttpError(view, request, response);
             if (webView == null || request == null || !request.isForMainFrame()) return;
-            showMaintenance();
+            recoverFromMainFrameFailure(view);
         }
 
         @Override
@@ -250,6 +259,11 @@ public class MainActivity extends AppCompatActivity {
         if (request == null) return false;
         String method = request.getMethod();
         if (method != null && !"GET".equalsIgnoreCase(method)) return false;
+        return isGitHubContentUri(uri);
+    }
+
+    private boolean isGitHubContentUri(Uri uri) {
+        if (uri == null) return false;
         if (!"https".equalsIgnoreCase(uri.getScheme())) return false;
         String host = uri.getHost();
         if (host == null) return false;
@@ -259,10 +273,23 @@ public class MainActivity extends AppCompatActivity {
                 || h.equals("github.com");
     }
 
+    private boolean remoteGitHubWebAppConfigured() {
+        return !ENTRY_URL.startsWith(LOCAL_ORIGIN);
+    }
+
+    private void recoverFromMainFrameFailure(WebView view) {
+        if (remoteGitHubWebAppConfigured() && !triedLocalFallback) {
+            triedLocalFallback = true;
+            view.loadUrl(LOCAL_ENTRY_URL); // packaged app-local website + localStorage remain available offline
+        } else {
+            showMaintenance();
+        }
+    }
+
     private WebResourceResponse blockedResponse() {
         WebResourceResponse response = new WebResourceResponse(
                 "text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
-        response.setStatusCodeAndReasonPhrase(403, "Local Only");
+        response.setStatusCodeAndReasonPhrase(403, "Blocked");
         return response;
     }
 

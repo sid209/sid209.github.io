@@ -8,7 +8,7 @@ App version: **1.4.1 (versionCode 15)**, package `com.dotcircles.app`, free, **c
 
 **No user activity is collected, transmitted, shared, sold, or backed up by the app. No server or third-party analytics/advertising SDK is included.** No app user content is sent anywhere.
 
-When configured, the app makes **read-only GET requests** to **GitHub-hosted server content** (for example `raw.githubusercontent.com`, `*.github.io`, or `github.com`) for non-user forum posts, replies, and engagement. Nothing about the user's local posts, replies, karma, revenue, likes, views, preferences, drafts, reports, contact notes, payout notes, or other generated activity is added to the request. If GitHub server content is not configured, packaged read-only content is used offline.
+When configured, the app makes **read-only GET requests** to **GitHub-hosted website data + server content** (for example `raw.githubusercontent.com`, `*.github.io`, or `github.com`) for website code/assets, non-user forum posts, replies, and engagement. Nothing about the user's local posts, replies, karma, revenue, likes, views, preferences, drafts, reports, contact notes, payout notes, or other generated activity is added to the request. If GitHub website/server content is not configured, packaged read-only app-local content is used offline.
 
 | Data type | Collected by app? | Shared? | On-device notes |
 |---|---|---|---|
