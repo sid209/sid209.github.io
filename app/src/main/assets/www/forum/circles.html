@@ -1700,7 +1700,7 @@
             </div>
             <div class="payout-progress" aria-label="Payout progress">
               <div class="payout-track"><span id="payout-fill"></span></div>
-              <span class="payout-label" id="payout-text">$0.00 of $300 earned</span>
+              <span class="payout-label" id="payout-text">$0.00 of $100 earned</span>
             </div>
             
             <div class="activity-actions">
@@ -4744,8 +4744,8 @@
 
       const fill = document.getElementById('payout-fill');
       const payoutText = document.getElementById('payout-text');
-      if (fill) fill.style.width = Math.min(99, (earned / 300) * 100).toFixed(1) + '%';
-      if (payoutText) payoutText.textContent = `${formatRevenue(earned)} of $300 earned`;
+      if (fill) fill.style.width = Math.min(99, (earned / PAYOUT_TARGET) * 100).toFixed(1) + '%';
+      if (payoutText) payoutText.textContent = `${formatRevenue(earned)} of $${PAYOUT_TARGET} earned`;
 
       const boosterBtn = document.getElementById('karma-booster-btn');
       if (boosterBtn) {
