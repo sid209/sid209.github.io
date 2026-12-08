@@ -91,9 +91,53 @@ Build outputs may also be copied to `release/`. The app is signed with `app/rele
 (alias `release`); see `SIGNING_INFO.txt`. **Use JDK 17** for Gradle (AGP 8.9.0); if
 `JAVA_HOME` points at a newer JDK, set `JAVA_HOME` to a JDK 17 before building.
 
+## Push notifications (local only)
+
+No Firebase, server push, remote notifications, analytics, or user-activity upload. Android uses **local push notifications** only; `POST_NOTIFICATIONS` is requested on Android 13+.
+
+### Post views + likes
+
+New `PostEngagementNotification` on channel `post_engagement_channel`:
+
+- **Views:** notifies when displayed views increase, including `simulatePostGrowth` views + `accruePostEngagement` views. Notification text includes `+delta`, post title, current total, and opens `dotcircles://post/<category>/<id>`.
+- **Likes:** notifies when `likes` increases, including `simulatePostGrowth`; `notifyPostEngagement('likes', cat, thread, delta, total)` / `AndroidNotifications.notifyLikes(...)` are exposed for other local like paths. Notification text includes `+delta`, post title, current total, and opens the post.
+- Everything triggers **on device**; no views/likes are sent to GitHub or any server.
+- Browser builds safely no-op when `window.AndroidNotifications` is absent.
+
+JS APIs:
+
+```js
+notifyPostEngagement('views', cat, thread, delta, total);
+notifyPostEngagement('likes', cat, thread, delta, total);
+getPushNotificationCount();       // currently active on Android
+getActivePushNotificationCount();
+getScheduledPushNotificationCount();
+getPushNotificationSummary();     // active + scheduled + kinds + channels + enabled
+```
+
+Native bridge `AndroidNotifications` also exposes `notifyViews`, `notifyLikes`, `getNotificationCount`, `getActiveNotificationCount`, `getScheduledNotificationCount`, `getNotificationSummary`, `areNotificationsEnabled`.
+
+### How many push notifications are in the app
+
+**Code inventory:**
+
+```text
+Push notification kinds/types:             5
+Native emission call sites:                4
+Notification channels:                     2
+Scheduled persistent slots:                5 per day (revenue; RevenueNotification.MIN_DAILY_NOTIFICATIONS)
+Scheduled revenue slots per day:           9:00, 12:00, 15:00, 18:00, 23:55 local time
+```
+
+**Kinds:** `post_views`, `post_likes`, `revenue_daily`, `revenue_earning_increase`, `revenue_notify_simple`.  
+**Channels:** `post_engagement_channel`, `revenue_channel`.  
+**Dynamic notifications:** post views + likes, revenue earning increases, revenue summaries, simple local notifications.  
+**Scheduled:** **5 repeating daily revenue notifications**; views/likes + revenue-increase notifications are event-driven, not pre-scheduled.  
+**Currently active on a device:** query `getPushNotificationSummary()` / `AndroidNotifications.getNotificationSummary()`; `active` reports notifications currently in Android, `scheduledDailyRevenue` reports the 5 scheduled revenue slots.
+
 ## Removed cloud / user-activity features
 
 No cloud persistence, user-activity upload, user-account server, remote recovery,
 proxy sync, server admin dashboard, server-side moderation, advertising IDs,
 notification polling, or server push is included. The only server access is
-read-only GitHub retrieval of non-user forum content.
+read-only GitHub retrieval of non-user forum/website content.

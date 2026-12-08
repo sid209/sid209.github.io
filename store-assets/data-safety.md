@@ -22,6 +22,12 @@ When configured, the app makes **read-only GET requests** to **GitHub-hosted web
 | Diagnostics / crash / telemetry | No | No | not collected |
 | Personal info | No account fields required; anything a user types remains local | No | no email/name/phone required |
 
+## Push notifications
+- Local Android notifications for **post views**, **post likes**, revenue-daily schedules, revenue earning increases, and simple local reminders.
+- **5 scheduled revenue notifications per day**; post views/likes + revenue-increase + simple notifications are event-driven.
+- **5 notification kinds** across **2 channels** (`post_engagement_channel`, `revenue_channel`); **4 native emission call sites**.
+- No Firebase/server push; no notification content or user activity is transmitted. Runtime inventory query `getPushNotificationSummary()`.
+
 ## Revenue honesty
 - Karma-derived revenue = karma × 0.022. **No real-money payout is processed.**
 - Payout information entered by the user remains on the device. No payout fields are sent anywhere.

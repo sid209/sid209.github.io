@@ -110,7 +110,9 @@ public class MainActivity extends AppCompatActivity {
         webView.addJavascriptInterface(new GameBridge(), "AndroidGame");
         webView.addJavascriptInterface(new AndroidPostQueue(), "AndroidPostQueue");
         webView.addJavascriptInterface(new AndroidRevenueNotify(), "AndroidRevenueNotify");
+        webView.addJavascriptInterface(new AndroidNotifications(), "AndroidNotifications");
 
+        PostEngagementNotification.createChannel(this);
         postDatabase = new PostDatabase(this);
         deviceId = generateDeviceId();
         String autoUsername = deviceId + ".circles";
@@ -463,6 +465,57 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface public void onBackgrounded() { runOnUiThread(() -> dispatchGameLifecycle("pause")); }
         @JavascriptInterface public void onForegrounded() { runOnUiThread(() -> dispatchGameLifecycle("resume")); }
         @JavascriptInterface public void showToast(String msg) { nativeShowToast(msg, false); }
+    }
+
+    /** Local push notifications for post views/likes + inventory. No server pushes; no user data leaves. */
+    public class AndroidNotifications {
+        @JavascriptInterface
+        public void notifyEngagement(String kind, String category, String postId, String title, int delta, int total) {
+            PostEngagementNotification.notifyEngagement(
+                    MainActivity.this, kind, category, postId, title, Math.max(0, delta), total);
+        }
+
+        @JavascriptInterface
+        public void notifyViews(String category, String postId, String title, int delta, int total) {
+            notifyEngagement(PostEngagementNotification.KIND_VIEWS, category, postId, title, delta, total);
+        }
+
+        @JavascriptInterface
+        public void notifyLikes(String category, String postId, String title, int delta, int total) {
+            notifyEngagement(PostEngagementNotification.KIND_LIKES, category, postId, title, delta, total);
+        }
+
+        @JavascriptInterface public int getActiveNotificationCount() { return PostEngagementNotification.activeNotificationCount(MainActivity.this); }
+        @JavascriptInterface public int getScheduledNotificationCount() { return RevenueNotification.MIN_DAILY_NOTIFICATIONS; }
+        @JavascriptInterface public int getNotificationCount() { return getActiveNotificationCount(); }
+        @JavascriptInterface public boolean areNotificationsEnabled() { return PostEngagementNotification.notificationsEnabled(MainActivity.this); }
+
+        @JavascriptInterface
+        public String getNotificationSummary() {
+            int active = getActiveNotificationCount();
+            int scheduledDailyRevenue = RevenueNotification.MIN_DAILY_NOTIFICATIONS;
+            org.json.JSONObject summary = new org.json.JSONObject();
+            try {
+                summary.put("active", active);
+                summary.put("activeNotifications", active);
+                summary.put("scheduledDailyRevenue", scheduledDailyRevenue);
+                summary.put("scheduledNotificationCount", scheduledDailyRevenue);
+                summary.put("notificationTypeCount", 5);
+                summary.put("callSiteCount", 4);        // PostEngagement + RevenueNotification.notifySimple + revenue scheduled + earning-increase
+                summary.put("channelCount", 2);
+                summary.put("notificationsEnabled", areNotificationsEnabled());
+                summary.put("kinds", new org.json.JSONArray(java.util.Arrays.asList(
+                        "post_views",
+                        "post_likes",
+                        "revenue_daily",             // scheduled daily slots x5 + revenue summary id
+                        "revenue_earning_increase",
+                        "revenue_notify_simple")));
+                summary.put("channels", new org.json.JSONArray(java.util.Arrays.asList(
+                        PostEngagementNotification.CHANNEL_ID,
+                        RevenueNotification.CHANNEL_ID)));
+            } catch (Exception ignored) {}
+            return summary.toString();
+        }
     }
 
     public class AndroidRevenueNotify {
