@@ -646,6 +646,28 @@
     .activity-cta:hover { background: var(--accent-hover); }
     .activity-link { font-size: 12px; font-weight: 600; color: var(--text-2); padding: 0 4px; white-space: nowrap; }
     .activity-link:hover { color: var(--accent); }
+    .activity-posts { border-top: 1px solid var(--border); padding-top: 12px; margin: 0 0 12px; }
+    .activity-posts[hidden] { display: none; }
+    .activity-posts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .activity-posts-title { font-size: 10px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+    .activity-posts-count { font-size: 10.5px; font-weight: 600; color: var(--text-2); }
+    .activity-posts-list { display: flex; flex-direction: column; gap: 6px; max-height: 264px; overflow-y: auto; }
+    .activity-post-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; padding: 9px 11px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+      text-align: left; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .activity-post-row:hover { border-color: var(--border-strong); background: var(--surface); }
+    .activity-post-main { flex: 1; min-width: 0; display: block; }
+    .activity-post-title { display: block; font-size: 12.5px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .activity-post-meta { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 3px; font-size: 10.5px; color: var(--text-3); }
+    .activity-post-meta i { font-size: 9px; margin-right: 3px; }
+    .activity-post-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .activity-post-karma { font-size: 11.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .activity-post-revenue { font-size: 10.5px; font-weight: 700; color: var(--revenue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .activity-post-empty { padding: 14px; text-align: center; font-size: 12px; color: var(--text-3); }
 
     .karma-booster {
       display: grid; gap: 9px;
@@ -1704,7 +1726,15 @@
               <div class="payout-track"><span id="payout-fill"></span></div>
               <span class="payout-label" id="payout-text">$0.00 of $100 earned</span>
             </div>
-            
+
+            <div class="activity-posts" id="activity-posts" hidden>
+              <div class="activity-posts-head">
+                <span class="activity-posts-title">Local posts</span>
+                <span class="activity-posts-count" id="activity-posts-count"></span>
+              </div>
+              <div class="activity-posts-list" id="activity-posts-list"></div>
+            </div>
+
             <div class="activity-actions">
               <button class="activity-cta" onclick="openComposeModal()"><i class="fas fa-pen"></i> New post</button>
               <span class="activity-link" onclick="showMyPosts()">My posts</span>
@@ -4709,6 +4739,69 @@
       return data.streak || 1;
     }
 
+    // Relative time for locally recorded posts shown in the activity card.
+    function formatLocalPostTime(thread) {
+      const created = Number(thread && thread.createdAt);
+      if (!Number.isFinite(created) || created <= 0) return (thread && thread.time) || '';
+      const diffMs = Date.now() - created;
+      if (diffMs < 60 * 1000) return 'just now';
+      if (diffMs < 60 * 60 * 1000) return Math.floor(diffMs / (60 * 1000)) + 'm ago';
+      if (diffMs < 24 * 60 * 60 * 1000) return Math.floor(diffMs / (60 * 60 * 1000)) + 'h ago';
+      if (diffMs < 7 * 24 * 60 * 60 * 1000) return Math.floor(diffMs / (24 * 60 * 60 * 1000)) + 'd ago';
+      return new Date(created).toLocaleDateString();
+    }
+
+    // Record every locally created post + its related info inside the Your Activity block.
+    // Only on-device posts are listed; GitHub/server-hosted content is never shown here.
+    function renderActivityLocalPosts() {
+      const wrap = document.getElementById('activity-posts');
+      const list = document.getElementById('activity-posts-list');
+      const countEl = document.getElementById('activity-posts-count');
+      if (!wrap || !list) return;
+      const mine = myThreads()
+        .filter(x => !isTestPost(x.thread))
+        .sort((a, b) => (Number(b.thread.createdAt) || 0) - (Number(a.thread.createdAt) || 0));
+      if (!hasIdentity() || !mine.length) {
+        wrap.hidden = true;
+        list.innerHTML = '';
+        if (countEl) countEl.textContent = '';
+        return;
+      }
+      wrap.hidden = false;
+      if (countEl) countEl.textContent = mine.length === 1 ? '1 post' : mine.length + ' posts';
+      list.innerHTML = mine.slice(0, 50).map(({ cat, thread }) => {
+        const id = String(thread.id || '');
+        const title = escapeHtml(thread.title || 'Untitled');
+        const catLabel = escapeHtml(CAT_LABELS[cat] || cat);
+        const time = escapeHtml(formatLocalPostTime(thread));
+        const views = formatViews(thread.views);
+        const likes = Number(thread.likes) || 0;
+        const responses = Math.max(Number(thread.comments) || 0, Array.isArray(thread.replies) ? thread.replies.length : 0);
+        const karma = formatKarma(calculateKarma(thread));
+        const revenue = formatRevenue(calculateRevenue(thread));
+        return `
+          <button class="activity-post-row" data-cat="${escapeHtml(cat)}" data-id="${escapeHtml(id)}" title="${title}">
+            <span class="activity-post-main">
+              <span class="activity-post-title">${title}</span>
+              <span class="activity-post-meta">
+                <span><i class="fas fa-layer-group"></i>${catLabel}</span>
+                <span><i class="fas fa-clock"></i>${time}</span>
+                <span><i class="fas fa-eye"></i>${views}</span>
+                <span><i class="fas fa-heart"></i>${likes}</span>
+                <span><i class="fas fa-comment"></i>${responses}</span>
+              </span>
+            </span>
+            <span class="activity-post-side">
+              <span class="activity-post-karma">${karma} karma</span>
+              <span class="activity-post-revenue">${revenue}</span>
+            </span>
+          </button>`;
+      }).join('');
+      list.querySelectorAll('.activity-post-row').forEach(row => {
+        row.addEventListener('click', () => openPost(row.dataset.cat, row.dataset.id));
+      });
+    }
+
     function renderActivityCard() {
       reportRevenueEarnedToday();
       try {
@@ -4743,6 +4836,7 @@
       const streakText = document.getElementById('activity-streak-text');
       if (streakBadge) streakBadge.style.display = streak > 1 ? '' : 'none';
       if (streakText) streakText.textContent = streak + ' day streak';
+      renderActivityLocalPosts();
 
       const fill = document.getElementById('payout-fill');
       const payoutText = document.getElementById('payout-text');
