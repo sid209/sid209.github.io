@@ -47,10 +47,9 @@ public class MainActivity extends AppCompatActivity {
     private static final String LOCAL_ORIGIN = "https://" + LOCAL_HOST;
     private static final String FORUM_ROOT = "www/forum";
     private static final String LOCAL_ENTRY_URL = LOCAL_ORIGIN + "/forum/circles.html";
-    /* Set to your GitHub Pages/raw GitHub website URL, e.g.
-       https://YOUR_USERNAME.github.io/YOUR_REPO/web/forum/circles.html
-       Blank keeps packaged app-local mode. No user data is added to the URL. */
-    private static final String GITHUB_WEBAPP_URL = "";
+    /* Dot Circles hosted read-only on sid209/sid209.github.io under dot-circles/.
+       GitHub Pages custom domain discovered from repo CNAME. No user data is added. */
+    private static final String GITHUB_WEBAPP_URL = "https://dreamersanddoersdevs.com/dot-circles/circles.html";
     private static final String ENTRY_URL = GITHUB_WEBAPP_URL.trim().isEmpty()
             ? LOCAL_ENTRY_URL : GITHUB_WEBAPP_URL.trim();
     private static final String MAINTENANCE_URL = "file:///android_res/raw/maintenance.html";
@@ -270,7 +269,8 @@ public class MainActivity extends AppCompatActivity {
         String h = host.toLowerCase(java.util.Locale.ROOT);
         return h.equals("raw.githubusercontent.com")
                 || h.endsWith(".github.io")
-                || h.equals("github.com");
+                || h.equals("github.com")
+                || h.equals("dreamersanddoersdevs.com"); // sid209.github.io GitHub Pages custom domain
     }
 
     private boolean remoteGitHubWebAppConfigured() {
