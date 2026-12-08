@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body>
+<TEXTAREA id="out" style="width:90vw;height:80vh"></TEXTAREA>
+<script>
+  const lines = [];
+  lines.push('href: ' + location.href);
+  lines.push('keys at load: ' + Object.keys(localStorage).join(','));
+  document.getElementById('out').value = lines.join('\n');
+</script>
+</body></html>
