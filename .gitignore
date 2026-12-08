@@ -1,0 +1,36 @@
+# Android / Gradle build outputs
+build/
+app/build/
+.gradle/
+.gradle-kotlin-dts-cache/
+app/.cxx/
+app/.externalNativeBuild/
+local.properties
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+
+# Android signing secrets
+app/release.keystore
+*.keystore
+*.jks
+*.key
+*.p12
+*.pfx
+SIGNING_INFO.txt
+
+# Secrets
+.env
+.env.*
+gradle.properties.local
+
+# Release outputs / scratch screenshots
+release/
+screenshot-before.png
+screenshot-after.png
+screenshot-issue.png
+*.log
+
+# Scratch UI dumps
+uishare.xml

@@ -1,0 +1,75 @@
+# Dot Circles — hybrid local Android app + read-only GitHub content
+
+One Android project (`com.dotcircles.app`, app name **Dot Circles**) containing a **Dot Circles forum website** and an Android WebView shell. **All user-generated activity stays on the device** (posts, replies, karma, revenue, likes, views, streaks, preferences, reports, generated identity, etc.) and is generated from local data. **Everything else — non-user forum posts, replies, and engagement — can be updated read-only from GitHub server-hosted content.** No cloud sync of user activity, accounts, advertising, analytics, telemetry, or user-data upload. No servers are started.
+
+## What runs like an Android app
+
+- A real installed app (`com.dotcircles.app`, launcher icon, fullscreen immersive, no browser chrome/address bar, `singleTask`).
+- Android **back button** walks web history, then exits.
+- Keyboard-aware layout (`adjustResize`), portrait, keep-screen-on, restore state on recreation.
+- **Native local bridges**:
+  - `AndroidDownload` — save `<a download>` / blob files to Android **Downloads**;
+  - `AndroidGame` — `onPause` / `onResume` / `onBlur` / `onDestroy`, `showToast`, visibility/WebAudio suspend + resume;
+  - `AndroidPostQueue` — local generated identity + username;
+  - `AndroidRevenueNotify` — on-device karma-derived revenue notification.
+- Native local file chooser for uploads; native local downloads through `MediaStore`.
+- Offline maintenance screen (`res/raw/maintenance.html`) with a built-in **endless runner** if a packaged page cannot load.
+- External navigation is blocked. The only external requests are read-only GET fetches of GitHub-hosted server content; external links are not opened or fetched by this app. Nothing about local user activity is sent.
+
+## What "loads the website in it" means
+
+The forum website is **bundled inside the app** and loaded in the WebView.
+
+- Packaged at `app/src/main/assets/www/forum/`.
+- Served through an app-local `WebViewClient` under `https://appassets.androidplatform.net/forum/`; no HTTP server is started.
+- Entry `https://appassets.androidplatform.net/forum/circles.html`.
+- Same-origin packaged `fetch('circles-posts.json')`, `localStorage`, relative `games/*`, CSS, JS, images, and audio work.
+- **GitHub server content (optional, read-only):** set `window.CIRCLES_GITHUB_POSTS_URL` in `remote-config.js` (or `setCirclesRemotePostsUrl(url)` + reload) to a GitHub-hosted `circles-posts.json`. Supported hosts: `raw.githubusercontent.com`, `*.github.io`, `github.com`. Server posts may include responses (`replies`) and engagement (`views`, `likes`, `comments`, `karma`/`bonusKarma`); remote content replaces shipped non-user content, never local user content. Packaged `circles-posts.json` + shipped content are used offline or when no GitHub source is configured.
+- Forum posts, replies, likes, karma, preferences, reports, contact notes, payout notes, drafts, and generated accounts created on device remain in app-local/frontend storage.
+- No `WebViewAssetLoader` external server is used; requests other than app-local packaged resources or read-only GitHub content return a local blocked response.
+
+## Project layout
+
+```text
+web/forum/                      merged website source of truth
+  circles.html                  local forum app (single page)
+  remote-config.js              optional read-only GitHub server-content source URL
+  circles-posts.json            optional packaged read-only feed / offline fallback
+  games/                        boom-stack.html, night-jump.html, planet-chaser.html, PLANET CATCHER.mp3
+  privacy.html                  hybrid local + read-only GitHub privacy page
+  probe.html                    dev probe
+  get-app.html                  local app information page
+app/src/main/assets/www/forum/  app-bundled copy of web/forum (synced by sync-web-assets.ps1)
+app/src/main/java/com/dotcircles/app/MainActivity.java
+app/src/main/res/raw/maintenance.html   offline maintenance + endless runner
+app/src/main/res/...            Android resources / FullscreenTheme / FileProvider
+
+### Publish non-user content on GitHub
+
+1. Push this repo to GitHub. Keep `app/release.keystore`, `*.keystore`, `*.jks`, `gradle.properties` secrets, build outputs, and `SIGNING_INFO.txt` private/uncommitted.
+2. Edit `circles-posts.json`, or publish a separate GitHub `circles-posts.json`, with `threads` keyed by category. Non-user server posts can include `id`, `author`, `title`, `body`, `time`, `views`, `likes`, `comments`, `replies`, `karma`, `bonusKarma`, `lastReply`, etc.
+3. Point `window.CIRCLES_GITHUB_POSTS_URL` in `web/forum/remote-config.js` at the GitHub raw/Pages URL, then run `.\sync-web-assets.ps1`, rebuild, and push app source. Example:
+   ```js
+   window.CIRCLES_GITHUB_POSTS_URL = 'https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/web/forum/circles-posts.json';
+   ```
+4. Update the server JSON on GitHub; the app re-fetches read-only on next launch. Nothing generated by users on device is pushed.
+```
+
+## Sync + build
+
+```powershell
+.\sync-web-assets.ps1                       # web/forum -> app/src/main/assets/www/forum
+.\gradlew.bat assembleRelease               # APK -> app/build/outputs/apk/release/app-release.apk
+.\gradlew.bat bundleRelease                 # AAB -> app/build/outputs/bundle/release/app-release.aab
+```
+
+Build outputs may also be copied to `release/`. The app is signed with `app/release.keystore`
+(alias `release`); see `SIGNING_INFO.txt`. **Use JDK 17** for Gradle (AGP 8.9.0); if
+`JAVA_HOME` points at a newer JDK, set `JAVA_HOME` to a JDK 17 before building.
+
+## Removed cloud / user-activity features
+
+No cloud persistence, user-activity upload, user-account server, remote recovery,
+proxy sync, server admin dashboard, server-side moderation, advertising IDs,
+notification polling, or server push is included. The only server access is
+read-only GitHub retrieval of non-user forum content.
