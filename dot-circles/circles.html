@@ -1755,14 +1755,18 @@
           <div class="karma-booster" id="karma-booster" style="display: none;">
             <div class="karma-booster-head">
               <span class="karma-booster-icon"><i class="fas fa-bolt"></i></span>
-              <span class="karma-booster-title">Karma Booster</span>
+              <span class="karma-booster-title">Karma Booster - All Our Apps</span>
               <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
             </div>
             <p class="karma-booster-desc">
-              Reply on the pinned post with your feedback, a review or a suggestion;
+              We make a range of Android apps - games, tools and more. Install any of our
+              apps and reply on the pinned post with your feedback, a review or a suggestion;
               your first reply each day adds <strong>50 karma</strong> as a local Karma Booster reward.
             </p>
             <div class="karma-booster-actions">
+              <a class="karma-booster-link" href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">
+                <i class="fab fa-google-play"></i> All our apps on Google Play
+              </a>
               <button class="karma-booster-btn" id="karma-booster-btn" onclick="openKarmaBoosterPost()">
                 <i class="fas fa-reply"></i> Reply &amp; earn 50
               </button>
@@ -2968,15 +2972,16 @@
       testers: [
         {
           id: 'karma-booster', icon: 'fa-bolt',
-          title: 'Karma Booster: share feedback to improve this app',
+          title: 'Karma Booster: share feedback for our apps and tell us what to improve',
           tags: [], pinned: true,
           author: 'dev_dot-circles.circles', views: '0', time: 'always open',
           comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Karma Booster</strong> is a local karma reward. Reply with feedback, a review, or a suggestion so we can improve this app.</p>
+          body: `<p><strong>Karma Booster</strong> is a local karma reward across all our apps. We make a range of Android apps - games, tools and more - and we would rather hear the awkward truth, so this thread is where we collect it.</p>
+            <p><a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer"><strong>See all our apps on Google Play</strong></a></p>
             <p><strong>What we are asking for:</strong></p>
             <ul>
-              <li>Use this local app day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
+              <li>Install any of our apps and keep them installed. Use them day to day, not for five minutes.</li>
+              <li>Reply below with your feedback, a review, or a suggestion for any of our apps. Specific is better: which app, what confused you, what felt good, what you would change.</li>
               <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account as the daily Karma Booster reward.</li>
             </ul>
             <p>This post is replies only and stays pinned at the top of Apps &amp; Game Testers, so the thread is always easy to find.</p>`,
@@ -4510,7 +4515,7 @@
     }
     const ENGAGEMENT_KEY = 'circles_engagement_v1';
     const KARMA_BOOSTER_KEY = 'circles_karma_booster_v1';
-    // The Karma Booster is a single pinned post about Karma Booster. Replying
+    // The Karma Booster is a single pinned post about our apps. Replying
     // to it pays this much karma, once per calendar day.
     const KARMA_BOOSTER_ID = 'karma-booster';
     const KARMA_BOOSTER_CAT = 'karma-booster';
@@ -4942,7 +4947,7 @@
           id: 'u' + Date.now(),
           author: authorName(),
           title: 'Karma Booster reward',
-          body: 'Reward for keeping Karma Booster installed and sharing feedback.',
+          body: 'Reward for keeping our apps installed and sharing feedback.',
           time: 'just now',
           views: '0',
           likes: 0,
@@ -5482,7 +5487,7 @@
         let target = mine.length ? mine[mine.length - 1] : null;
         if (!target) {
           const cat = 'journey';
-          target = { id: 'u' + Date.now(), author: username, title: 'Karma Booster reward', body: 'Reward for keeping Karma Booster installed.', time: 'just now', views: '0', likes: 0, comments: 0, bonusKarma: 0, createdAt: Date.now(), pinned: false, test: true };
+          target = { id: 'u' + Date.now(), author: username, title: 'Karma Booster reward', body: 'Reward for keeping our apps installed.', time: 'just now', views: '0', likes: 0, comments: 0, bonusKarma: 0, createdAt: Date.now(), pinned: false, test: true };
           if (!threads[cat]) threads[cat] = [];
           threads[cat].unshift(target);
         }
