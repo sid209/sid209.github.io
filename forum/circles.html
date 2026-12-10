@@ -3730,7 +3730,7 @@
 
       const repliesHtml = thread.replies.map(r => renderReply(r)).join('');
 
-      const isBooster = thread.id === KARMA_BOOSTER_ID;
+      const isBooster = thread.id === KARMA_BOOSTER_ID || category === 'karma-booster';
 
       let bodyHtml, replyFormHtml, repliesHeaderHtml;
       bodyHtml = thread.body;
@@ -3958,7 +3958,7 @@
       }
       const thread = threads[category].find(t => t.id === threadId);
       if (!thread) return;
-      const isBooster = thread.id === KARMA_BOOSTER_ID;
+      const isBooster = thread.id === KARMA_BOOSTER_ID || category === 'karma-booster';
  
       // Replying to your own post is allowed for conversation continuity,
       // but it must not award karma or revenue — otherwise a single user
@@ -4995,10 +4995,20 @@
     }
 
     function openKarmaBoosterPost() {
-      if (!requireIdentity()) return;
-      if (!(threads[KARMA_BOOSTER_CAT] || []).some(t => t.id === KARMA_BOOSTER_ID)) return;
       ensureForumView();
-      openPost(KARMA_BOOSTER_CAT, KARMA_BOOSTER_ID);
+      if (Array.isArray(threads['karma-booster']) && threads['karma-booster'].length) {
+        if (selectedCategory !== 'karma-booster') selectCategory('karma-booster');
+        setActiveTab('boosters');
+        return;
+      }
+      for (const cat of Object.keys(threads)) {
+        if ((threads[cat] || []).some(t => t && t.id === 'karma-booster')) {
+          openPost(cat, 'karma-booster');
+          setActiveTab('boosters');
+          return;
+        }
+      }
+      setActiveTab('boosters');
     }
 
     // Pays the Karma Booster reward and returns the karma added (0 if today's
@@ -5465,7 +5475,7 @@
             });
           });
         }
-        if (snap.categoryCounts) Object.assign(categoryCounts, snap.categoryCounts);
+        if (snap.categoryCounts) { Object.assign(categoryCounts, snap.categoryCounts); if (threads['karma-booster']) categoryCounts['karma-booster'] = threads['karma-booster'].length; }
         if (snap.liveStats) Object.assign(liveStats, snap.liveStats);
       } catch (e) {}
     }
