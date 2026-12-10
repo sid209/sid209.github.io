@@ -5439,12 +5439,30 @@
         if (!raw) return;
         const snap = JSON.parse(raw);
         if (snap.threads && typeof snap.threads === 'object') {
+          const SEED_SNAPSHOT = JSON.parse(JSON.stringify(threads));
           Object.keys(threads).forEach(cat => {
             if (!Array.isArray(snap.threads[cat])) return;
             const savedList = snap.threads[cat];
             const savedIds = new Set(savedList.map(t => t && t.id));
             const freshSeeds = threads[cat].filter(t => !savedIds.has(t.id));
             threads[cat] = freshSeeds.concat(savedList);
+          });
+          // The pinned Karma Booster post always reflects the shipped wording,
+          // even on devices with saved state; saved replies and counters survive.
+          Object.keys(threads).forEach(cat => {
+            const seed = (SEED_SNAPSHOT[cat] || []).find(t => t && t.id === 'karma-booster');
+            if (!seed) return;
+            const idx = threads[cat].findIndex(t => t && t.id === 'karma-booster');
+            if (idx === -1) { threads[cat].unshift(Object.assign({}, seed)); return; }
+            const saved = threads[cat][idx];
+            threads[cat][idx] = Object.assign({}, seed, {
+              replies: Array.isArray(saved.replies) ? saved.replies : seed.replies,
+              views: (saved.views === undefined ? seed.views : saved.views),
+              likes: (typeof saved.likes === 'number' ? saved.likes : seed.likes),
+              comments: (typeof saved.comments === 'number' ? saved.comments : seed.comments),
+              createdAt: saved.createdAt || seed.createdAt,
+              lastReply: saved.lastReply || seed.lastReply
+            });
           });
         }
         if (snap.categoryCounts) Object.assign(categoryCounts, snap.categoryCounts);
