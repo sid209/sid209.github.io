@@ -17,6 +17,12 @@ const HOST = process.env.HOST || '127.0.0.1';
 // persistent disk (Render/Railway/Fly), point DATA_DIR at the mounted volume.
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const ADMIN_KEY = String(process.env.ADMIN_KEY || '');
+// Dev-only: auto-approve submitted opinions so the full earn flow (wallet
+// credit + earning notification) can be demonstrated on local data.
+// Never active in production.
+const SIMULATE_REVIEWS =
+  process.env.SIMULATE_REVIEWS === '1' && process.env.NODE_ENV !== 'production';
+const SIMULATE_REVIEW_DELAY_MS = Number(process.env.SIMULATE_REVIEW_DELAY_MS || 8000);
 
 const service = new NewsService();
 const opinions = new OpinionService({ dataPath: path.join(DATA_DIR, 'opinions.json') });
@@ -253,6 +259,19 @@ app.post('/api/opinions/submit', async (req, res) => {
   try {
     const { promptId, text } = req.body || {};
     const submission = opinions.submitOpinion({ promptId, text });
+    if (SIMULATE_REVIEWS) {
+      // Pretend a moderator approves it a few seconds later: credits the
+      // wallet and emits the earning notification through the normal flow.
+      const timer = setTimeout(() => {
+        try {
+          opinions.reviewSubmission(submission.id, { action: 'approve' });
+          console.log(`[simulate] approved opinion ${submission.id}`);
+        } catch (err) {
+          console.error('[simulate] review failed:', err.message || err);
+        }
+      }, SIMULATE_REVIEW_DELAY_MS);
+      if (typeof timer.unref === 'function') timer.unref();
+    }
     res.status(201).json({ submission, me: opinions.getMe(), prompts: opinions.getPrompts(langOf(req)) });
   } catch (err) { handleOpinionError(err, res); }
 });

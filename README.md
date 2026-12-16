@@ -30,6 +30,14 @@ Environment: `HOST` (bind address, default `127.0.0.1`), `PORT` (default `4599`)
 `DATA_DIR` (wallet/creator/comment/notification JSON store, default `server/data`),
 `ADMIN_KEY` (protects moderation endpoints). Hosting and release steps: [DEPLOY.md](DEPLOY.md).
 
+Demo mode (never active in production):
+
+```powershell
+$env:SIMULATE_REVIEWS="1"; npm start   # auto-approves submitted opinions after ~8 s
+```
+
+so the full earn flow (wallet credit + earning notification) runs by itself on local data.
+
 ## Features
 
 - **Top stories feed** — live articles from RSS feeds, deduplicated, ranked
