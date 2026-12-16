@@ -73,10 +73,10 @@ app.use(express.json());
 
 // Admin-only actions (moderation, demo tooling). Set ADMIN_KEY on the server;
 // remote callers must send it as the x-admin-key header. Without a configured
-// key only loopback requests (local development) are allowed.
-function isLoopback(req) {
-  const ip = String((req.socket && req.socket.remoteAddress) || '');
-  return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+// key, only a server bound to loopback (local development) allows admin calls:
+// behind a hosting proxy the socket looks local, so the bind address decides.
+function isLoopbackHost() {
+  return HOST === '127.0.0.1' || HOST === 'localhost' || HOST === '::1';
 }
 function requireAdmin(req, res, next) {
   if (ADMIN_KEY) {
@@ -84,7 +84,7 @@ function requireAdmin(req, res, next) {
     if (given && given === ADMIN_KEY) return next();
     return res.status(403).json({ error: 'Admin key required' });
   }
-  if (isLoopback(req)) return next();
+  if (isLoopbackHost()) return next();
   return res.status(403).json({ error: 'Admin key required' });
 }
 
