@@ -45,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.knowin.news.data.Article
+import com.knowin.news.data.CommunityOpinion
 import com.knowin.news.data.Prompt
 import com.knowin.news.data.Submission
 import com.knowin.news.ui.BrieflyViewModel
@@ -89,6 +91,8 @@ fun EarnScreen(
     val earn by vm.earn.collectAsStateWithLifecycle()
     val wallet = earn.wallet
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) { vm.loadCommunity() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -145,7 +149,7 @@ fun EarnScreen(
                             letterSpacing = (-1).sp,
                         )
                         Text(
-                            "10 points = ₹1 · Withdraw from ${fmtInr(wallet?.minPayoutInr ?: 500.0)} · ${fmtPts(wallet?.totalEarnedPoints ?: 0)} earned all-time",
+                            "10 points = ₹1 · Withdraw from ${fmtInr(wallet?.minPayoutInr ?: 500.0)} · Wallet cap ${fmtInr(wallet?.maxWalletInr ?: 486.0)}",
                             color = Color.White.copy(alpha = 0.85f),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -234,6 +238,43 @@ fun EarnScreen(
                     HistoryCard(
                         sub = sub,
                         rulesPts = earn.rules?.pointsPerRupee ?: 10,
+                    )
+                }
+            }
+
+            // Community: readers approve opinions with likes + replies
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Community opinions", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        "${earn.communityRules?.likesToApprove ?: 5}👍 + ${earn.communityRules?.repliesToApprove ?: 2}💬 to approve",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            if (earn.community.isEmpty()) {
+                item { EmptyState("Nothing to vote on yet", "Reader opinions show up here for likes and replies.") }
+            } else {
+                items(earn.community, key = { "com-${it.id}" }) { op ->
+                    CommunityCard(
+                        op = op,
+                        maxReply = earn.communityRules?.maxReplyChars ?: 300,
+                        onLike = {
+                            vm.likeOpinion(op.id) { msg ->
+                                msg?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+                            }
+                        },
+                        onReply = { text ->
+                            vm.replyOpinion(op.id, text) { msg ->
+                                msg?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+                            }
+                        },
                     )
                 }
             }
@@ -450,6 +491,74 @@ private fun HistoryCard(sub: Submission, rulesPts: Int) {
             )
             sub.reviewNote?.takeIf { it.isNotBlank() }?.let { note ->
                 Text("“$note”", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CommunityCard(
+    op: CommunityOpinion,
+    maxReply: Int,
+    onLike: () -> Unit,
+    onReply: (String) -> Unit,
+) {
+    var reply by remember(op.id) { mutableStateOf("") }
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatusPill(op.status)
+                Text(
+                    op.articleTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(fmtInr(op.rewardInr), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp)
+            }
+            Text(op.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    onClick = onLike,
+                    shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                    modifier = Modifier.height(34.dp),
+                ) { Text("👍 ${op.likes}", fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+                Text("💬 ${op.replies}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (op.status == "pending") {
+                    Text(
+                        "${op.likesNeeded}👍 · ${op.repliesNeeded}💬 left",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            if (op.status == "pending") {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = reply,
+                        onValueChange = { reply = it.take(maxReply) },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Reply to this opinion…", fontSize = 12.5.sp) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                    )
+                    Button(
+                        onClick = {
+                            val t = reply.trim()
+                            if (t.isNotEmpty()) { onReply(t); reply = "" }
+                        },
+                        enabled = reply.isNotBlank(),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp),
+                    ) { Text("Send", fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+                }
+            }
+            op.recentReplies.takeLast(2).forEach { r ->
+                Text("↩ ${r.text}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

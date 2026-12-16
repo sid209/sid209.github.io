@@ -255,6 +255,26 @@ app.get('/api/opinions/leaderboard', async (req, res) => {
   } catch (err) { handleOpinionError(err, res); }
 });
 
+// Readers react to opinions: enough likes + distinct repliers approves them.
+app.get('/api/opinions/community', (req, res) => {
+  const limit = parseInt(req.query.limit, 10) || 30;
+  res.json({ opinions: opinions.getCommunityOpinions({ limit }), rules: opinions.getCommunityRules() });
+});
+
+app.post('/api/opinions/:id/like', (req, res) => {
+  try {
+    const { viewer } = req.body || {};
+    res.json(opinions.likeOpinion(req.params.id, viewer));
+  } catch (err) { handleOpinionError(err, res); }
+});
+
+app.post('/api/opinions/:id/reply', (req, res) => {
+  try {
+    const { viewer, text } = req.body || {};
+    res.json(opinions.replyToOpinion(req.params.id, { viewer, text }));
+  } catch (err) { handleOpinionError(err, res); }
+});
+
 app.post('/api/opinions/submit', async (req, res) => {
   try {
     const { promptId, text } = req.body || {};

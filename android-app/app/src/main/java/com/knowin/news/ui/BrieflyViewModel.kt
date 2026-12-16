@@ -7,11 +7,15 @@ import com.knowin.news.data.ApiFactory
 import com.knowin.news.data.AppNotification
 import com.knowin.news.data.Article
 import com.knowin.news.data.BrieflyPrefs
+import com.knowin.news.data.CommunityActionResponse
+import com.knowin.news.data.CommunityLikeRequest
+import com.knowin.news.data.CommunityOpinion
+import com.knowin.news.data.CommunityReplyRequest
+import com.knowin.news.data.CommunityRules
 import com.knowin.news.data.OpinionsOverview
 import com.knowin.news.data.PayoutRequest
 import com.knowin.news.data.Prompt
 import com.knowin.news.data.RegionEntry
-import com.knowin.news.data.ReviewRequest
 import com.knowin.news.data.SubmitOpinionRequest
 import com.knowin.news.data.TrackRequest
 import com.knowin.news.data.friendlyError
@@ -31,6 +35,9 @@ data class EarnState(
     val submitting: Boolean = false,
     val submitError: String? = null,
     val loadedAt: Long = 0L,
+    val community: List<CommunityOpinion> = emptyList(),
+    val communityRules: CommunityRules? = null,
+    val communityLoadedAt: Long = 0L,
 ) {
     val wallet get() = overview?.wallet
     val prompts get() = overview?.prompts.orEmpty()
@@ -423,6 +430,56 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
         loadEarn(force = true)
         loadNotifications()
     }
+
+    // ---- community reactions on opinions ---------------------------------------
+
+    fun loadCommunity(force: Boolean = false) {
+        val state = _earn.value
+        if (!force && state.communityLoadedAt > 0 && System.currentTimeMillis() - state.communityLoadedAt < 20_000) return
+        viewModelScope.launch {
+            try {
+                val res = api.communityOpinions()
+                _earn.update {
+                    it.copy(
+                        community = res.opinions,
+                        communityRules = res.rules,
+                        communityLoadedAt = System.currentTimeMillis(),
+                    )
+                }
+            } catch (_: Throwable) {
+                // best-effort
+            }
+        }
+    }
+
+    fun likeOpinion(id: String, onDone: (String?) -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                val res = api.likeOpinion(id, CommunityLikeRequest(viewerId))
+                onDone(communityMessage(res))
+                loadEarn(force = true)
+                loadCommunity(force = true)
+            } catch (e: Throwable) {
+                onDone(friendlyError(e))
+            }
+        }
+    }
+
+    fun replyOpinion(id: String, text: String, onDone: (String?) -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                val res = api.replyOpinion(id, CommunityReplyRequest(viewerId, text))
+                onDone(communityMessage(res))
+                loadEarn(force = true)
+                loadCommunity(force = true)
+            } catch (e: Throwable) {
+                onDone(friendlyError(e))
+            }
+        }
+    }
+
+    private fun communityMessage(res: CommunityActionResponse): String? =
+        if (res.status == "approved") "Approved by the community 🎉" else null
 
     // ---- notifications ----------------------------------------------------------
 

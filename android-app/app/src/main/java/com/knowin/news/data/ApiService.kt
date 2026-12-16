@@ -63,6 +63,15 @@ interface BrieflyApi {
     @POST("api/opinions/payout")
     suspend fun requestPayout(@Body body: PayoutRequest): PayoutResponse
 
+    @GET("api/opinions/community")
+    suspend fun communityOpinions(@Query("limit") limit: Int = 30): CommunityOpinionsResponse
+
+    @POST("api/opinions/{id}/like")
+    suspend fun likeOpinion(@Path("id") id: String, @Body body: CommunityLikeRequest): CommunityActionResponse
+
+    @POST("api/opinions/{id}/reply")
+    suspend fun replyOpinion(@Path("id") id: String, @Body body: CommunityReplyRequest): CommunityActionResponse
+
     @GET("api/notifications")
     suspend fun notifications(@Query("limit") limit: Int = 50): NotificationsResponse
 

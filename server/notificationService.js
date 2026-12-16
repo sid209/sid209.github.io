@@ -263,6 +263,17 @@ class NotificationService {
     const inr = (pts) => `₹${(Number(pts || 0) / 10).toFixed(2)}`;
     if (evt.type === 'earning_approved' && evt.submission) {
       const s = evt.submission;
+      const earned = Number(s.rewardEarned || 0);
+      if (earned <= 0) {
+        return this.create({
+          type: 'earning',
+          title: 'Opinion approved',
+          body: `Your opinion on “${s.articleTitle}” was approved, but your wallet is at its limit so no points were credited.`,
+          url: null,
+          articleId: s.articleId || null,
+          data: { submissionId: s.id, amountInr: 0 },
+        });
+      }
       return this.create({
         type: 'earning',
         title: '💰 Opinion approved — you earned!',

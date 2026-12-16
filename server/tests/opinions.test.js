@@ -109,6 +109,46 @@ test('payout enforces ₹500 minimum and deducts balance', () => {
   fs.unlinkSync(tmp);
 });
 
+test('community likes and replies approve an opinion', () => {
+  const { svc, tmp } = makeService();
+  const [prompt] = svc.ensurePrompts(ARTICLES);
+  const sub = svc.submitOpinion({ promptId: prompt.id, text: GOOD_TEXT });
+
+  for (const v of ['r1', 'r2', 'r3', 'r4']) svc.likeOpinion(sub.id, v);
+  assert.equal(svc.findSubmission(sub.id).status, 'pending');
+
+  // Liking twice is a toggle, not a second like.
+  const toggled = svc.likeOpinion(sub.id, 'r4');
+  assert.equal(toggled.liked, false);
+  assert.equal(toggled.likes, 3);
+  svc.likeOpinion(sub.id, 'r4');
+
+  // Two distinct readers reply.
+  svc.replyToOpinion(sub.id, { viewer: 'r1', text: 'Good point, I agree.' });
+  const notYet = svc.replyToOpinion(sub.id, { viewer: 'r2', text: 'Well said.' });
+  assert.equal(notYet.status, 'pending'); // 4 likes, needs 5
+
+  const approved = svc.likeOpinion(sub.id, 'r5');
+  assert.equal(approved.status, 'approved');
+  assert.ok(approved.rewardEarned > 0);
+  assert.equal(svc.walletSummary().availablePoints, prompt.rewardPoints);
+  assert.match(svc.findSubmission(sub.id).reviewNote, /community/i);
+  fs.unlinkSync(tmp);
+});
+
+test('wallet never exceeds the ₹486 cap', () => {
+  const { svc, tmp } = makeService();
+  const [prompt] = svc.ensurePrompts(ARTICLES);
+  svc.store.user.balancePoints = OpinionService.MAX_WALLET_POINTS - 5;
+  svc.save();
+  const sub = svc.submitOpinion({ promptId: prompt.id, text: GOOD_TEXT });
+  svc.reviewSubmission(sub.id, { action: 'approve' });
+  assert.equal(svc.walletSummary().availablePoints, OpinionService.MAX_WALLET_POINTS);
+  assert.equal(svc.findSubmission(sub.id).rewardEarned, 5);
+  assert.match(svc.findSubmission(sub.id).reviewNote, /cap/);
+  fs.unlinkSync(tmp);
+});
+
 test('leaderboard includes the current user ranked by earnings', () => {
   const { svc, tmp } = makeService();
   const board = svc.getLeaderboard();

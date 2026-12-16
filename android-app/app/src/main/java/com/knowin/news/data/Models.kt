@@ -74,6 +74,8 @@ data class Wallet(
     val pointsPerRupee: Int = 10,
     val minPayoutPoints: Int = 500,
     val minPayoutInr: Double = 50.0,
+    val maxWalletPoints: Int = 4860,
+    val maxWalletInr: Double = 486.0,
 )
 
 data class Prompt(
@@ -141,6 +143,63 @@ data class Payout(
     val createdAt: String? = null,
 )
 
+// ---- Community reactions on opinions ------------------------------------------
+
+data class CommunityReply(
+    val id: String = "",
+    val viewer: String = "",
+    val text: String = "",
+    val createdAt: String? = null,
+)
+
+data class CommunityOpinion(
+    val id: String = "",
+    val promptId: String = "",
+    val articleId: String = "",
+    val articleTitle: String = "",
+    val category: String = "",
+    val text: String = "",
+    val words: Int = 0,
+    val status: String = "pending",
+    val rewardPoints: Int = 0,
+    val rewardEarned: Int = 0,
+    val rewardInr: Double = 0.0,
+    val earnedInr: Double = 0.0,
+    val createdAt: String? = null,
+    val reviewNote: String? = null,
+    val likes: Int = 0,
+    val replies: Int = 0,
+    val replyReaders: Int = 0,
+    val likesNeeded: Int = 0,
+    val repliesNeeded: Int = 0,
+    val recentReplies: List<CommunityReply> = emptyList(),
+)
+
+data class CommunityRules(
+    val likesToApprove: Int = 5,
+    val repliesToApprove: Int = 2,
+    val maxReplyChars: Int = 300,
+    val maxWalletPoints: Int = 4860,
+    val maxWalletInr: Double = 486.0,
+)
+
+data class CommunityOpinionsResponse(
+    val opinions: List<CommunityOpinion> = emptyList(),
+    val rules: CommunityRules = CommunityRules(),
+)
+
+data class CommunityActionResponse(
+    val id: String = "",
+    val liked: Boolean = false,
+    val status: String = "pending",
+    val rewardEarned: Int = 0,
+    val likes: Int = 0,
+    val replies: Int = 0,
+    val replyReaders: Int = 0,
+    val likesNeeded: Int = 0,
+    val repliesNeeded: Int = 0,
+)
+
 data class EarnStats(
     val approvedCount: Int = 0,
     val pendingCount: Int = 0,
@@ -156,6 +215,9 @@ data class EarnRules(
     val maxChars: Int = 1500,
     val pointsPerRupee: Int = 10,
     val minPayoutPoints: Int = 500,
+    val maxWalletPoints: Int = 4860,
+    val communityLikesToApprove: Int = 5,
+    val communityRepliesToApprove: Int = 2,
 )
 
 data class LeaderEntry(
@@ -234,8 +296,9 @@ data class RegionalResponse(
 )
 
 data class SubmitOpinionRequest(val promptId: String, val text: String, val lang: String = "en")
-data class ReviewRequest(val action: String, val reason: String? = null, val lang: String = "en")
 data class PayoutRequest(val amountPoints: Int, val method: String, val destination: String)
+data class CommunityLikeRequest(val viewer: String)
+data class CommunityReplyRequest(val viewer: String, val text: String)
 
 data class ApiErrorBody(val error: String? = null)
 

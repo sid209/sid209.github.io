@@ -17,6 +17,11 @@ const path = require('path');
 
 const POINTS_PER_RUPEE = 10;
 const MIN_PAYOUT_POINTS = 5000; // ₹500
+const MAX_WALLET_POINTS = 4860; // ₹486 hard cap on the reader wallet
+const COMMUNITY_LIKES_TO_APPROVE = 5;
+const COMMUNITY_REPLIES_TO_APPROVE = 2; // distinct readers replying
+const MAX_REPLY_CHARS = 300;
+const MAX_REPLIES_PER_OPINION = 50;
 const DAILY_SUBMISSION_LIMIT = 10;
 const MIN_WORDS = 15;
 const MIN_CHARS = 80;
@@ -152,8 +157,15 @@ class OpinionService {
       const raw = fs.readFileSync(this.dataPath, 'utf8');
       const parsed = JSON.parse(raw);
       const base = DEFAULT_STORE();
+      const user = { ...base.user, ...(parsed.user || {}) };
+      // Older stores predate community reactions.
+      user.submissions = (user.submissions || []).map((s) => ({
+        ...s,
+        likes: Array.isArray(s.likes) ? s.likes : [],
+        replies: Array.isArray(s.replies) ? s.replies : [],
+      }));
       return {
-        user: { ...base.user, ...(parsed.user || {}) },
+        user,
         prompts: Array.isArray(parsed.prompts) ? parsed.prompts : [],
       };
     } catch {
@@ -307,6 +319,8 @@ class OpinionService {
       pointsPerRupee: POINTS_PER_RUPEE,
       minPayoutPoints: MIN_PAYOUT_POINTS,
       minPayoutInr: this.pointsToInr(MIN_PAYOUT_POINTS),
+      maxWalletPoints: MAX_WALLET_POINTS,
+      maxWalletInr: this.pointsToInr(MAX_WALLET_POINTS),
     };
   }
 
@@ -342,6 +356,9 @@ class OpinionService {
         maxChars: MAX_CHARS,
         pointsPerRupee: POINTS_PER_RUPEE,
         minPayoutPoints: MIN_PAYOUT_POINTS,
+        maxWalletPoints: MAX_WALLET_POINTS,
+        communityLikesToApprove: COMMUNITY_LIKES_TO_APPROVE,
+        communityRepliesToApprove: COMMUNITY_REPLIES_TO_APPROVE,
       },
     };
   }
@@ -439,6 +456,8 @@ class OpinionService {
       reviewNote: null,
       createdAt: new Date(this.now()).toISOString(),
       reviewedAt: null,
+      likes: [],
+      replies: [],
     };
     user.submissions.push(submission);
     this.save();
@@ -458,12 +477,17 @@ class OpinionService {
       if (prompt && prompt.totalSpots - prompt.claimedSpots <= 0) {
         throw fail('No spots left on this prompt.', 400);
       }
+      // The wallet can never go above the cap (₹486).
+      const room = Math.max(0, MAX_WALLET_POINTS - user.balancePoints);
+      const credited = Math.min(submission.rewardPoints, room);
       submission.status = 'approved';
-      submission.rewardEarned = submission.rewardPoints;
+      submission.rewardEarned = credited;
       submission.reviewedAt = nowIso;
-      submission.reviewNote = reason || 'Approved — thank you for your opinion!';
-      user.balancePoints += submission.rewardEarned;
-      user.totalEarnedPoints += submission.rewardEarned;
+      submission.reviewNote = credited < submission.rewardPoints
+        ? `Approved, but the wallet cap (₹${this.pointsToInr(MAX_WALLET_POINTS)}) left room for only ₹${this.pointsToInr(credited)}.`
+        : (reason || 'Approved — thank you for your opinion!');
+      user.balancePoints += credited;
+      user.totalEarnedPoints += credited;
       if (prompt) {
         prompt.claimedSpots += 1;
         if (prompt.claimedSpots >= prompt.totalSpots) prompt.status = 'closed';
@@ -488,6 +512,113 @@ class OpinionService {
       } catch { /* notifications must never break earning flow */ }
     }
     return submission;
+  }
+
+  /* ---------------- community reactions ---------------- */
+
+  findSubmission(id) {
+    const sub = this.store.user.submissions.find((s) => s.id === id);
+    if (!sub) throw fail('Opinion not found.', 404);
+    return sub;
+  }
+
+  communitySummary(sub) {
+    const likes = (sub.likes || []).length;
+    const replyReaders = new Set((sub.replies || []).map((r) => r.viewer || 'anon')).size;
+    return {
+      likes,
+      replies: (sub.replies || []).length,
+      replyReaders,
+      likesNeeded: Math.max(0, COMMUNITY_LIKES_TO_APPROVE - likes),
+      repliesNeeded: Math.max(0, COMMUNITY_REPLIES_TO_APPROVE - replyReaders),
+    };
+  }
+
+  /** Readers decide: enough likes + distinct repliers auto-approve the opinion. */
+  maybeCommunityApprove(sub) {
+    if (sub.status !== 'pending') return false;
+    const c = this.communitySummary(sub);
+    if (c.likesNeeded > 0 || c.repliesNeeded > 0) return false;
+    try {
+      this.reviewSubmission(sub.id, {
+        action: 'approve',
+        reason: `Approved by the community (${c.likes} likes, ${c.replies} replies).`,
+      });
+      return true;
+    } catch {
+      return false; // e.g. no spots left or wallet cap reached
+    }
+  }
+
+  likeOpinion(id, viewer) {
+    const sub = this.findSubmission(id);
+    if (sub.status === 'rejected') throw fail('This opinion is closed.', 409);
+    const v = String(viewer || '').trim().slice(0, 80);
+    if (v.length < 2) throw fail('A viewer id is required to like.', 400);
+    sub.likes = Array.isArray(sub.likes) ? sub.likes : [];
+    const idx = sub.likes.indexOf(v);
+    if (idx >= 0) sub.likes.splice(idx, 1);
+    else sub.likes.push(v);
+    this.save();
+    this.maybeCommunityApprove(sub);
+    return { id: sub.id, liked: idx < 0, status: sub.status, rewardEarned: sub.rewardEarned || 0, ...this.communitySummary(sub) };
+  }
+
+  replyToOpinion(id, { viewer, text } = {}) {
+    const sub = this.findSubmission(id);
+    if (sub.status === 'rejected') throw fail('This opinion is closed.', 409);
+    const clean = String(text || '').trim().slice(0, MAX_REPLY_CHARS);
+    if (clean.length < 2) throw fail('Write a reply first.', 400);
+    sub.replies = Array.isArray(sub.replies) ? sub.replies : [];
+    if (sub.replies.length >= MAX_REPLIES_PER_OPINION) throw fail('This opinion has enough replies already.', 409);
+    const v = String(viewer || 'anon').trim().slice(0, 80) || 'anon';
+    const reply = {
+      id: `rep-${hashString(clean + v + String(this.now())).toString(36)}`,
+      viewer: v,
+      text: clean,
+      createdAt: new Date(this.now()).toISOString(),
+    };
+    sub.replies.push(reply);
+    this.save();
+    this.maybeCommunityApprove(sub);
+    return { id: sub.id, reply, status: sub.status, rewardEarned: sub.rewardEarned || 0, ...this.communitySummary(sub) };
+  }
+
+  getCommunityOpinions({ limit = 30 } = {}) {
+    const max = Math.min(Math.max(Number(limit) || 30, 1), 100);
+    return [...this.store.user.submissions]
+      .filter((s) => s.status !== 'rejected')
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, max)
+      .map((s) => ({
+        id: s.id,
+        promptId: s.promptId,
+        articleId: s.articleId,
+        articleTitle: s.articleTitle,
+        category: s.category,
+        text: s.text,
+        words: s.words,
+        status: s.status,
+        rewardPoints: s.rewardPoints,
+        rewardEarned: s.rewardEarned,
+        rewardInr: this.pointsToInr(s.rewardPoints || 0),
+        earnedInr: this.pointsToInr(s.rewardEarned || 0),
+        createdAt: s.createdAt,
+        reviewedAt: s.reviewedAt,
+        reviewNote: s.reviewNote,
+        ...this.communitySummary(s),
+        recentReplies: (s.replies || []).slice(-5),
+      }));
+  }
+
+  getCommunityRules() {
+    return {
+      likesToApprove: COMMUNITY_LIKES_TO_APPROVE,
+      repliesToApprove: COMMUNITY_REPLIES_TO_APPROVE,
+      maxReplyChars: MAX_REPLY_CHARS,
+      maxWalletPoints: MAX_WALLET_POINTS,
+      maxWalletInr: this.pointsToInr(MAX_WALLET_POINTS),
+    };
   }
 
   /* ---------------- payouts ---------------- */
@@ -546,4 +677,7 @@ class OpinionService {
 module.exports = OpinionService;
 module.exports.POINTS_PER_RUPEE = POINTS_PER_RUPEE;
 module.exports.MIN_PAYOUT_POINTS = MIN_PAYOUT_POINTS;
+module.exports.MAX_WALLET_POINTS = MAX_WALLET_POINTS;
+module.exports.COMMUNITY_LIKES_TO_APPROVE = COMMUNITY_LIKES_TO_APPROVE;
+module.exports.COMMUNITY_REPLIES_TO_APPROVE = COMMUNITY_REPLIES_TO_APPROVE;
 module.exports.scoreOpinion = scoreOpinion;
