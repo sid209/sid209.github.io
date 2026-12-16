@@ -26,6 +26,10 @@ npm run dev        # restart on file changes
 Install the app from `android-app/knowin-debug.apk` (or build it, see below) and
 point it at this server's address.
 
+Environment: `HOST` (bind address, default `127.0.0.1`), `PORT` (default `4599`),
+`DATA_DIR` (wallet/creator/comment/notification JSON store, default `server/data`),
+`ADMIN_KEY` (protects moderation endpoints). Hosting and release steps: [DEPLOY.md](DEPLOY.md).
+
 ## Features
 
 - **Top stories feed** — live articles from RSS feeds, deduplicated, ranked

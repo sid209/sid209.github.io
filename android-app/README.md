@@ -3,7 +3,7 @@
 Native Android client for the knowin news aggregator (backend in `../`).
 Kotlin + Jetpack Compose (Material 3), MVVM, Retrofit + Gson, Coil images.
 
-Package: `com.briefly.news` · minSdk 26 · target/compile SDK 35 · JDK 17
+Package: `com.knowin.news` · minSdk 26 · target/compile SDK 35 · JDK 17
 
 ## Screens
 
