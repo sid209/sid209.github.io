@@ -1,0 +1,32 @@
+# Node
+node_modules/
+npm-debug.log*
+server-out.log
+server-err.log
+
+# Runtime data (wallets, creators, comments, notifications)
+server/data/
+
+# Secrets & signing
+keystore.properties
+*.keystore
+*.jks
+.env
+local.properties
+
+# Android build output
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/captures/
+*.apk
+*.aab
+*.iml
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Stray logs
+tmp-server*.log

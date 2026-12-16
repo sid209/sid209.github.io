@@ -1,0 +1,19 @@
+{
+  "name": "knowin",
+  "version": "1.0.0",
+  "description": "knowin — Know in 30 sec. Aggregates stories from multiple sources and summarizes them into bite-sized shorts.",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test \"server/tests/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "fast-xml-parser": "^4.5.0"
+  }
+}

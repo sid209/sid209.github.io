@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background of the knowin adaptive icon: the red gradient of the logo. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#E31B28"
+        android:endColor="#6E0911"
+        android:type="linear" />
+</shape>
