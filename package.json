@@ -1,7 +1,7 @@
 {
   "name": "knowin",
   "version": "1.0.0",
-  "description": "knowin — Know in 30 sec. Aggregates stories from multiple sources and summarizes them into bite-sized shorts.",
+  "description": "Knowin - Know in 30 sec. Aggregates stories from multiple sources and summarizes them into bite-sized shorts.",
   "private": true,
   "type": "commonjs",
   "engines": {

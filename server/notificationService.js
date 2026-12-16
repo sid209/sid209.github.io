@@ -81,7 +81,7 @@ class NotificationService {
     const notif = {
       id: `n-${hashString(String(this.now()) + title + Math.random()).toString(36)}${Math.floor(Math.random() * 1e5).toString(36)}`,
       type,
-      title: String(title || 'knowin'),
+      title: String(title || 'Knowin'),
       body: String(body || ''),
       url,
       articleId,
@@ -170,7 +170,7 @@ class NotificationService {
     const extra = newOnes.length - 1;
     return this.create({
       type: 'news',
-      title: extra > 0 ? `📰 ${newOnes.length} new stories on knowin` : '📰 New story on knowin',
+      title: extra > 0 ? `📰 ${newOnes.length} new stories on Knowin` : '📰 New story on Knowin',
       body: extra > 0 ? `${top.title} (+${extra} more)` : top.title,
       url: top.url || null,
       articleId: top.id,

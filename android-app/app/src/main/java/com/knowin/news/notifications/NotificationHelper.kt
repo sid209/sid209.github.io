@@ -19,7 +19,7 @@ object NotificationHelper {
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_NEWS, "Breaking news", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "New story digests from knowin"
+                description = "New story digests from Knowin"
             }
         )
         manager.createNotificationChannel(

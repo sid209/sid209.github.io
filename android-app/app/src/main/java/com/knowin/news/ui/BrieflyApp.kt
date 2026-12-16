@@ -178,13 +178,13 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
                         ) {
                             Image(
                                 painter = painterResource(R.drawable.logo),
-                                contentDescription = "knowin logo",
+                                contentDescription = "Knowin logo",
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
                         Spacer(Modifier.width(10.dp))
                         Column {
-                            Text("knowin", style = MaterialTheme.typography.titleLarge, lineHeight = 20.sp)
+                            Text("Knowin", style = MaterialTheme.typography.titleLarge, lineHeight = 20.sp)
                             Text(
                                 "KNOW IN 30 SEC",
                                 fontSize = 9.5.sp,

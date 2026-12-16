@@ -1,8 +1,8 @@
-# Deploying knowin
+# Deploying Knowin
 
 From "works on my PC" to "works on any phone" and into the Play Store.
 
-- `com.knowin.news` · app name **knowin** · backend: Node (`server/`) · client: `android-app/`
+- `com.knowin.news` · app name **Knowin** · backend: Node (`server/`) · client: `android-app/`
 
 ---
 
@@ -96,7 +96,7 @@ Output: `app\build\outputs\bundle\release\app-release.aab`
 ## 6. Google Play
 
 1. Create a Play Console account (one-time **$25**).
-2. **Create app**: knowin, free, app, default language.
+2. **Create app**: Knowin, free, app, default language.
 3. Store listing: short + full description, 512×512 icon, 1024×500 feature
    graphic, 2–8 phone screenshots (e.g. home, story, earn, notifications).
 4. **Privacy policy** URL (required: location permission, opinions, wallet).

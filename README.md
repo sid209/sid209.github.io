@@ -1,4 +1,4 @@
-# knowin
+# Knowin
 
 **Know in 30 sec.**
 
@@ -130,7 +130,7 @@ POST /api/opinions/payout                 { amountPoints, method: "upi"|"bank", 
 
 ## 📰 Creator program (get paid for your blog)
 
-Run a website or blog? Add it to knowin and earn when readers **view** and
+Run a website or blog? Add it to Knowin and earn when readers **view** and
 **engage** with your stories. Submitting validates that your URL is a public
 RSS/Atom feed (and blocks private/localhost addresses); approved blogs become
 regular feeds on the platform.

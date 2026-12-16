@@ -376,7 +376,7 @@ app.post('/api/notifications/test', requireAdmin, (req, res) => {
   const notif = notifications.create({
     type: 'news',
     title: '🔔 Test notification',
-    body: 'Push notifications are working for knowin.',
+    body: 'Push notifications are working for Knowin.',
     url: '/',
   });
   res.status(201).json({ notification: notif, unreadCount: notifications.unreadCount() });
@@ -384,7 +384,7 @@ app.post('/api/notifications/test', requireAdmin, (req, res) => {
 
 // The web version was removed; the API is what the Android app talks to.
 app.get('/', (req, res) => {
-  res.json({ name: 'knowin', platform: 'android', api: '/api/health' });
+  res.json({ name: 'Knowin', platform: 'android', api: '/api/health' });
 });
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
@@ -396,7 +396,7 @@ app.use((err, req, res, next) => {
 });
 
 const server = app.listen(PORT, HOST, async () => {
-  console.log(`knowin running at http://${HOST}:${PORT}`);
+  console.log(`Knowin running at http://${HOST}:${PORT}`);
   // Kick off initial refresh in background
   service.refresh({ force: true }).then((snap) => {
     console.log(`Initial load: ${snap.articles.length} articles (${Object.keys(snap.sourceStatus).length} sources)`);

@@ -108,6 +108,6 @@ fun friendlyError(e: Throwable): String = when (e) {
         val parsed = body?.let { runCatching { errorGson.fromJson(it, ApiErrorBody::class.java) }.getOrNull() }
         parsed?.error ?: "Server error (HTTP ${e.code()})"
     }
-    is IOException -> "Network error — is the knowin server running? (${BuildConfig.BASE_URL})"
+    is IOException -> "Network error — is the Knowin server running? (${BuildConfig.BASE_URL})"
     else -> e.message ?: "Something went wrong"
 }
