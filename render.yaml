@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: knowin-api
+    runtime: node
+    plan: starter # a persistent disk requires a paid plan
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_KEY
+        generateValue: true
+    disk:
+      name: knowin-data
+      mountPath: /var/data
+      sizeGB: 1
