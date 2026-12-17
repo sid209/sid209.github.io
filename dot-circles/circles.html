@@ -1668,7 +1668,7 @@
             </div>
             <ul class="pinned-rules">
               <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation).</li>
-              <li><strong>Posting limit</strong> = Only 3 new posts per day. Interactions are unlimited.</li>
+              <li><strong>Posting limit</strong> = 1 ad-free post per day; every extra post requires watching a short rewarded ad. Interactions are unlimited.</li>
             </ul>
           </div>
 
@@ -1915,14 +1915,7 @@
           <option value="coupons">Coupons, Early Access &amp; Free Trials</option>
           <option value="testers">Apps &amp; Game Testers</option>
           <option value="lounge">The Lounge</option>
-          <option value="general">General</option>
           <option value="review">Review</option>
-          <option value="hobbies">Hobbies</option>
-          <option value="tech">Tech</option>
-          <option value="entertainment">Entertainment</option>
-          <option value="movies">Movies</option>
-          <option value="music">Music</option>
-          <option value="games">Games</option>
           <option value="qa">Q&amp;A</option>
         </select>
 
@@ -1932,11 +1925,11 @@
         <label class="field-label" for="compose-body">What's on your mind?</label>
         <textarea class="field-input field-textarea" id="compose-body" placeholder="Write your post... Leave a blank line to start a new paragraph."></textarea>
 
-        <p class="compose-limit" id="compose-limit">3 of 3 posts left today</p>
+        <p class="compose-limit" id="compose-limit">1 free post left today</p>
         <div class="compose-reward-box" id="compose-reward-box" hidden>
-          <p><strong>Daily post limit reached.</strong> Watch a short ad to publish 1 extra post today. Reward: <strong>+1 in-app post</strong> only — no cash, money, or transferable reward. No reward if you skip or close the ad early.</p>
+          <p><strong>Free post used.</strong> Every additional post requires watching a short rewarded interstitial ad to unlock 1 post. Reward: <strong>unlock 1 in-app post</strong> only — no cash, money, or transferable reward. No unlock if you skip or close the ad early.</p>
           <div class="compose-reward-actions">
-            <button type="button" class="compose-reward-btn" id="compose-reward-btn" onclick="claimRewardedExtraPost()"><i class="fas fa-video"></i> Watch ad for +1 post</button>
+            <button type="button" class="compose-reward-btn" id="compose-reward-btn" onclick="claimRewardedExtraPost()"><i class="fas fa-video"></i> Watch ad to post</button>
             <button type="button" class="compose-reward-skip" onclick="closeComposeModal()">Skip</button>
           </div>
           <p class="compose-reward-status" id="compose-reward-status" aria-live="polite"></p>
@@ -2899,26 +2892,6 @@
           replies: []
         }
       ],
-      general: [
-        {
-          id: 'n1', icon: 'fa-comments',
-          title: 'What is one small habit that improved your day?',
-          tags: [],
-          author: 'dev_quietstorm.circles', views: '1.9k', time: '1h ago',
-          comments: 27, likes: 54, lastReply: 'dev_trailrunner.circles', memberOnly: false,
-          body: `<p>Looking for tiny, sustainable habits rather than big overhauls. Mine is a ten-minute walk before opening my laptop.</p>`,
-          replies: []
-        },
-        {
-          id: 'n2', icon: 'fa-lightbulb',
-          title: 'Introduce yourself and what you are working on',
-          tags: [],
-          author: 'dev_maker-mike.circles', views: '1.2k', time: '5h ago',
-          comments: 18, likes: 33, lastReply: 'dev_bookworm.circles', memberOnly: false,
-          body: `<p>New here? Drop a line about what you do, what you are building, or what brought you in.</p>`,
-          replies: []
-        }
-      ],
       review: [
         {
           id: 'r1', icon: 'fa-star',
@@ -2936,171 +2909,6 @@
           author: 'dev_bookworm.circles', views: '1.5k', time: '8h ago',
           comments: 21, likes: 45, lastReply: 'dev_tea-time.circles', memberOnly: false,
           body: `<p>My checklist: real usage time, a clear price-to-value ratio, and at least one thing I would change. Hype is not a feature.</p>`,
-          replies: []
-        }
-      ],
-      hobbies: [
-        {
-          id: 'h1', icon: 'fa-palette',
-          title: 'What hobby did you pick up this year?',
-          tags: [],
-          author: 'dev_diy-dana.circles', views: '2.1k', time: '2h ago',
-          comments: 38, likes: 72, lastReply: 'dev_plantparent.circles', memberOnly: false,
-          body: `<p>I started watercolor painting and it has been the best low-stakes creative outlet. Show me what you have been making.</p>`,
-          replies: []
-        },
-        {
-          id: 'h2', icon: 'fa-puzzle-piece',
-          title: 'Board games for people who usually do not play board games',
-          tags: [],
-          author: 'dev_boardgamer.circles', views: '1.4k', time: '9h ago',
-          comments: 24, likes: 41, lastReply: 'dev_quietstorm.circles', memberOnly: false,
-          body: `<p>Looking for easy-to-teach games that still have some depth. Nothing that needs a forty-minute rules explanation.</p>`,
-          replies: []
-        }
-      ],
-      tech: [
-        {
-          id: 'x1', icon: 'fa-microchip',
-          title: 'The one tech upgrade that actually changed your workflow',
-          tags: [],
-          author: 'dev_pixelpioneer.circles', views: '2.8k', time: '4h ago',
-          comments: 42, likes: 81, lastReply: 'dev_maker-mike.circles', memberOnly: false,
-          body: `<p>Not the flashiest purchase, just the one that made your day-to-day noticeably better. For me it was a second monitor, then a good chair.</p>`,
-          replies: []
-        },
-        {
-          id: 'x2', icon: 'fa-shield-halved',
-          title: 'Simple privacy setup for a normal person',
-          tags: [],
-          author: 'dev_nightowl.circles', views: '1.7k', time: '11h ago',
-          comments: 19, likes: 36, lastReply: 'dev_bookworm.circles', memberOnly: false,
-          body: `<p>I am not trying to disappear from the internet, just reduce the obvious leaks. Password manager, two-factor, and fewer random accounts.</p>`,
-          replies: []
-        }
-      ],
-      entertainment: [
-        {
-          id: 'e1', icon: 'fa-film',
-          title: 'What did you watch this week that was actually good?',
-          tags: [],
-          author: 'dev_filmfan.circles', views: '2.3k', time: '1h ago',
-          comments: 35, likes: 64, lastReply: 'dev_nightowl.circles', memberOnly: false,
-          body: `<p>No spoilers, just recommendations. I finally watched a slow-burn thriller that lived up to the hype.</p>`,
-          replies: []
-        },
-        {
-          id: 'e2', icon: 'fa-headphones',
-          title: 'Albums you can listen to start to finish',
-          tags: [],
-          author: 'dev_tea-time.circles', views: '1.6k', time: '7h ago',
-          comments: 22, likes: 48, lastReply: 'dev_coffeeclub.circles', memberOnly: false,
-          body: `<p>Some albums just work as a whole. Share the ones you never skip a track on.</p>`,
-          replies: []
-        }
-      ],
-      movies: [
-        {
-          id: 'mv1', icon: 'fa-clapperboard',
-          title: 'Movies you rewatch every year without fail',
-          tags: [],
-          author: 'dev_cinephile-sam.circles', views: '2.1k', time: '2h ago',
-          comments: 31, likes: 57, lastReply: 'dev_filmfan.circles', memberOnly: false,
-          body: `<p>Some films never get old. Mine are a comfort watch, a holiday classic, and one that gets better every time.</p>`,
-          replies: []
-        },
-        {
-          id: 'mv2', icon: 'fa-film',
-          title: 'Best movie endings that actually stick the landing',
-          tags: [],
-          author: 'dev_reel-talk.circles', views: '1.4k', time: '9h ago',
-          comments: 18, likes: 39, lastReply: 'dev_nightowl.circles', memberOnly: false,
-          body: `<p>A great ending can rescue a whole film. Share the ones that stayed with you long after the credits.</p>`,
-          replies: []
-        }
-      ],
-      music: [
-        {
-          id: 'ms1', icon: 'fa-music',
-          title: 'Songs that instantly put you in a good mood',
-          tags: [],
-          author: 'dev_melody-mia.circles', views: '1.9k', time: '3h ago',
-          comments: 27, likes: 52, lastReply: 'dev_coffeeclub.circles', memberOnly: false,
-          body: `<p>You know the ones. One intro and your whole day shifts. Drop your instant mood boosters.</p>`,
-          replies: []
-        },
-        {
-          id: 'ms2', icon: 'fa-headphones',
-          title: 'Underrated artists worth a proper listen',
-          tags: [],
-          author: 'dev_lofi-lena.circles', views: '1.3k', time: '11h ago',
-          comments: 16, likes: 34, lastReply: 'dev_tea-time.circles', memberOnly: false,
-          body: `<p>Not the chart regulars — the ones with a small catalog and a lot of soul. Who deserves more ears?</p>`,
-          replies: []
-        }
-      ],
-      games: [
-        {
-          id: 'gm1', icon: 'fa-dice',
-          title: 'Games you keep coming back to years later',
-          tags: [],
-          author: 'dev_player-one.circles', views: '2.4k', time: '1h ago',
-          comments: 38, likes: 71, lastReply: 'dev_pixelpioneer.circles', memberOnly: false,
-          body: `<p>Not the newest release — the one installed on every machine you own. What keeps pulling you back?</p>`,
-          replies: []
-        },
-        {
-          id: 'gm2', icon: 'fa-gamepad',
-          title: 'Co-op games that are actually fun with friends',
-          tags: [],
-          author: 'dev_coop-carl.circles', views: '1.7k', time: '8h ago',
-          comments: 24, likes: 45, lastReply: 'dev_maker-mike.circles', memberOnly: false,
-          body: `<p>Looking for co-op that stays fun after the first hour. No rage, no dead weight — just good teamwork.</p>`,
-          replies: []
-        },
-        {
-          id: 'gm3', icon: 'fa-stopwatch',
-          title: 'Speedrunning Super Mario 64 — 16 star route tips',
-          tags: [{ label: 'GUIDE', cls: 'guide' }],
-          author: 'dev_speedster-sam.circles', views: '3.1k', time: '2h ago',
-          comments: 42, likes: 89, lastReply: 'dev_mario-master.circles', memberOnly: false,
-          body: `<p>Finally broke 1:45 on 16-star! Here is what clicked for me:</p>
-            <p><strong>Bob-omb Battlefield:</strong> Chain the 3 red coins + Big Bob-omb in one cycle. Skip the Koopa shell if you are consistent with the wall kick.</p>
-            <p><strong>Whomp's Fortress:</strong> The red coin skip saves ~8 seconds. Practice the owl-less tower climb.</p>
-            <p><strong>Cool Cool Mountain:</strong> Penguin race shortcut is RNG-heavy. I reset if I lose >2 seconds on the slide.</p>
-            <p><strong>General tips:</strong> Turn off text speed in options. Learn the BLJ setup for BitDW/BitFS. Save states for movement practice.</p>
-            <p>Current PB: 1:43:22. Aiming for sub-1:40 by summer. What is your favorite star to optimize?</p>`,
-          replies: []
-        },
-        {
-          id: 'gm4', icon: 'fa-stopwatch',
-          title: 'Celeste Any% — dash tech that actually saves time',
-          tags: [{ label: 'TECH', cls: 'tech' }],
-          author: 'dev_climb-celia.circles', views: '1.9k', time: '5h ago',
-          comments: 28, likes: 56, lastReply: 'dev_dash-dave.circles', memberOnly: false,
-          body: `<p>Been grinding Celeste Any% for 3 months. These are the dash techniques that moved the needle:</p>
-            <ul>
-              <li><strong>Cornerboost:</strong> Essential for 100m+ saves in Forsaken City and Old Site. Practice the 3-frame window in assist mode first.</li>
-              <li><strong>Wavedash:</strong> Not just for movement — use it to cancel dash cooldown mid-air. Huge in Summit B.</li>
-              <li><strong>Dream dash:</strong> The 2-frame input in Mirror Temple saves ~4 seconds over normal dash.</li>
-              <li><strong>Demo dash:</strong> Advanced but worth learning for Heart Room strats.</li>
-            </ul>
-            <p>My current route: 28:45. The community discord has frame-perfect setup files if you want to practice specific rooms.</p>
-            <p>What tech do you struggle with most? Happy to share practice maps.</p>`,
-          replies: []
-        },
-        {
-          id: 'gm5', icon: 'fa-stopwatch',
-          title: 'Minecraft speedrunning — bastion routing for 1.16+',
-          tags: [{ label: 'ROUTE', cls: 'route' }],
-          author: 'dev_block-runner.circles', views: '2.7k', time: '12h ago',
-          comments: 35, likes: 73, lastReply: 'dev_piglin-pete.circles', memberOnly: false,
-          body: `<p>Updated my bastion route for 1.16.5. The key changes:</p>
-            <p><strong>Pre-bastion:</strong> Always mine 8+ gold before entering. Trade in batches of 16 for max pearl chance.</p>
-            <p><strong>Bastion type priority:</strong> Treasure > Housing > Bridge > Stables. Housing has the best piglin density for bartering.</p>
-            <p><strong>Pathing:</strong> Enter → immediately wall off entrance → spiral inward. Do not fight hoglins unless they block gold.</p>
-            <p><strong>Exit strategy:</strong> Mark your entry with a distinct block. Use the /locate command if you get turned around.</p>
-            <p>Current PB: 14:32 RSG. The RNG on pearls is brutal — had a run with 26 pearls from 128 gold. What is your gold-to-pearl ratio?</p>`,
           replies: []
         }
       ],
@@ -3135,14 +2943,7 @@
       coupons: 'Coupons & Trials',
       testers: 'Testers',
       lounge: 'Lounge',
-      general: 'General',
       review: 'Review',
-      hobbies: 'Hobbies',
-      tech: 'Tech',
-      entertainment: 'Entertainment',
-      movies: 'Movies',
-      music: 'Music',
-      games: 'Games',
       qa: 'Help Q&A',
       competitions: 'Competitions & Prizes',
     };
@@ -3153,14 +2954,7 @@
       coupons: 'fa-ticket',
       testers: 'fa-gamepad',
       lounge: 'fa-comment-dots',
-      general: 'fa-comments',
       review: 'fa-star',
-      hobbies: 'fa-palette',
-      tech: 'fa-microchip',
-      entertainment: 'fa-film',
-      movies: 'fa-clapperboard',
-      music: 'fa-music',
-      games: 'fa-dice',
       qa: 'fa-circle-question',
       competitions: 'fa-trophy',
     };
@@ -3301,7 +3095,7 @@
     function renderCategoryGrid() {
       const grid = document.getElementById('category-grid');
       if (!grid) return;
-      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions'].map(cat => `
+      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa', 'competitions'].map(cat => `
         <button class="category-tile cat-${cat}${selectedCategory === cat ? ' active' : ''}" onclick="selectCategory('${cat}')">
           <span class="category-tile-icon"><i class="fas ${CATEGORY_ICONS[cat]}"></i></span>
           <span class="category-tile-name">${CAT_LABELS[cat]}</span>
@@ -3375,7 +3169,7 @@
 
     function collectThreads() {
       const all = [];
-      ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa'].forEach(cat => {
+      ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa'].forEach(cat => {
         threads[cat].forEach(t => { if (!isTestPost(t)) all.push({ cat, thread: t }); });
       });
       return all;
@@ -4100,7 +3894,7 @@
     }
 
     function bumpRandomThread() {
-      const categories = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'competitions'];
+      const categories = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'competitions'];
       const cat = categories[Math.floor(Math.random() * categories.length)];
       const me = hasIdentity() ? authorName().toLowerCase() : '';
       const list = (threads[cat] || []).filter(t => !me || (t.author || '').toLowerCase() !== me);
@@ -4123,9 +3917,9 @@
       }
     }
 
-    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, general: 120, review: 74, hobbies: 98, tech: 156, entertainment: 142, movies: 118, music: 96, games: 174, qa: 58, competitions: 0 };
+    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, review: 74, qa: 58, competitions: 0 };
     function incrementCategoryCount() {
-      const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions'];
+      const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa', 'competitions'];
       const cat = cats[Math.floor(Math.random() * cats.length)];
       categoryCounts[cat] += 1;
       renderCategoryGrid();
@@ -4530,13 +4324,12 @@
       renderActivityCard();
     }
 
-    // Daily new-post limit (replies are unlimited). A rewarded ad can add a
-    // clearly disclosed, separate +1 in-app post slot; it never changes the
-    // free 3/day baseline and cannot be converted to money.
+    // Daily new-post limit (replies are unlimited). The first post each day is
+    // ad-free; every additional post requires watching a rewarded interstitial
+    // ad to unlock one post slot. The reward never converts to money.
     const POST_LIMIT_KEY = 'circles_post_limit_v1';
     const REWARDED_POST_BONUS_KEY = 'circles_rewarded_post_bonus_v1';
-    const POST_DAILY_LIMIT = 3;
-    const MAX_REWARDED_POSTS_PER_DAY = 3;
+    const POST_DAILY_LIMIT = 1;
 
     function postUsageToday() {
       const today = new Date().toDateString();
@@ -4551,12 +4344,11 @@
       let data = { date: '', count: 0 };
       try { data = JSON.parse(localStorage.getItem(userScopedKey(REWARDED_POST_BONUS_KEY))) || data; } catch (e) {}
       if (data.date !== today) return { date: today, count: 0 };
-      return { date: today, count: Math.max(0, Math.min(MAX_REWARDED_POSTS_PER_DAY, data.count || 0)) };
+      return { date: today, count: Math.max(0, data.count || 0) };
     }
 
     function grantRewardedPostBonus() {
       const bonus = rewardedPostBonusToday();
-      if (bonus.count >= MAX_REWARDED_POSTS_PER_DAY) return false;
       try {
         localStorage.setItem(userScopedKey(REWARDED_POST_BONUS_KEY),
           JSON.stringify({ date: bonus.date, count: bonus.count + 1 }));
@@ -4736,24 +4528,19 @@
     function openComposeModal() {
       if (!requireIdentity()) return;
       const left = postsLeftToday();
-      const bonus = rewardedPostBonusToday().count;
-      const totalAllowance = POST_DAILY_LIMIT + bonus;
       const note = document.getElementById('compose-limit');
       if (note) {
         note.textContent = left > 0
-          ? `${left} of ${totalAllowance} posts left today`
-          : 'Daily post limit reached — resets at midnight';
+          ? `${left} of ${POST_DAILY_LIMIT} free post${POST_DAILY_LIMIT === 1 ? '' : 's'} left today`
+          : 'Free post used — watch a rewarded ad to post';
         note.classList.toggle('limit-hit', left <= 0);
       }
       const rewardBox = document.getElementById('compose-reward-box');
       if (rewardBox) {
-        const canEarnExtra = left <= 0 && bonus < MAX_REWARDED_POSTS_PER_DAY;
-        rewardBox.hidden = !canEarnExtra;
-        if (canEarnExtra) {
+        rewardBox.hidden = left > 0;
+        if (left <= 0) {
           const status = document.getElementById('compose-reward-status');
-          if (status && !rewardedPostClaimInProgress) status.textContent = bonus > 0
-            ? `${bonus} rewarded extra post${bonus === 1 ? '' : 's'} already added today.`
-            : '';
+          if (status && !rewardedPostClaimInProgress) status.textContent = '';
         }
       }
       const submitBtn = document.querySelector('#compose-modal .modal-submit');
@@ -4766,7 +4553,6 @@
 
     async function claimRewardedExtraPost() {
       if (rewardedPostClaimInProgress || postsLeftToday() > 0) return;
-      if (rewardedPostBonusToday().count >= MAX_REWARDED_POSTS_PER_DAY) return;
       rewardedPostClaimInProgress = true;
       const btn = document.getElementById('compose-reward-btn');
       const status = document.getElementById('compose-reward-status');
@@ -4776,16 +4562,16 @@
         const result = await showNativeRewardedInterstitial('extra_daily_post');
         if (result && result.status === 'reward') {
           if (grantRewardedPostBonus()) {
-            showToast('+1 extra post added for today.');
+            showToast('Ad complete — this post is unlocked.');
             openComposeModal();
           } else if (status) {
-            status.textContent = 'Rewarded extra posts are already at today’s limit.';
+            status.textContent = 'Could not unlock this post. Please try again.';
           }
         } else if (status) {
-          status.textContent = 'No extra post added. Your normal limit resets at midnight.';
+          status.textContent = 'No post unlocked — the ad was skipped or unavailable. Your 1 free post resets at midnight.';
         }
       } catch (e) {
-        if (status) status.textContent = 'No extra post added. Your normal limit resets at midnight.';
+        if (status) status.textContent = 'No post unlocked — the ad failed to load. Your 1 free post resets at midnight.';
       } finally {
         rewardedPostClaimInProgress = false;
         if (btn) btn.disabled = false;
@@ -4970,7 +4756,7 @@
     function submitCompose() {
       if (!requireIdentity()) return;
       if (postsLeftToday() <= 0) {
-        showToast(`Daily limit reached — ${POST_DAILY_LIMIT} free posts per day, plus any rewarded extras already earned. Resets at midnight.`, true);
+        showToast('Daily limit reached — 1 ad-free post per day; every extra post requires watching a rewarded ad. Resets at midnight.', true);
         return;
       }
       const circleEl = document.getElementById('compose-circle');
