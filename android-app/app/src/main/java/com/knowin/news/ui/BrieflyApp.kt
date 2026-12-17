@@ -105,7 +105,7 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
         ArticleDetailScreen(
             article = fresh,
             isSaved = fresh.id in savedIds,
-            earnPrompt = vm.promptForArticle(fresh.id),
+            earnPrompt = if (FeatureFlags.EARNING) vm.promptForArticle(fresh.id) else null,
             categoryLabel = categoryMeta(fresh.category, lang).name.uppercase(),
             onBack = { detail = null },
             onToggleSave = { vm.toggleSaved(fresh.id) },
@@ -208,28 +208,30 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
                             Icon(Icons.Filled.Notifications, contentDescription = "Notifications")
                         }
                     }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.clickable { tab = Tab.Earn },
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                    if (FeatureFlags.EARNING) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.clickable { tab = Tab.Earn },
                         ) {
-                            Icon(
-                                Icons.Filled.AccountBalanceWallet,
-                                contentDescription = "Your wallet",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(15.dp),
-                            )
-                            Text(
-                                fmtInrFromPoints(earn.wallet?.availablePoints ?: 0),
-                                color = MaterialTheme.colorScheme.primary,
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                            ) {
+                                Icon(
+                                    Icons.Filled.AccountBalanceWallet,
+                                    contentDescription = "Your wallet",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                                Text(
+                                    fmtInrFromPoints(earn.wallet?.availablePoints ?: 0),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
                         }
                     }
                     IconButton(onClick = { vm.refreshAll() }) {
@@ -252,10 +254,12 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
                 val isHi = lang == "hi"
                 NavItem(tab, Tab.Home, if (isHi) "होम" else "Home", Icons.Filled.Home, badge = null) { tab = Tab.Home }
                 NavItem(tab, Tab.Categories, if (isHi) "श्रेणियाँ" else "Categories", Icons.Filled.Category, badge = null) { tab = Tab.Categories }
-                NavItem(
-                    tab, Tab.Earn, if (isHi) "कमाएं" else "Earn", Icons.Filled.AccountBalanceWallet,
-                    badge = earn.stats?.pendingCount?.takeIf { it > 0 },
-                ) { tab = Tab.Earn }
+                if (FeatureFlags.EARNING) {
+                    NavItem(
+                        tab, Tab.Earn, if (isHi) "कमाएं" else "Earn", Icons.Filled.AccountBalanceWallet,
+                        badge = earn.stats?.pendingCount?.takeIf { it > 0 },
+                    ) { tab = Tab.Earn }
+                }
                 NavItem(
                     tab, Tab.Saved, if (isHi) "सहेजी गई" else "Saved", Icons.Filled.Bookmark,
                     badge = savedIds.size.takeIf { it > 0 },

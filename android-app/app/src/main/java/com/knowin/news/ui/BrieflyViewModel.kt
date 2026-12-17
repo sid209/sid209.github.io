@@ -487,8 +487,13 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             try {
                 val res = api.notifications(limit = 50)
-                _notifs.value = res.notifications
-                _notifUnread.value = res.unreadCount
+                val visible = if (FeatureFlags.EARNING) {
+                    res.notifications
+                } else {
+                    res.notifications.filter { it.type != "earning" && it.type != "payout" }
+                }
+                _notifs.value = visible
+                _notifUnread.value = if (FeatureFlags.EARNING) res.unreadCount else visible.count { !it.read }
             } catch (_: Throwable) {
                 // best-effort
             }

@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.knowin.news.data.ApiFactory
 import com.knowin.news.data.BrieflyPrefs
+import com.knowin.news.ui.FeatureFlags
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -41,7 +42,10 @@ class NotificationPollWorker(
 
             for (notif in response.notifications) {
                 if (notif.id !in shown) {
-                    NotificationHelper.show(applicationContext, notif)
+                    val isEarning = notif.type == "earning" || notif.type == "payout"
+                    if (!isEarning || FeatureFlags.EARNING) {
+                        NotificationHelper.show(applicationContext, notif)
+                    }
                     shown.add(notif.id)
                 }
             }
