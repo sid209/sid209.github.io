@@ -66,6 +66,14 @@ class BrieflyPrefs(context: Context) {
         prefs.edit().putBoolean(KEY_NOTIF_BASELINE, done).apply()
     }
 
+    // ---- lock screen news -----------------------------------------------------
+
+    fun lockNewsEnabled(): Boolean = prefs.getBoolean(KEY_LOCK_NEWS, false)
+
+    fun setLockNewsEnabled(on: Boolean) {
+        prefs.edit().putBoolean(KEY_LOCK_NEWS, on).apply()
+    }
+
     private companion object {
         const val KEY_SAVED = "saved_ids"
         const val KEY_READ = "read_ids"
@@ -77,5 +85,6 @@ class BrieflyPrefs(context: Context) {
         const val KEY_LOCAL_CITY = "local_city"
         const val KEY_SHOWN_NOTIFS = "shown_notif_ids"
         const val KEY_NOTIF_BASELINE = "notif_baseline_done"
+        const val KEY_LOCK_NEWS = "lock_news_enabled"
     }
 }

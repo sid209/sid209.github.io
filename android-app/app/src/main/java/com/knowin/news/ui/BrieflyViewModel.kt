@@ -13,6 +13,7 @@ import com.knowin.news.data.CommunityOpinion
 import com.knowin.news.data.CommunityReplyRequest
 import com.knowin.news.data.CommunityRules
 import com.knowin.news.data.OpinionsOverview
+import com.knowin.news.notifications.LockScreenNewsWorker
 import com.knowin.news.data.PayoutRequest
 import com.knowin.news.data.Prompt
 import com.knowin.news.data.RegionEntry
@@ -134,6 +135,22 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
     // Notifications
     private val _notifs = MutableStateFlow<List<AppNotification>>(emptyList())
     val notifs: StateFlow<List<AppNotification>> = _notifs.asStateFlow()
+
+    // Lock screen news
+    private val _lockNews = MutableStateFlow(prefs.lockNewsEnabled())
+    val lockNews: StateFlow<Boolean> = _lockNews.asStateFlow()
+
+    fun toggleLockNews(on: Boolean) {
+        prefs.setLockNewsEnabled(on)
+        _lockNews.value = on
+        val ctx = getApplication<Application>()
+        if (on) {
+            LockScreenNewsWorker.schedule(ctx)
+            LockScreenNewsWorker.runNow(ctx)
+        } else {
+            LockScreenNewsWorker.cancel(ctx)
+        }
+    }
 
     private val _notifUnread = MutableStateFlow(0)
     val notifUnread: StateFlow<Int> = _notifUnread.asStateFlow()

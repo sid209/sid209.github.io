@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -82,11 +83,14 @@ fun NotificationsScreen(
         },
     ) { padding ->
         if (notifs.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                EmptyState(
-                    "No notifications yet",
-                    "Breaking news digests and earning updates will appear here. Push is on — you will also get system notifications in the background.",
-                )
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                LockNewsRow(vm)
+                Box(Modifier.fillMaxSize()) {
+                    EmptyState(
+                        "No notifications yet",
+                        "Breaking news digests and earning updates will appear here. Push is on — you will also get system notifications in the background.",
+                    )
+                }
             }
         } else {
             LazyColumn(
@@ -94,6 +98,7 @@ fun NotificationsScreen(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                item { LockNewsRow(vm) }
                 items(notifs, key = { it.id }) { notif ->
                     val glyph = when (notif.type) {
                         "earning" -> "💰"
@@ -169,6 +174,34 @@ fun NotificationsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** On/off switch for the silent headline card on the lock screen. */
+@Composable
+private fun LockNewsRow(vm: BrieflyViewModel) {
+    val on by vm.lockNews.collectAsStateWithLifecycle()
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("📰", fontSize = 18.sp)
+            Column(Modifier.weight(1f)) {
+                Text("News on lock screen", fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp)
+                Text(
+                    "Latest headline on your lock screen",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = on, onCheckedChange = { vm.toggleLockNews(it) })
         }
     }
 }
