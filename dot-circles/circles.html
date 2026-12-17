@@ -1828,6 +1828,9 @@
     <button class="tab-item tab-primary" data-tab="post" onclick="appTab('post')" aria-label="New post">
       <i class="fas fa-plus"></i><span>Post</span>
     </button>
+    <button class="tab-item" data-tab="review" onclick="appTab('review')">
+      <i class="fas fa-star"></i><span>Review</span>
+    </button>
     <button class="tab-item" data-tab="games" onclick="appTab('games')">
       <i class="fas fa-gamepad"></i><span>Games</span>
     </button>
@@ -3404,7 +3407,7 @@
       if (tab && ['games'].includes(tab.dataset.tab)) {
         setActiveTab('home');
       } else if (!tab) {
-        setActiveTab(feedMode === 'hot' ? 'hot' : 'home');
+        setActiveTab(feedMode === 'hot' ? 'hot' : (feedMode === 'categories' && selectedCategory === 'review' ? 'review' : 'home'));
       }
     }
 
@@ -5771,6 +5774,13 @@
           break;
         case 'post':
           openComposeModal();
+          break;
+        case 'review':
+          // Open the forum filtered to the Review category.
+          ensureForumView();
+          resetFeedFilters();
+          selectCategory('review');
+          setActiveTab('review');
           break;
         case 'games':
           showGamesView();
