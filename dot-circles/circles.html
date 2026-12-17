@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta http-equiv="refresh" content="900">
-  <meta name="description" content="Dot Circles is a conversation platform where posts earn karma and revenue. Share journeys, tools, coupons and more.">
+  <meta name="description" content="Dot Circles is a conversation platform where posts earn karma. Share journeys, tools, coupons and more.">
   <title>Dot Circles · converse — a conversation platform</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css">
@@ -32,9 +32,6 @@
       --accent-border: #ffd2bd;
       --green: #1a7f37;
       --green-soft: #e9f5ec;
-      --revenue: #22a95a;
-      --revenue-soft: #e8f9ee;
-      --revenue-border: #b9ebc9;
       --red: #d93025;
       --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
       --shadow-md: 0 8px 24px rgba(16, 16, 20, 0.08);
@@ -73,9 +70,6 @@
       --accent-border: #4a2a1a;
       --green: #4ade80;
       --green-soft: #142519;
-      --revenue: #5ee89a;
-      --revenue-soft: #10281a;
-      --revenue-border: #1f4a30;
       --red: #ff6b61;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -340,15 +334,6 @@
 
     .featured-foot .featured-author { margin-top: 0; min-width: 0; }
 
-    .featured-revenue {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 1px 7px; border-radius: 999px;
-      background: var(--revenue-soft); border: 1px solid var(--revenue-border);
-      color: var(--revenue); font-size: 11.5px; font-weight: 700;
-      font-variant-numeric: tabular-nums; white-space: nowrap; flex: none;
-    }
-
-    .featured-revenue i { font-size: 9.5px; }
 
     .avatar-dot {
       width: 24px; height: 24px; border-radius: 50%;
@@ -413,18 +398,6 @@
 
     .category-tile-count { font-size: 11px; color: var(--text-3); }
 
-    /* Earning Members (under Categories on home) */
-    .earning-members { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); }
-    .earning-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
-    .earning-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-1); }
-    .earning-head small { font-size: 11px; color: var(--text-3); }
-    .earning-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--border); }
-    .earning-row:first-of-type { border-top: 0; }
-    .earning-rank { flex: 0 0 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--surface-2); color: var(--text-2); }
-    .earning-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--text-1); }
-    .earning-amount { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--accent); }
-    .earning-empty { margin: 0; font-size: 12px; color: var(--text-3); }
-    .earning-crown { color: #e8a33d; margin-right: 3px; }
 
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
     .category-tile.cat-tools { --cat-color: var(--cat-tools); }
@@ -440,7 +413,6 @@
     .category-tile.cat-music { --cat-color: var(--cat-music); }
     .category-tile.cat-games { --cat-color: var(--cat-games); }
     .category-tile.cat-qa { --cat-color: var(--cat-qa); }
-    .category-tile.cat-karma-booster .category-tile-icon { color: var(--accent); } /* match orange branding at top */
     .category-tile.cat-competitions .category-tile-icon { color: #e8a33d; } /* yellow/gold trophy branding */
 
     /* Additional categories (avatars, chips, icons) */
@@ -547,13 +519,6 @@
 
     .earnings-badge i { color: var(--accent); font-size: 10px; }
 
-    .revenue-badge {
-      padding: 1px 7px; border-radius: 999px;
-      background: var(--revenue-soft); border: 1px solid var(--revenue-border);
-      color: var(--revenue); font-weight: 700; font-variant-numeric: tabular-nums;
-    }
-
-    .revenue-badge i { color: var(--revenue); font-size: 10px; }
 
     .thread-delete {
       display: inline-flex; align-items: center; justify-content: center;
@@ -624,18 +589,13 @@
       padding: 3px 9px; border-radius: 999px; white-space: nowrap;
     }
     .activity-stats {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px; margin: 12px 0;
     }
     .activity-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .activity-stat strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .activity-stat span { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
-    .activity-stat.activity-revenue strong { color: var(--revenue); }
 
-    .payout-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
-    .payout-track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-    .payout-track span { display: block; height: 100%; width: 0%; background: var(--revenue); border-radius: 999px; transition: width 0.4s ease; }
-    .payout-label { font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
     .activity-actions { display: flex; align-items: center; gap: 10px; }
     .activity-cta {
       flex: 1; height: 36px; border-radius: 9px;
@@ -666,45 +626,8 @@
     .activity-post-meta i { font-size: 9px; margin-right: 3px; }
     .activity-post-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
     .activity-post-karma { font-size: 11.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .activity-post-revenue { font-size: 10.5px; font-weight: 700; color: var(--revenue); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .activity-post-empty { padding: 14px; text-align: center; font-size: 12px; color: var(--text-3); }
 
-    .karma-booster {
-      display: grid; gap: 9px;
-      margin-bottom: 18px; padding: 14px 16px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border); border-radius: 14px;
-    }
-    .karma-booster-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-    .karma-booster-icon {
-      width: 30px; height: 30px; flex: none;
-      display: grid; place-items: center;
-      border-radius: 10px;
-      background: var(--accent); color: #fff;
-      box-shadow: 0 5px 14px rgba(245, 78, 0, 0.18);
-    }
-    .karma-booster-icon i { font-size: 13px; }
-    .karma-booster-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
-    .karma-booster-desc { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
-    .karma-booster-desc strong { color: var(--text); }
-    .karma-booster-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .karma-booster-link {
-      height: 34px; padding: 0 12px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      border-radius: 9px; background: var(--surface); border: 1px solid var(--accent-border);
-      color: var(--text); font-size: 12.5px; font-weight: 600;
-    }
-    .karma-booster-link:hover { border-color: var(--accent); color: var(--accent); }
-    .karma-booster-btn {
-      height: 34px; flex: none; padding: 0 13px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      border-radius: 9px; background: var(--accent); color: #fff;
-      font-size: 12.5px; font-weight: 650;
-    }
-    .karma-booster-btn:hover { background: var(--accent-hover); }
-    .karma-booster-btn.is-claimed {
-      background: var(--green-soft); color: var(--green); border: 1px solid var(--revenue-border);
-    }
 
     .thread-pin {
       font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
@@ -715,15 +638,6 @@
     .thread-pin i { font-size: 8px; }
     .thread-item.is-pinned { background: var(--accent-soft); }
 
-    .booster-status {
-      display: flex; align-items: center; gap: 7px;
-      margin: 0 0 10px; padding: 8px 11px;
-      border-radius: 9px; background: var(--accent-soft); border: 1px solid var(--accent-border);
-      font-size: 12px; font-weight: 600; color: var(--text);
-    }
-    .booster-status i { color: var(--accent); font-size: 11px; }
-    .booster-status.claimed { background: var(--green-soft); border-color: var(--revenue-border); color: var(--green); }
-    .booster-status.claimed i { color: var(--green); }
 
     .pinned-post {
       background: var(--surface);
@@ -1116,18 +1030,6 @@
     .earnings-row:last-child { border-right: 0; }
     .earnings-row span:last-child { font-size: 13px; font-weight: 600; color: var(--text); }
 
-    .karma-revenue {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; border-top: 1px solid var(--border);
-      font-size: 12px; color: var(--text-2);
-    }
-
-    .karma-revenue i { color: var(--revenue); margin-right: 6px; }
-
-    .karma-revenue strong {
-      font-size: 15px; font-weight: 700; color: var(--revenue);
-      font-variant-numeric: tabular-nums;
-    }
 
     .post-body { padding: 22px 26px; font-size: 14.5px; line-height: 1.7; }
     .post-body p { margin-bottom: 14px; }
@@ -1330,14 +1232,26 @@
 
     .compose-limit { font-size: 11.5px; color: var(--text-3); text-align: center; margin-bottom: 8px; }
     .compose-limit.limit-hit { color: var(--accent); font-weight: 600; }
-
-    .payout-info-notice {
-      display: flex; align-items: flex-start; gap: 8px;
-      margin: 0 0 14px; padding: 10px 12px;
-      background: var(--accent-soft); border: 1px solid var(--accent-border);
-      border-radius: 8px; font-size: 12px; color: var(--text-2); line-height: 1.5;
+    .compose-reward-box {
+      margin-top: 12px; padding: 12px; border: 1px solid var(--accent-border);
+      border-radius: 10px; background: var(--accent-soft);
+      font-size: 12.5px; color: var(--text-2); line-height: 1.5;
     }
-    .payout-info-notice i { color: var(--accent); flex: none; margin-top: 1px; }
+    .compose-reward-box[hidden] { display: none; }
+    .compose-reward-box p { margin: 0; }
+    .compose-reward-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .compose-reward-btn {
+      flex: 1; min-width: 180px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px; border-radius: 8px; background: var(--accent); color: #fff;
+      font-size: 13px; font-weight: 600;
+    }
+    .compose-reward-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .compose-reward-skip {
+      padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 600;
+    }
+    .compose-reward-status { min-height: 18px; margin-top: 8px !important; font-size: 12px; }
+
 
     /* ====== IN-APP MESSAGE (replaces floating toast) ====== */
     .app-message {
@@ -1353,7 +1267,6 @@
     .app-message i { color: var(--green); font-size: 13px; }
     .app-message.app-message-error i { color: #d93025; }
 
-    /* revenue popup removed */
 
     /* ====== ANIMATION ====== */
     @keyframes pulse { 50% { opacity: 0.45; } }
@@ -1378,9 +1291,6 @@
       .featured-title { min-height: 0; }
       .featured-card { gap: 12px; }
       .featured-foot { justify-content: space-between; }
-      .featured-revenue { font-size: 12px; }
-      .karma-booster { padding: 12px; }
-      .karma-booster-btn { flex: 1 1 auto; }
       .search-wrap { display: none; }
       .thread-item { grid-template-columns: 34px minmax(0, 1fr); }
       .thread-avatar { width: 34px; height: 34px; font-size: 13px; }
@@ -1626,6 +1536,18 @@
       .tools-section { padding: 14px 12px; overflow-x: auto; }
     }
 
+    /* In the native Android shell the host window already reserves space for
+       the visible system bars, so CSS env() safe-area insets would double-count. */
+    .native-app .app-tabbar { bottom: 0; padding-bottom: 6px; }
+    .native-app .compose-fab { bottom: calc(78px + var(--ad-h)); }
+    .native-app .content-area { padding-bottom: 96px; }
+    .native-app #post-view .content-area { padding-bottom: 96px; }
+    .native-app .modal-overlay { bottom: var(--ad-h); }
+    .native-app .game-player { bottom: var(--ad-h); padding-top: 0; }
+    .native-app .topbar { height: 56px; padding-top: 0; }
+    .native-app .mobile-search { top: 56px; }
+    .native-app #post-view .back-bar { top: 56px; }
+
     @keyframes sheet-up {
       from { transform: translateY(24px); opacity: 0.6; }
       to { transform: none; opacity: 1; }
@@ -1638,6 +1560,11 @@
         var t = localStorage.getItem('circles_theme') || 'light';
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+      try {
+        if (window.AndroidPostQueue || window.AndroidAds) {
+          document.documentElement.classList.add('native-app');
+        }
+      } catch (e) {}
     })();
   </script>
 </head>
@@ -1653,9 +1580,6 @@
         <input type="search" id="search-input" placeholder="Search posts, people, communities" autocomplete="off" oninput="filterThreads(this.value)" aria-label="Search">
       </div>
       <div class="topbar-actions">
-        <button class="compose-btn tools-open-btn" onclick="openKarmaBoosterPost()" title="Karma Booster">
-          <i class="fas fa-bolt"></i> <span>Boosters</span>
-        </button>
         <button class="icon-btn games-topbar-btn" onclick="showGamesView()" aria-label="Arcade" title="Arcade">
           <i class="fas fa-gamepad"></i>
         </button>
@@ -1720,16 +1644,11 @@
               <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
               <div class="activity-stat"><strong id="my-responses">0</strong><span>responses</span></div>
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
-              <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
-            </div>
-            <div class="payout-progress" aria-label="Payout progress">
-              <div class="payout-track"><span id="payout-fill"></span></div>
-              <span class="payout-label" id="payout-text">$0.00 of $100 earned</span>
             </div>
 
             <div class="activity-posts" id="activity-posts" hidden>
               <div class="activity-posts-head">
-                <span class="activity-posts-title">Local posts</span>
+                <span class="activity-posts-title">Your posts</span>
                 <span class="activity-posts-count" id="activity-posts-count"></span>
               </div>
               <div class="activity-posts-list" id="activity-posts-list"></div>
@@ -1739,39 +1658,20 @@
               <button class="activity-cta" onclick="openComposeModal()"><i class="fas fa-pen"></i> New post</button>
               <span class="activity-link" onclick="showMyPosts()">My posts</span>
             </div>
+            <button type="button" class="activity-link" id="ad-privacy-choices-btn" onclick="showAdPrivacyChoices()" style="margin-top:8px;background:none;border:0;" hidden><i class="fas fa-shield-halved"></i> Ad privacy choices</button>
           </div>
 
           <div class="pinned-post" id="pinned-post">
             <div class="pinned-head">
               <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
-              <span class="pinned-title">Karma, Revenue &amp; Payout Information</span>
+              <span class="pinned-title">Karma &amp; Posting Information</span>
             </div>
             <ul class="pinned-rules">
-              <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation). <strong>Revenue</strong> counts locally recorded posts + Karma Booster rewards.</li>
+              <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation).</li>
               <li><strong>Posting limit</strong> = Only 3 new posts per day. Interactions are unlimited.</li>
             </ul>
           </div>
 
-          <div class="karma-booster" id="karma-booster" style="display: none;">
-            <div class="karma-booster-head">
-              <span class="karma-booster-icon"><i class="fas fa-bolt"></i></span>
-              <span class="karma-booster-title">Karma Booster - All Our Apps</span>
-              <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
-            </div>
-            <p class="karma-booster-desc">
-              We make a range of Android apps - games, tools and more. Install any of our
-              apps and reply on the pinned post with your feedback, a review or a suggestion;
-              your first reply each day adds <strong>50 karma</strong> as a local Karma Booster reward.
-            </p>
-            <div class="karma-booster-actions">
-              <a class="karma-booster-link" href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">
-                <i class="fab fa-google-play"></i> All our apps on Google Play
-              </a>
-              <button class="karma-booster-btn" id="karma-booster-btn" onclick="openKarmaBoosterPost()">
-                <i class="fas fa-reply"></i> Reply &amp; earn 50
-              </button>
-            </div>
-          </div>
 
           <section>
             <h1 class="page-title">Featured posts</h1>
@@ -1782,25 +1682,6 @@
             <section class="feed-col">
               <div id="category-grid" class="category-grid"></div>
 
-              <!-- Earning members today (static, hand-authored; no external data) -->
-              <section id="earning-members" class="earning-members" aria-label="Top earners today">
-                <div class="earning-head"><h3>Top Earners Today</h3><small>Daily earnings</small></div>
-                <div class="earning-row">
-                  <span class="earning-rank"><span class="earning-crown">★</span></span>
-                  <span class="earning-name">@dev_11111111-2222-3333-4444-555555555555.circles</span>
-                  <span class="earning-amount">$142.50</span>
-                </div>
-                <div class="earning-row">
-                  <span class="earning-rank">2</span>
-                  <span class="earning-name">@dev_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.circles</span>
-                  <span class="earning-amount">$131.25</span>
-                </div>
-                <div class="earning-row">
-                  <span class="earning-rank">3</span>
-                  <span class="earning-name">@dev_00000000-1111-2222-3333-444444444444.circles</span>
-                  <span class="earning-amount">$120.00</span>
-                </div>
-              </section>
 
               <div id="category-feed" class="category-feed" hidden>
                 <div class="category-feed-head">
@@ -1950,9 +1831,6 @@
     <button class="tab-item" data-tab="games" onclick="appTab('games')">
       <i class="fas fa-gamepad"></i><span>Games</span>
     </button>
-    <button class="tab-item" data-tab="boosters" onclick="appTab('boosters')">
-      <i class="fas fa-bolt"></i><span>Boosters</span>
-    </button>
   </nav>
 
   <!-- ========== GAME PLAYER ========== -->
@@ -1982,7 +1860,7 @@
       <div class="modal-header">
         <div>
           <h2><i class="fas fa-user-astronaut"></i> Choose a username</h2>
-          <p>No invite needed — pick a unique name to start posting and earning.</p>
+          <p>No invite needed — pick a unique name to start posting.</p>
         </div>
         <button class="modal-close" onclick="closeIdentityModal()"><i class="fas fa-times"></i></button>
       </div>
@@ -2052,6 +1930,14 @@
         <textarea class="field-input field-textarea" id="compose-body" placeholder="Write your post... Leave a blank line to start a new paragraph."></textarea>
 
         <p class="compose-limit" id="compose-limit">3 of 3 posts left today</p>
+        <div class="compose-reward-box" id="compose-reward-box" hidden>
+          <p><strong>Daily post limit reached.</strong> Watch a short ad to publish 1 extra post today. Reward: <strong>+1 in-app post</strong> only — no cash, money, or transferable reward. No reward if you skip or close the ad early.</p>
+          <div class="compose-reward-actions">
+            <button type="button" class="compose-reward-btn" id="compose-reward-btn" onclick="claimRewardedExtraPost()"><i class="fas fa-video"></i> Watch ad for +1 post</button>
+            <button type="button" class="compose-reward-skip" onclick="closeComposeModal()">Skip</button>
+          </div>
+          <p class="compose-reward-status" id="compose-reward-status" aria-live="polite"></p>
+        </div>
         <button class="modal-submit" onclick="submitCompose()">
           <i class="fas fa-paper-plane"></i> Post to Dot Circles
         </button>
@@ -2077,7 +1963,6 @@
           <option value="general">General inquiry</option>
           <option value="support">Technical support</option>
           <option value="feedback">Feature request / feedback</option>
-          <option value="payout">Payout question</option>
           <option value="other">Other</option>
         </select>
         <label class="field-label" for="contact-message">Message</label>
@@ -2089,43 +1974,8 @@
     </div>
   </div>
 
-  <!-- ========== PAYOUT INFO MODAL ========== -->
-  <div class="modal-overlay" id="payout-info-modal" onclick="if(event.target===this) closePayoutInfoModal()">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <h2><i class="fas fa-dollar-sign"></i> Payout Information</h2>
-          <p>This app does not process real-money payouts. Details below are stored on your device only.</p>
-        </div>
-        <button class="modal-close" onclick="closePayoutInfoModal()"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="modal-body">
-        <div class="payout-info-notice">
-          <i class="fas fa-info-circle"></i>
-          <span>No real-money payout is processed by this app. The in-app payout minimum is $100 and displayed revenue is hard-capped at $96.44. Anything you enter here is stored on your device only.</span>
-        </div>
-        <label class="field-label" for="payout-email">Email for payout notifications</label>
-        <input type="email" class="field-input" id="payout-email" placeholder="you@example.com" autocomplete="email" required>
-        <label class="field-label" for="payout-method">Preferred payout method</label>
-        <select class="field-input field-select" id="payout-method">
-          <option value="paypal">PayPal</option>
-          <option value="bank">Bank Deposit</option>
-          <option value="upi">UPI</option>
-          <option value="other">Other — specify in notes</option>
-        </select>
-        <label class="field-label" for="payout-details">Payout details</label>
-        <textarea class="field-input field-textarea" id="payout-details" placeholder="PayPal email, bank account number & IFSC, or UPI ID..." rows="4" required></textarea>
-        <label class="field-label" for="payout-notes">Notes (optional)</label>
-        <textarea class="field-input field-textarea" id="payout-notes" placeholder="Any special instructions, tax info, etc." rows="3"></textarea>
-        <button class="modal-submit" onclick="submitPayoutInfo()">
-          <i class="fas fa-paper-plane"></i> Save payout info (on this device)
-        </button>
-      </div>
-    </div>
-  </div>
 
   <div class="app-message" id="app-message" role="status" aria-live="polite" hidden></div>
-  <!-- revenue popup removed -->
 
   <script src="remote-config.js"></script>
   <script>
@@ -2135,7 +1985,7 @@
     let displayName = '';
     let claimedNames = [];
     let pendingIdentityAction = null;
-    let userActions = { replies: 0, likes: 0, boosterKarma: 0 };
+    let userActions = { replies: 0, likes: 0 };
     let userActivityLog = [];
 
     // ==================== TOOLS ====================
@@ -2709,8 +2559,6 @@
       comments: 10
     };
 
-    // Revenue is strictly proportional to karma: 1000 karma = $22.
-    const REVENUE_PER_KARMA = 22 / 1000;
 
     function parseCount(str) {
       if (typeof str === 'number') return str;
@@ -2753,24 +2601,6 @@
       return Math.round(n).toLocaleString('en-US');
     }
 
-    function calculateRevenue(thread) {
-      return calculateKarma(thread) * REVENUE_PER_KARMA;
-    }
-
-    function formatRevenue(amount) {
-      if (amount >= 1000) return '$' + (amount / 1000).toFixed(1) + 'k';
-      if (amount > 0 && amount < 0.01) return '$' + amount.toFixed(3);
-      return '$' + amount.toFixed(2);
-    }
-
-    // Revenue is always exactly karma * $0.022 (1000 karma = $22).
-    function displayRevenue(thread) {
-      return calculateRevenue(thread);
-    }
-
-    function displayRevenueFromKarma(karma) {
-      return karma * REVENUE_PER_KARMA;
-    }
 
     // ==================== LIVE STATS STATE ====================
     const liveStats = {
@@ -2970,23 +2800,6 @@
         }
       ],
       testers: [
-        {
-          id: 'karma-booster', icon: 'fa-bolt',
-          title: 'Karma Booster: share feedback for our apps and tell us what to improve',
-          tags: [], pinned: true,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Karma Booster</strong> is a local karma reward across all our apps. We make a range of Android apps - games, tools and more - and we would rather hear the awkward truth, so this thread is where we collect it.</p>
-            <p><a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer"><strong>See all our apps on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install any of our apps and keep them installed. Use them day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion for any of our apps. Specific is better: which app, what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account as the daily Karma Booster reward.</li>
-            </ul>
-            <p>This post is replies only and stays pinned at the top of Apps &amp; Game Testers, so the thread is always easy to find.</p>`,
-          replies: []
-        },
         {
           id: 'g1', icon: 'fa-gamepad',
           title: 'Beta testers wanted: a cozy puzzle game I built solo',
@@ -3291,311 +3104,18 @@
       qa: [
         {
           id: 'qa-help', icon: 'fa-circle-question',
-          title: 'Questions? Contact Us & Payout Info',
+          title: 'Questions? Contact Us',
           tags: [], pinned: true,
           author: 'dev_dot-circles.circles', views: '0', time: 'always open',
           comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p>Have a question about karma, revenue or payouts? Start here. The two buttons below open the official forms directly — no need to hunt through the menu.</p>
+          body: `<p>Have a question about karma or using Dot Circles? Start here. The button below opens the official contact form directly — no need to hunt through the menu.</p>
             <div class="post-help-actions">
               <button class="category-action-link" onclick="openContactModal()"><i class="fas fa-envelope"></i> Contact Us</button>
-              <button class="category-action-link" onclick="openPayoutInfoModal()"><i class="fas fa-dollar-sign"></i> Payout Info</button>
-            </div>
-            <p class="post-help-hint"><i class="fas fa-info-circle"></i> Karma is converted into a karma-derived revenue estimate; this app does not process real-money payouts.</p>`,
+            </div>`,
           replies: []
         }
       ],
       competitions: [],
-      'karma-booster': [
-        {
-          id: 'karma-booster-ytkeyword', icon: 'fa-bolt',
-          title: 'Karma Booster: Open Youtube Keyword Tool',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Open Youtube Keyword Tool</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.ytkeyword.research" target="_blank" rel="noopener noreferrer"><strong>Get Open Youtube Keyword Tool on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Open Youtube Keyword Tool</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-numberfall', icon: 'fa-bolt',
-          title: 'Karma Booster: NumberFall: Merge Block Puzzle',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>NumberFall: Merge Block Puzzle</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.numberfallmergeblockpuzzle.app" target="_blank" rel="noopener noreferrer"><strong>Get NumberFall: Merge Block Puzzle on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>NumberFall: Merge Block Puzzle</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-amzkeyword', icon: 'fa-bolt',
-          title: 'Karma Booster: Open Amazon Keyword Research',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Open Amazon Keyword Research</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.openamazon.keywordresearch" target="_blank" rel="noopener noreferrer"><strong>Get Open Amazon Keyword Research on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Open Amazon Keyword Research</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-biblefirst', icon: 'fa-bolt',
-          title: 'Karma Booster: Bible First God First',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Bible First God First</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.biblefirstgodfirst.daily" target="_blank" rel="noopener noreferrer"><strong>Get Bible First God First on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Bible First God First</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-mangpick', icon: 'fa-bolt',
-          title: 'Karma Booster: MANGA PICK',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>MANGA PICK</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.mangapick.app" target="_blank" rel="noopener noreferrer"><strong>Get MANGA PICK on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>MANGA PICK</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-neonblast', icon: 'fa-bolt',
-          title: 'Karma Booster: Neon Blast It All Free Game',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Neon Blast It All Free Game</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.neonblastitallfreegame.app" target="_blank" rel="noopener noreferrer"><strong>Get Neon Blast It All Free Game on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Neon Blast It All Free Game</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-geniusmemory', icon: 'fa-bolt',
-          title: 'Karma Booster: Genius Memory Pro',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Genius Memory Pro</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.geniusmemorypro.app" target="_blank" rel="noopener noreferrer"><strong>Get Genius Memory Pro on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Genius Memory Pro</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-mediumviral', icon: 'fa-bolt',
-          title: 'Karma Booster: Medium Viral Score Tool',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Medium Viral Score Tool</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.mediumviralscoretool.app" target="_blank" rel="noopener noreferrer"><strong>Get Medium Viral Score Tool on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Medium Viral Score Tool</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-redspy', icon: 'fa-bolt',
-          title: 'Karma Booster: RedSpy: Redbubble Market Data',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>RedSpy: Redbubble Market Data</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.redspy.app" target="_blank" rel="noopener noreferrer"><strong>Get RedSpy: Redbubble Market Data on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>RedSpy: Redbubble Market Data</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-focusbuddy', icon: 'fa-bolt',
-          title: 'Karma Booster: Focus Buddy Interval Timer',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Focus Buddy Interval Timer</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.focusbuddyintervaltimer.app" target="_blank" rel="noopener noreferrer"><strong>Get Focus Buddy Interval Timer on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Focus Buddy Interval Timer</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-retrobird', icon: 'fa-bolt',
-          title: 'Karma Booster: Retro Bird Migration Game',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Retro Bird Migration Game</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.retrobirdmigrationgame.app" target="_blank" rel="noopener noreferrer"><strong>Get Retro Bird Migration Game on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Retro Bird Migration Game</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-openkeyword', icon: 'fa-bolt',
-          title: 'Karma Booster: Open Keyword Research Tool',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Open Keyword Research Tool</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.totallyfreekeywordresearchtool" target="_blank" rel="noopener noreferrer"><strong>Get Open Keyword Research Tool on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Open Keyword Research Tool</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-wheelofemotions', icon: 'fa-bolt',
-          title: 'Karma Booster: Wheel of Emotions app',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Wheel of Emotions app</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.wheelofemotionapp.app" target="_blank" rel="noopener noreferrer"><strong>Get Wheel of Emotions app on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Wheel of Emotions app</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-openchat', icon: 'fa-bolt',
-          title: 'Karma Booster: Open Chat 4 All-OPEN CLOUD LLM',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Open Chat 4 All-OPEN CLOUD LLM</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.develop.allchat" target="_blank" rel="noopener noreferrer"><strong>Get Open Chat 4 All-OPEN CLOUD LLM on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Open Chat 4 All-OPEN CLOUD LLM</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-imageenlarger', icon: 'fa-bolt',
-          title: 'Karma Booster: Open 4 All Image Enlarger',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Open 4 All Image Enlarger</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=org.example.aiimageenlarger" target="_blank" rel="noopener noreferrer"><strong>Get Open 4 All Image Enlarger on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Open 4 All Image Enlarger</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-jumpbabyghost', icon: 'fa-bolt',
-          title: 'Karma Booster: Jump Baby Ghost',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Jump Baby Ghost</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.jumpbabyghost.app" target="_blank" rel="noopener noreferrer"><strong>Get Jump Baby Ghost on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Jump Baby Ghost</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        },
-        {
-          id: 'karma-booster-neonsmash', icon: 'fa-bolt',
-          title: 'Karma Booster: Neon Smash Free Game',
-          tags: [], pinned: false,
-          author: 'dev_dot-circles.circles', views: '0', time: 'always open',
-          comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p><strong>Neon Smash Free Game</strong> is one of our apps on Google Play. We would rather hear the awkward truth, so this thread is where feedback for it lands.</p>
-            <p><a href="https://play.google.com/store/apps/details?id=com.neonsmashfreegame.app" target="_blank" rel="noopener noreferrer"><strong>Get Neon Smash Free Game on Google Play</strong></a></p>
-            <p><strong>What we are asking for:</strong></p>
-            <ul>
-              <li>Install <strong>Neon Smash Free Game</strong> and use it day to day, not for five minutes.</li>
-              <li>Reply below with your feedback, a review, or a suggestion. Specific is better: what confused you, what felt good, what you would change.</li>
-              <li>Come back and reply again each day. Your first reply each day adds <strong>50 karma</strong> to your account.</li>
-            </ul>
-            <p>Browse all our apps: <a href="https://play.google.com/store/apps/developer?id=Dreamers+and+Doers" target="_blank" rel="noopener noreferrer">Dreamers and Doers on Google Play</a></p>`,
-          replies: []
-        }
-      ]
     };
 
     // Snapshot shipped, non-user content so GitHub-published content can replace it
@@ -3622,7 +3142,6 @@
       games: 'Games',
       qa: 'Help Q&A',
       competitions: 'Competitions & Prizes',
-      'karma-booster': 'Karma Booster'
     };
 
     const CATEGORY_ICONS = {
@@ -3641,13 +3160,12 @@
       games: 'fa-dice',
       qa: 'fa-circle-question',
       competitions: 'fa-trophy',
-      'karma-booster': 'fa-bolt'
     };
 
     let feedMode = 'categories';
     let searchTerm = '';
     let selectedCategory = null;
-    // Which post is on screen, so its karma/revenue card can be refreshed live.
+    // Which post is on screen, so its karma card can be refreshed live.
     let currentPost = null;
 
     function initials(name) {
@@ -3669,8 +3187,7 @@
 
     function renderThreadItem(thread, category, showCategory) {
       const karma = calculateKarma(thread);
-      const revenue = displayRevenue(thread);
-      const isPinned = !!thread.pinned || thread.id === KARMA_BOOSTER_ID;
+      const isPinned = !!thread.pinned;
       const isAuthor = hasIdentity() && (thread.author || '').toLowerCase() === authorName().toLowerCase();
       const searchText = `${thread.title} ${thread.author} ${CAT_LABELS[category] || ''}`.toLowerCase();
       const catChip = showCategory
@@ -3701,9 +3218,6 @@
             ${!isPinned ? `
             <span class="earnings-badge" title="Karma from views, likes and replies">
               <i class="fas fa-star"></i> ${formatKarma(karma)}
-            </span>
-            <span class="revenue-badge" title="Revenue earned from this post's karma">
-              <i class="fas fa-dollar-sign"></i> ${formatRevenue(revenue)}
             </span>` : ''}
             ${deleteBtn}
           </div>
@@ -3784,7 +3298,7 @@
     function renderCategoryGrid() {
       const grid = document.getElementById('category-grid');
       if (!grid) return;
-      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions', 'karma-booster'].map(cat => `
+      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions'].map(cat => `
         <button class="category-tile cat-${cat}${selectedCategory === cat ? ' active' : ''}" onclick="selectCategory('${cat}')">
           <span class="category-tile-icon"><i class="fas ${CATEGORY_ICONS[cat]}"></i></span>
           <span class="category-tile-name">${CAT_LABELS[cat]}</span>
@@ -3803,8 +3317,8 @@
       list.className = 'thread-list cat-' + cat;
       // Pinned posts always first
       const sorted = [...(threads[cat] || [])].filter(t => !isTestPost(t)).sort((a, b) => {
-        const ap = (a.pinned || a.id === KARMA_BOOSTER_ID) ? 0 : 1;
-        const bp = (b.pinned || b.id === KARMA_BOOSTER_ID) ? 0 : 1;
+        const ap = a.pinned ? 0 : 1;
+        const bp = b.pinned ? 0 : 1;
         return ap - bp;
       });
       list.innerHTML = sorted.map(t => renderThreadItem(t, cat)).join('');
@@ -3851,9 +3365,6 @@
                 <span class="avatar-dot ${cat}">${initials(t.author)}</span>
                 ${escapeHtml(t.author)}
               </span>
-              <span class="featured-revenue" title="Revenue earned from this post's karma">
-                <i class="fas fa-dollar-sign"></i>${formatRevenue(calculateRevenue(t))}
-              </span>
             </span>
           </button>`;
       }).join('');
@@ -3870,8 +3381,8 @@
     function renderFlat(mode) {
       const all = collectThreads();
       // Pinned posts always first in flat view too
-      const pinned = all.filter(x => x.thread.pinned || x.thread.id === KARMA_BOOSTER_ID);
-      const rest = all.filter(x => !(x.thread.pinned || x.thread.id === KARMA_BOOSTER_ID));
+      const pinned = all.filter(x => x.thread.pinned);
+      const rest = all.filter(x => !x.thread.pinned);
       if (mode === 'hot') {
         rest.sort((a, b) => calculateKarma(b.thread) - calculateKarma(a.thread));
       } else {
@@ -3890,7 +3401,7 @@
       document.body.classList.remove('games-open');
       currentPost = null;
       const tab = document.querySelector('.app-tabbar .tab-item.active');
-      if (tab && ['boosters', 'games'].includes(tab.dataset.tab)) {
+      if (tab && ['games'].includes(tab.dataset.tab)) {
         setActiveTab('home');
       } else if (!tab) {
         setActiveTab(feedMode === 'hot' ? 'hot' : 'home');
@@ -4001,7 +3512,7 @@
     function renderReply(reply) {
       const badgeHtml = reply.badge ? `<span class="reply-badge">${escapeHtml(reply.badge)}</span>` : '';
       const avatarIcon = reply.badge === 'OP' ? 'fa-user-tie' : (reply.badge === 'You' ? 'fa-user-astronaut' : 'fa-user');
-      // Karma-booster replies are local; no external approval service is used.
+      // Replies are local; no external approval service is used.
       const pendingHtml = '';
       return `
         <div class="reply-item">
@@ -4030,26 +3541,14 @@
 
       const repliesHtml = thread.replies.map(r => renderReply(r)).join('');
 
-      const isBooster = thread.id === KARMA_BOOSTER_ID || category === 'karma-booster';
-
       let bodyHtml, replyFormHtml, repliesHeaderHtml;
       bodyHtml = thread.body;
-      const boosterNote = isBooster
-        ? (karmaBoosterClaimedToday()
-            ? `<div class="booster-status claimed"><i class="fas fa-circle-check"></i> You already have today’s 50 karma. Reply again tomorrow to earn another 50.</div>`
-            : `<div class="booster-status"><i class="fas fa-bolt"></i> Your reply earns 50 karma. One daily Karma Booster reward per calendar day.</div>`)
-        : '';
       replyFormHtml = `
         <div class="reply-form">
-          <h4><i class="fas fa-comment-dots"></i> ${isBooster ? 'Leave your feedback' : 'Join the conversation'}</h4>
-          ${boosterNote}
-          <textarea id="reply-input" placeholder="${isBooster
-            ? 'What should we fix, keep or add?'
-            : 'Add your voice...'}"></textarea>
+          <h4><i class="fas fa-comment-dots"></i> Join the conversation</h4>
+          <textarea id="reply-input" placeholder="Add your voice..."></textarea>
           <div class="reply-submit-row">
-            <span class="hint"><i class="fas fa-info-circle"></i> ${isBooster
-              ? 'Keep the app installed so you can reply with fresh feedback'
-              : 'Be kind and constructive'}</span>
+            <span class="hint"><i class="fas fa-info-circle"></i> Be kind and constructive</span>
             <button type="button" class="submit-btn" style="background:var(--surface-2);color:var(--text);" onclick="toggleGifPicker()">
               <i class="fas fa-face-smile"></i> GIF
             </button>
@@ -4103,13 +3602,9 @@
               <span>+<span id="post-comments-karma">${commentsKarma.toLocaleString('en-US')}</span></span>
             </div>
             ${bonusKarma ? `<div class="earnings-row">
-              <span><i class="fas fa-bolt"></i> Karma Booster</span>
+              <span><i class="fas fa-star"></i> Bonus karma</span>
               <span>+${bonusKarma.toLocaleString('en-US')}</span>
             </div>` : ''}
-          </div>
-          <div class="karma-revenue">
-            <span><i class="fas fa-dollar-sign"></i> Revenue earned</span>
-            <strong id="post-revenue">${formatRevenue(displayRevenueFromKarma(totalKarma))}</strong>
           </div>
         </div>
       `;
@@ -4252,12 +3747,11 @@
       }
       const thread = threads[category].find(t => t.id === threadId);
       if (!thread) return;
-      const isBooster = thread.id === KARMA_BOOSTER_ID || category === 'karma-booster';
  
       // Replying to your own post is allowed for conversation continuity,
-      // but it must not award karma or revenue — otherwise a single user
+      // but it must not award karma — otherwise a single user
       // could farm the activity card indefinitely.
-      const selfReply = !isBooster && (thread.author || '').toLowerCase() === authorName().toLowerCase();
+      const selfReply = (thread.author || '').toLowerCase() === authorName().toLowerCase();
       if (selfReply) {
         showToast("You can't reply to your own post.", true);
         input.focus();
@@ -4270,20 +3764,13 @@
       logActivity('reply_posted', { postId: threadId, category: category, self: false });
       // Persist replies only in this device's local forum state.
       bumpPublishedStats(thread);
-      const awarded = isBooster ? claimKarmaBooster() : 0;
-      if (!isBooster) userActions.replies += 1;
+      userActions.replies += 1;
       thread.time = 'just now';
       thread.lastReply = authorName();
 
       liveStats.posts += 1;
       updateStatDisplay('posts', liveStats.posts);
-      if (isBooster) {
-        showToast(awarded
-          ? 'Reply submitted. +50 karma added; daily Karma Booster claimed.'
-          : 'Reply submitted. Daily Karma Booster was already claimed.');
-      } else {
-        showToast('Response posted! Your voice is live in the conversation.');
-      }
+      showToast('Response posted! Your voice is live in the conversation.');
 
       openPost(category, threadId);
       renderForum();
@@ -4409,6 +3896,113 @@
     }
 
     // ==================== POST GROWTH SIMULATION ====================
+    // Server (GitHub/packaged/seed) posts also grow locally: a small persisted
+    // delta store adds views/likes on top of each server post's base values,
+    // so gains survive reloads and fresh server payloads. Karma is derived
+    // from views/likes/comments by calculateKarma, so it rises automatically
+    // with the displayed numbers. Nothing is sent
+    // back to the server; the delta store never leaves this device.
+    const SERVER_GROWTH_KEY = 'circles_server_growth_v1';
+    let _serverGrowthStore = null;
+
+    function getServerGrowthStore() {
+      if (_serverGrowthStore) return _serverGrowthStore;
+      try { _serverGrowthStore = JSON.parse(localStorage.getItem(SERVER_GROWTH_KEY) || '{}') || {}; }
+      catch (e) { _serverGrowthStore = {}; }
+      if (!_serverGrowthStore || typeof _serverGrowthStore !== 'object') _serverGrowthStore = {};
+      return _serverGrowthStore;
+    }
+
+    function persistServerGrowthStore() {
+      try { localStorage.setItem(SERVER_GROWTH_KEY, JSON.stringify(getServerGrowthStore())); } catch (e) {}
+    }
+
+    function serverGrowthKey(cat, thread) {
+      const idPart = thread && thread.id != null ? String(thread.id) : postStatsKey(thread || {});
+      return (cat || '') + '|' + idPart;
+    }
+
+    function ensureServerGrowth(cat, thread) {
+      const store = getServerGrowthStore();
+      const key = serverGrowthKey(cat, thread);
+      const existing = store[key] || null;
+      const storedDv = existing ? Math.max(0, Number(existing.dv) || 0) : 0;
+      const storedDl = existing ? Math.max(0, Number(existing.dl) || 0) : 0;
+      const baseViews = thread._serverBaseViews != null
+        ? Math.max(0, parseCount(thread._serverBaseViews))
+        : Math.max(0, parseCount(thread.views) - storedDv);
+      const baseLikes = thread._serverBaseLikes != null
+        ? Math.max(0, Number(thread._serverBaseLikes) || 0)
+        : Math.max(0, (Number(thread.likes) || 0) - storedDl);
+      const currentDv = Math.max(0, parseCount(thread.views) - baseViews);
+      const currentDl = Math.max(0, (Number(thread.likes) || 0) - baseLikes);
+      const dv = Math.max(storedDv, currentDv);
+      const dl = Math.max(storedDl, currentDl);
+      let growth = existing;
+      if (!growth || growth.dv !== dv || growth.dl !== dl) {
+        growth = Object.assign({}, existing, {
+          dv,
+          dl,
+          firstSeen: (existing && existing.firstSeen) || thread._growthFirstSeen || Date.now(),
+          updatedAt: Date.now()
+        });
+        store[key] = growth;
+      }
+      thread._serverBaseViews = baseViews;
+      thread._serverBaseLikes = baseLikes;
+      thread._growthFirstSeen = growth.firstSeen;
+      thread.views = String(baseViews + dv);
+      thread.likes = baseLikes + dl;
+      return growth;
+    }
+
+    function applyServerGrowthToThread(cat, thread) {
+      if (!thread) return null;
+      return ensureServerGrowth(cat, thread);
+    }
+
+    function adoptServerGrowthThreads() {
+      Object.keys(threads).forEach(cat => {
+        (threads[cat] || []).forEach(thread => {
+          if (!thread || thread._localUser || isTestPost(thread)) return;
+          if (!isServerContent(cat, thread)) return;
+          ensureServerGrowth(cat, thread);
+        });
+      });
+      persistServerGrowthStore();
+      try { saveState(); } catch (e) {}
+    }
+
+    function simulateServerPostGrowth() {
+      const me = hasIdentity() ? authorName().toLowerCase() : '';
+      const changedCats = new Set();
+      Object.keys(threads).forEach(cat => {
+        (threads[cat] || []).forEach(thread => {
+          if (!thread || thread._localUser || isTestPost(thread)) return;
+          if (thread.pinned) return;
+          if (!isServerContent(cat, thread)) return;
+          if (me && (thread.author || '').toLowerCase() === me) return;
+          const growth = ensureServerGrowth(cat, thread);
+          growth.dv = (Number(growth.dv) || 0) + 1 + Math.floor(Math.random() * 3);
+          if (Math.random() < 0.12) growth.dl = (Number(growth.dl) || 0) + 1;
+          growth.updatedAt = Date.now();
+          thread.views = String((Number(thread._serverBaseViews) || 0) + growth.dv);
+          thread.likes = (Number(thread._serverBaseLikes) || 0) + growth.dl;
+          changedCats.add(cat);
+        });
+      });
+      if (!changedCats.size) return;
+      persistServerGrowthStore();
+      if (feedMode === 'categories' && selectedCategory && changedCats.has(selectedCategory)) {
+        renderCategoryThreads(selectedCategory);
+      } else if (feedMode !== 'categories') {
+        renderFlat(feedMode);
+      }
+      renderFeatured();
+      refreshThreadBadges();
+      refreshPostStats();
+    }
+
     // Gradually increase views, likes, comments for posts over time
     function simulatePostGrowth() {
       const now = Date.now();
@@ -4421,7 +4015,7 @@
           // Only grow posts created in the last 7 days that aren't pinned.
           // The signed-in account's own posts are deliberately excluded: their
           // karma must grow from the slow daily accrual, not from this loop.
-          if (!thread.createdAt || thread.pinned || thread.id === KARMA_BOOSTER_ID) return;
+          if (!thread.createdAt || thread.pinned) return;
           if (me && (thread.author || '').toLowerCase() === me) return;
 
           const ageMs = now - thread.createdAt;
@@ -4503,7 +4097,7 @@
     }
 
     function bumpRandomThread() {
-      const categories = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'competitions', 'karma-booster'];
+      const categories = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'competitions'];
       const cat = categories[Math.floor(Math.random() * categories.length)];
       const me = hasIdentity() ? authorName().toLowerCase() : '';
       const list = (threads[cat] || []).filter(t => !me || (t.author || '').toLowerCase() !== me);
@@ -4526,9 +4120,9 @@
       }
     }
 
-    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, general: 120, review: 74, hobbies: 98, tech: 156, entertainment: 142, movies: 118, music: 96, games: 174, qa: 58, competitions: 0, 'karma-booster': 17 };
+    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, general: 120, review: 74, hobbies: 98, tech: 156, entertainment: 142, movies: 118, music: 96, games: 174, qa: 58, competitions: 0 };
     function incrementCategoryCount() {
-      const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions', 'karma-booster'];
+      const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'hobbies', 'tech', 'entertainment', 'movies', 'music', 'games', 'qa', 'competitions'];
       const cat = cats[Math.floor(Math.random() * cats.length)];
       categoryCounts[cat] += 1;
       renderCategoryGrid();
@@ -4555,6 +4149,7 @@
       // Post growth simulation: runs every 8-12 seconds
       function schedulePostGrowth() {
         simulatePostGrowth();
+        simulateServerPostGrowth();
         const next = 8000 + Math.random() * 4000;
         setTimeout(schedulePostGrowth, next);
       }
@@ -4584,6 +4179,9 @@
       if (!t) return true;
       if (t.test === true || t.isTest === true) return true;
       if (t.title === 'Karma Booster reward') return true;
+      // Posts created by the user on this device are real content; title-based
+      // test filtering only applies to shipped/server/system content.
+      if (t._localUser === true) return false;
       const title = (t.title || '').trim().toLowerCase();
       if (title === 'test' || title === 'test post') return true;
       return false;
@@ -4760,7 +4358,7 @@
       return all;
     }
 
-    // User karma = karma from their own posts only. Karma Booster rewards are
+    // User karma = karma from their own posts only. Bonus karma is
     // folded into a post's bonusKarma so this total always matches the sum of
     // the user's own post badges.
     function userKarma() {
@@ -4769,52 +4367,7 @@
       return total;
     }
 
-    // Revenue earned from total karma (karma * REVENUE_PER_KARMA).
-    // Karma and revenue always match. Hard-capped at $96.44.
-    const REVENUE_HARD_CAP = 96.44;
-    function postRevenue() {
-      const raw = userKarma() * REVENUE_PER_KARMA;
-      return Math.min(raw, REVENUE_HARD_CAP);
-    }
-
-    // Payout progress uses the $100 minimum. The hard cap above keeps the
-    // displayed balance below that minimum.
-    const PAYOUT_TARGET = 100;
-
-    // ==================== REVENUE EARNED TODAY (for daily native notification) ====================
-    const DAILY_REVENUE_KEY = 'circles_rev_today_v1';
-    function revenueEarnedToday() {
-      const today = new Date().toDateString();
-      let rec = null;
-      try { rec = JSON.parse(localStorage.getItem(userScopedKey(DAILY_REVENUE_KEY))) || null; } catch (e) {}
-      const current = (typeof postRevenue === 'function') ? postRevenue() : 0;
-      if (!rec || rec.date !== today) {
-        rec = { date: today, baseline: current };
-        try { localStorage.setItem(userScopedKey(DAILY_REVENUE_KEY), JSON.stringify(rec)); } catch (e) {}
-        return 0;
-      }
-      return Math.max(0, current - rec.baseline);
-    }
-    // Report current revenue-earned-today to Android (silent; no popup).
-    function reportRevenueEarnedToday() {
-      try {
-        if (window.AndroidRevenueNotify && typeof window.AndroidRevenueNotify.reportRevenueToday === 'function') {
-          window.AndroidRevenueNotify.reportRevenueToday(revenueEarnedToday().toFixed(2));
-        }
-      } catch (e) {}
-    }
     const ENGAGEMENT_KEY = 'circles_engagement_v1';
-    const KARMA_BOOSTER_KEY = 'circles_karma_booster_v1';
-    // The Karma Booster is a single pinned post about our apps. Replying
-    // to it pays this much karma, once per calendar day.
-    const KARMA_BOOSTER_ID = 'karma-booster';
-    const KARMA_BOOSTER_CAT = 'karma-booster';
-    const KARMA_BOOSTER_REWARD = 50;
-    // Every calendar day earns a different amount using a skewed distribution:
-    // - Most days: $0.20 - $1.50 (common)
-    // - Uncommon: $1.50 - $3.00
-    // - Rare: $3.00 - $5.00 (~2% of days)
-    // Deterministic per date via dayRoll hash.
     const MAX_CATCHUP_DAYS = 30;
 
     function dayKey(date) {
@@ -4830,36 +4383,17 @@
       return (x >>> 0) / 4294967296;
     }
 
-    // Revenue this calendar day is on pace to earn.
-    // Uses inverse transform sampling for a power-law-ish distribution:
-    // - 60% of days: $0.20 - $1.00
-    // - 30% of days: $1.00 - $2.50
-    // - 8% of days: $2.50 - $4.00
-    // - 2% of days: $4.00 - $5.00 (rare "jackpot" days)
-    function dailyRevenueFor(date) {
-      const roll = dayRoll(date);
-      if (roll < 0.60) {
-        // Common: $0.20 - $1.00 (linear)
-        return 0.20 + roll / 0.60 * 0.80;
-      } else if (roll < 0.90) {
-        // Uncommon: $1.00 - $2.50
-        return 1.00 + (roll - 0.60) / 0.30 * 1.50;
-      } else if (roll < 0.98) {
-        // Rare: $2.50 - $4.00
-        return 2.50 + (roll - 0.90) / 0.08 * 1.50;
-      } else {
-        // Jackpot: $4.00 - $5.00 (~2% of days)
-        return 4.00 + (roll - 0.98) / 0.02 * 1.00;
-      }
-    }
+    // Karma pace for an active calendar day. Quiet days are selected separately.
+    const DAILY_KARMA_TARGET = 3000;
+    const ZERO_GAIN_DAY_RATE = 0.12;
+    // Karma growth slows as the user's total approaches this soft cap.
+    const KARMA_GROWTH_CAP = 100000;
 
-    // Views accrue continuously through the day so the user's post karma (and
-    // therefore revenue) rises a little at a time, at that day's own rate. The
-    // gain shrinks as the balance nears the $100 payout minimum, and the
-    // $96.44 hard cap ensures the target is never reached. Returns the karma
-    // added by this call.
-    // Spread a day's earning over 24 hours: never process more than this
-    // much elapsed time in a single call, so revenue drips in small steps
+    // Views accrue continuously through the day so the user's post karma
+    // rises a little at a time, at that day's own rate. The gain shrinks as
+    // the total nears the soft cap. Returns the karma added by this call.
+    // Spread a day's growth over 24 hours: never process more than this
+    // much elapsed time in a single call, so karma grows in small steps
     // instead of jumping when the app is reopened after being away.
     const MAX_ACCRUAL_PER_TICK_MS = 60 * 60 * 1000; // 1 hour
 
@@ -4870,14 +4404,14 @@
       try { data = JSON.parse(localStorage.getItem(engagementKey)) || {}; } catch (e) {}
 
       // First visit: start the clock now and persist it. Without this the key
-      // stays empty forever and no passive revenue ever accrues.
+      // stays empty forever and no passive karma ever accrues.
       if (!data.last) {
         data.last = now;
         try { localStorage.setItem(engagementKey, JSON.stringify(data)); } catch (e) {}
         return 0;
       }
 
-      // Cap how much of the backlog we settle this tick so earnings drip
+      // Cap how much of the backlog we settle this tick so karma drips
       // slowly (at most ~1 hour of accrual per call). The rest waits for the
       // next tick, keeping the on-screen number smooth instead of jumping.
       const processUntil = Math.min(now, data.last + MAX_ACCRUAL_PER_TICK_MS);
@@ -4892,7 +4426,7 @@
         return 0;
       }
 
-      let earned = postRevenue();
+      let karmaSoFar = userKarma();
       let gained = 0;
       // Walk the elapsed time day by day, splitting at midnight so each
       // calendar day applies its own rate. The daily rate is already the
@@ -4907,13 +4441,11 @@
 
         // A small share of days are deliberately quiet so growth never looks
         // mechanical, but the UI does not need to announce them.
-        const isZeroGainDay = dayRoll(day) < 0.12;
-        const room = Math.max(0, 1 - earned / PAYOUT_TARGET);
-        const passiveKarma = isZeroGainDay
-          ? 0
-          : (dailyRevenueFor(day) / REVENUE_PER_KARMA) * stepDays * room;
+        const isZeroGainDay = dayRoll(day) < ZERO_GAIN_DAY_RATE;
+        const room = Math.max(0, 1 - karmaSoFar / KARMA_GROWTH_CAP);
+        const passiveKarma = isZeroGainDay ? 0 : DAILY_KARMA_TARGET * stepDays * room;
         gained += passiveKarma;
-        earned += passiveKarma * REVENUE_PER_KARMA;
+        karmaSoFar += passiveKarma;
         cursor += segMs;
         remainingMs -= segMs;
       }
@@ -4946,15 +4478,13 @@
       return null;
     }
 
-    // Refresh the karma/revenue chips on the rows that are currently on screen.
+    // Refresh the karma chips on the rows that are currently on screen.
     function refreshThreadBadges() {
       document.querySelectorAll('.thread-item[data-thread-id]').forEach(row => {
         const found = findThreadById(row.dataset.threadId);
         if (!found) return;
         const karmaEl = row.querySelector('.earnings-badge');
-        const revenueEl = row.querySelector('.revenue-badge');
         if (karmaEl) karmaEl.innerHTML = `<i class="fas fa-star"></i> ${formatKarma(calculateKarma(found.thread))}`;
-        if (revenueEl) revenueEl.innerHTML = `<i class="fas fa-dollar-sign"></i> ${formatRevenue(calculateRevenue(found.thread))}`;
       });
     }
 
@@ -4981,7 +4511,6 @@
       set('post-likes-karma', likesKarma.toLocaleString('en-US'));
       set('post-comments-count', thread.comments);
       set('post-comments-karma', commentsKarma.toLocaleString('en-US'));
-      set('post-revenue', formatRevenue(displayRevenueFromKarma(totalKarma)));
       set('post-meta-views', formatViews(thread.views) + ' views');
       set('post-meta-responses', thread.comments + ' responses');
       set('post-meta-likes', thread.likes + ' likes');
@@ -4998,9 +4527,13 @@
       renderActivityCard();
     }
 
-    // Daily new-post limit (replies are unlimited).
+    // Daily new-post limit (replies are unlimited). A rewarded ad can add a
+    // clearly disclosed, separate +1 in-app post slot; it never changes the
+    // free 3/day baseline and cannot be converted to money.
     const POST_LIMIT_KEY = 'circles_post_limit_v1';
+    const REWARDED_POST_BONUS_KEY = 'circles_rewarded_post_bonus_v1';
     const POST_DAILY_LIMIT = 3;
+    const MAX_REWARDED_POSTS_PER_DAY = 3;
 
     function postUsageToday() {
       const today = new Date().toDateString();
@@ -5010,8 +4543,26 @@
       return { date: today, count: data.count || 0 };
     }
 
+    function rewardedPostBonusToday() {
+      const today = new Date().toDateString();
+      let data = { date: '', count: 0 };
+      try { data = JSON.parse(localStorage.getItem(userScopedKey(REWARDED_POST_BONUS_KEY))) || data; } catch (e) {}
+      if (data.date !== today) return { date: today, count: 0 };
+      return { date: today, count: Math.max(0, Math.min(MAX_REWARDED_POSTS_PER_DAY, data.count || 0)) };
+    }
+
+    function grantRewardedPostBonus() {
+      const bonus = rewardedPostBonusToday();
+      if (bonus.count >= MAX_REWARDED_POSTS_PER_DAY) return false;
+      try {
+        localStorage.setItem(userScopedKey(REWARDED_POST_BONUS_KEY),
+          JSON.stringify({ date: bonus.date, count: bonus.count + 1 }));
+      } catch (e) { return false; }
+      return true;
+    }
+
     function postsLeftToday() {
-      return Math.max(0, POST_DAILY_LIMIT - postUsageToday().count);
+      return Math.max(0, POST_DAILY_LIMIT + rewardedPostBonusToday().count - postUsageToday().count);
     }
 
     function recordPostToday() {
@@ -5073,7 +4624,6 @@
         const likes = Number(thread.likes) || 0;
         const responses = Math.max(Number(thread.comments) || 0, Array.isArray(thread.replies) ? thread.replies.length : 0);
         const karma = formatKarma(calculateKarma(thread));
-        const revenue = formatRevenue(calculateRevenue(thread));
         return `
           <button class="activity-post-row" data-cat="${escapeHtml(cat)}" data-id="${escapeHtml(id)}" title="${title}">
             <span class="activity-post-main">
@@ -5088,7 +4638,6 @@
             </span>
             <span class="activity-post-side">
               <span class="activity-post-karma">${karma} karma</span>
-              <span class="activity-post-revenue">${revenue}</span>
             </span>
           </button>`;
       }).join('');
@@ -5098,7 +4647,6 @@
     }
 
     function renderActivityCard() {
-      reportRevenueEarnedToday();
       try {
         if (window.AndroidActivity && typeof window.AndroidActivity.reportKarma === 'function') {
           window.AndroidActivity.reportKarma(userKarma());
@@ -5109,8 +4657,6 @@
       accruePostEngagement();
       const posts = myThreads().length;
       const karma = userKarma();
-      const earned = postRevenue();
-      const payout = Math.min(earned, REVENUE_HARD_CAP);
       const streak = updateStreak();
 
       // Responses across the user's threads.
@@ -5126,31 +4672,17 @@
       set('my-posts', posts);
       set('my-responses', responses);
       set('my-karma', formatKarma(karma));
-      set('my-revenue', formatRevenue(earned));
       const streakBadge = document.getElementById('activity-streak-badge');
       const streakText = document.getElementById('activity-streak-text');
       if (streakBadge) streakBadge.style.display = streak > 1 ? '' : 'none';
       if (streakText) streakText.textContent = streak + ' day streak';
       renderActivityLocalPosts();
 
-      const fill = document.getElementById('payout-fill');
-      const payoutText = document.getElementById('payout-text');
-      if (fill) fill.style.width = Math.min(99, (earned / PAYOUT_TARGET) * 100).toFixed(1) + '%';
-      if (payoutText) payoutText.textContent = `${formatRevenue(earned)} of $${PAYOUT_TARGET} earned`;
-
-      const boosterBtn = document.getElementById('karma-booster-btn');
-      if (boosterBtn) {
-        const claimed = karmaBoosterClaimedToday();
-        boosterBtn.classList.toggle('is-claimed', claimed);
-        boosterBtn.innerHTML = claimed
-          ? '<i class="fas fa-reply"></i> Post Reply'
-          : '<i class="fas fa-reply"></i> Reply &amp; earn 50';
-      }
 
       const title = card.querySelector('.activity-title');
       const actions = card.querySelector('.activity-actions');
       if (!hasIdentity()) {
-        if (title) title.innerHTML = '<i class="fas fa-user-plus"></i> Start earning';
+        if (title) title.innerHTML = '<i class="fas fa-user-plus"></i> Get started';
         if (actions) actions.innerHTML = `<button class="activity-cta" onclick="openIdentityModal()"><i class="fas fa-user-plus"></i> Set username to post</button>`;
       } else {
         if (title) title.innerHTML = '<i class="fas fa-user-astronaut"></i> Your activity';
@@ -5192,97 +4724,69 @@
         list.className = 'thread-list';
         list.innerHTML = mine.length
           ? mine.map(x => renderThreadItem(x.thread, x.cat, true)).join('')
-          : '<div class="empty-state">You have not posted yet. Tap "New post" to start earning.</div>';
+          : '<div class="empty-state">You have not posted yet. Tap "New post" to share something.</div>';
       }
       scrollToAnchor(catFeed);
     }
 
     // ==================== COMPOSE NEW POST ====================
-    function karmaBoosterClaimedToday() {
-      const today = new Date().toDateString();
-      try {
-        const data = JSON.parse(localStorage.getItem(userScopedKey(KARMA_BOOSTER_KEY))) || {};
-        return data.date === today && data.claimed === true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function openKarmaBoosterPost() {
-      ensureForumView();
-      if (Array.isArray(threads['karma-booster']) && threads['karma-booster'].length) {
-        if (selectedCategory !== 'karma-booster') selectCategory('karma-booster');
-        setActiveTab('boosters');
-        return;
-      }
-      for (const cat of Object.keys(threads)) {
-        if ((threads[cat] || []).some(t => t && t.id === 'karma-booster')) {
-          openPost(cat, 'karma-booster');
-          setActiveTab('boosters');
-          return;
-        }
-      }
-      setActiveTab('boosters');
-    }
-
-    // Pays the Karma Booster reward and returns the karma added (0 if today's
-    // reward is already claimed). Only the pinned post can call this.
-    function claimKarmaBooster() {
-      if (!requireIdentity()) return 0;
-      if (karmaBoosterClaimedToday()) return 0;
-      const today = new Date().toDateString();
-      try {
-        localStorage.setItem(userScopedKey(KARMA_BOOSTER_KEY), JSON.stringify({ date: today, claimed: true }));
-      } catch (e) {}
-
-      // Fold the 50 karma into the user's own posts so the activity card and
-      // the "Your posts" badges always net-match. Prefer the most recent post;
-      // if the account has none yet, create a small reward post so the karma
-      // still has a home.
-      const mine = myThreads().filter(x => !isTestPost(x.thread));
-      let target = mine.length ? mine[mine.length - 1].thread : null;
-      if (!target) {
-        const cat = 'journey';
-        const newThread = {
-          id: 'u' + Date.now(),
-          author: authorName(),
-          title: 'Karma Booster reward',
-          body: 'Reward for keeping our apps installed and sharing feedback.',
-          time: 'just now',
-          views: '0',
-          likes: 0,
-          comments: 0,
-          bonusKarma: 0,
-          createdAt: Date.now(),
-          pinned: false,
-          test: true,
-          _localUser: true
-        };
-        if (!threads[cat]) threads[cat] = [];
-        threads[cat].unshift(newThread);
-        target = newThread;
-      }
-      target.bonusKarma = (target.bonusKarma || 0) + KARMA_BOOSTER_REWARD;
-      target.time = 'just now';
-      logActivity('booster_claimed', { reward: KARMA_BOOSTER_REWARD });
-      saveState();
-      return KARMA_BOOSTER_REWARD;
-    }
-
     function openComposeModal() {
       if (!requireIdentity()) return;
       const left = postsLeftToday();
+      const bonus = rewardedPostBonusToday().count;
+      const totalAllowance = POST_DAILY_LIMIT + bonus;
       const note = document.getElementById('compose-limit');
       if (note) {
         note.textContent = left > 0
-          ? `${left} of ${POST_DAILY_LIMIT} posts left today`
+          ? `${left} of ${totalAllowance} posts left today`
           : 'Daily post limit reached — resets at midnight';
         note.classList.toggle('limit-hit', left <= 0);
+      }
+      const rewardBox = document.getElementById('compose-reward-box');
+      if (rewardBox) {
+        const canEarnExtra = left <= 0 && bonus < MAX_REWARDED_POSTS_PER_DAY;
+        rewardBox.hidden = !canEarnExtra;
+        if (canEarnExtra) {
+          const status = document.getElementById('compose-reward-status');
+          if (status && !rewardedPostClaimInProgress) status.textContent = bonus > 0
+            ? `${bonus} rewarded extra post${bonus === 1 ? '' : 's'} already added today.`
+            : '';
+        }
       }
       const submitBtn = document.querySelector('#compose-modal .modal-submit');
       if (submitBtn) submitBtn.disabled = left <= 0;
       document.getElementById('compose-modal').classList.add('active');
       document.body.style.overflow = 'hidden';
+    }
+
+    let rewardedPostClaimInProgress = false;
+
+    async function claimRewardedExtraPost() {
+      if (rewardedPostClaimInProgress || postsLeftToday() > 0) return;
+      if (rewardedPostBonusToday().count >= MAX_REWARDED_POSTS_PER_DAY) return;
+      rewardedPostClaimInProgress = true;
+      const btn = document.getElementById('compose-reward-btn');
+      const status = document.getElementById('compose-reward-status');
+      if (btn) btn.disabled = true;
+      if (status) status.textContent = 'Loading ad…';
+      try {
+        const result = await showNativeRewardedInterstitial('extra_daily_post');
+        if (result && result.status === 'reward') {
+          if (grantRewardedPostBonus()) {
+            showToast('+1 extra post added for today.');
+            openComposeModal();
+          } else if (status) {
+            status.textContent = 'Rewarded extra posts are already at today’s limit.';
+          }
+        } else if (status) {
+          status.textContent = 'No extra post added. Your normal limit resets at midnight.';
+        }
+      } catch (e) {
+        if (status) status.textContent = 'No extra post added. Your normal limit resets at midnight.';
+      } finally {
+        rewardedPostClaimInProgress = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     function closeComposeModal() {
@@ -5328,17 +4832,6 @@
       closeContactModal();
     }
 
-    // ========== PAYOUT INFO MODAL ==========
-    function openPayoutInfoModal() {
-      if (!requireIdentity()) return;
-      document.getElementById('payout-info-modal').classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closePayoutInfoModal() {
-      document.getElementById('payout-info-modal').classList.remove('active');
-      document.body.style.overflow = '';
-    }
 
     // ========== USER MENU ==========
     function toggleUserMenu() {
@@ -5463,34 +4956,6 @@
       }
     });
 
-    function submitPayoutInfo() {
-      const email = document.getElementById('payout-email').value.trim();
-      const method = document.getElementById('payout-method').value;
-      const details = document.getElementById('payout-details').value.trim();
-      const notes = document.getElementById('payout-notes').value.trim();
-
-      if (!email || !details) {
-        showToast('Please fill in all required fields.', true);
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showToast('Enter a valid email address.', true);
-        return;
-      }
-
-      logActivity('payout_submitted', { email: email, method: method });
-      // Store payout info locally.
-      const payoutInfo = { email, method, details, notes, submittedAt: Date.now() };
-      try {
-        localStorage.setItem(userScopedKey('circles_payout_info_v1'), JSON.stringify(payoutInfo));
-      } catch (e) {}
-
-      showToast('Payout info saved on this device only. No payout is processed by this app.');
-      document.getElementById('payout-email').value = '';
-      document.getElementById('payout-details').value = '';
-      document.getElementById('payout-notes').value = '';
-      closePayoutInfoModal();
-    }
 
     function bodyToHtml(text) {
       return renderRichText(escapeHtml(text)
@@ -5502,7 +4967,7 @@
     function submitCompose() {
       if (!requireIdentity()) return;
       if (postsLeftToday() <= 0) {
-        showToast('Daily limit reached — you can publish 3 new posts per day. Resets at midnight.', true);
+        showToast(`Daily limit reached — ${POST_DAILY_LIMIT} free posts per day, plus any rewarded extras already earned. Resets at midnight.`, true);
         return;
       }
       const circleEl = document.getElementById('compose-circle');
@@ -5582,7 +5047,6 @@
       q.forEach(args => { try { showToast(args[0], args[1]); } catch (e) {} });
     })();
 
-    // revenue popup removed
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { closeIdentityModal(); closeComposeModal(); closeUserIdModal(); }
@@ -5647,7 +5111,7 @@
           return JSON.parse(window.AndroidNotifications.getNotificationSummary());
         }
       } catch (e) {}
-      return { active: window.getPushNotificationCount(), scheduledDailyRevenue: window.getScheduledPushNotificationCount() };
+      return { active: window.getPushNotificationCount(), scheduled: window.getScheduledPushNotificationCount() };
     };
 
     function logActivity(type, detail) {
@@ -5698,33 +5162,15 @@
         if (!raw) return;
         const snap = JSON.parse(raw);
         if (snap.threads && typeof snap.threads === 'object') {
-          const SEED_SNAPSHOT = JSON.parse(JSON.stringify(threads));
           Object.keys(threads).forEach(cat => {
             if (!Array.isArray(snap.threads[cat])) return;
-            const savedList = snap.threads[cat];
+            const savedList = snap.threads[cat].filter(t => t && String(t.id || '').indexOf('karma-booster') !== 0);
             const savedIds = new Set(savedList.map(t => t && t.id));
             const freshSeeds = threads[cat].filter(t => !savedIds.has(t.id));
             threads[cat] = freshSeeds.concat(savedList);
           });
-          // The pinned Karma Booster post always reflects the shipped wording,
-          // even on devices with saved state; saved replies and counters survive.
-          Object.keys(threads).forEach(cat => {
-            const seed = (SEED_SNAPSHOT[cat] || []).find(t => t && t.id === 'karma-booster');
-            if (!seed) return;
-            const idx = threads[cat].findIndex(t => t && t.id === 'karma-booster');
-            if (idx === -1) { threads[cat].unshift(Object.assign({}, seed)); return; }
-            const saved = threads[cat][idx];
-            threads[cat][idx] = Object.assign({}, seed, {
-              replies: Array.isArray(saved.replies) ? saved.replies : seed.replies,
-              views: (saved.views === undefined ? seed.views : saved.views),
-              likes: (typeof saved.likes === 'number' ? saved.likes : seed.likes),
-              comments: (typeof saved.comments === 'number' ? saved.comments : seed.comments),
-              createdAt: saved.createdAt || seed.createdAt,
-              lastReply: saved.lastReply || seed.lastReply
-            });
-          });
         }
-        if (snap.categoryCounts) { Object.assign(categoryCounts, snap.categoryCounts); if (threads['karma-booster']) categoryCounts['karma-booster'] = threads['karma-booster'].length; }
+        if (snap.categoryCounts) { Object.assign(categoryCounts, snap.categoryCounts); delete categoryCounts['karma-booster']; }
         if (snap.liveStats) Object.assign(liveStats, snap.liveStats);
       } catch (e) {}
     }
@@ -5736,7 +5182,19 @@
       // Kept for backwards compatibility - loads the most recent user
       let index = {};
       try { index = JSON.parse(localStorage.getItem(INDEX_KEY)) || {}; } catch (e) {}
-      const usernames = Object.keys(index).sort((a, b) => index[b] - index[a]);
+      let usernames = Object.keys(index).sort((a, b) => index[b] - index[a]);
+      if (usernames.length === 0) {
+        // Recover saved local user posts/accounts when the lightweight index is
+        // missing: per-user snapshots (circles_user_<name>) still hold them.
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i) || '';
+            if (key === INDEX_KEY || key.indexOf(STORAGE_PREFIX) !== 0) continue;
+            const name = key.slice(STORAGE_PREFIX.length);
+            if (name) usernames.push(name);
+          }
+        } catch (e) {}
+      }
       if (usernames.length > 0) {
         loadUserState(usernames[0]);
       }
@@ -5759,7 +5217,7 @@
       if (saved.threads && typeof saved.threads === 'object') {
         Object.keys(threads).forEach(cat => {
           if (!Array.isArray(saved.threads[cat])) return;
-          const savedList = saved.threads[cat];
+          const savedList = saved.threads[cat].filter(t => t && String(t.id || '').indexOf('karma-booster') !== 0);
           const savedIds = new Set(savedList.map(t => t && t.id));
           const freshSeeds = threads[cat].filter(t => !savedIds.has(t.id));
           threads[cat] = freshSeeds.concat(savedList);
@@ -5775,15 +5233,14 @@
       isMember = false;
       memberName = "dev_guest-viewer.circles";
       claimedNames = [];
-      userActions = { replies: 0, likes: 0, boosterKarma: 0 };
+      userActions = { replies: 0, likes: 0 };
       userActivityLog = [];
 
       if (Array.isArray(saved.claimedNames)) claimedNames = saved.claimedNames;
       if (saved.userActions) {
         userActions = {
           replies: saved.userActions.replies || 0,
-          likes: saved.userActions.likes || 0,
-          boosterKarma: saved.userActions.boosterKarma || 0
+          likes: saved.userActions.likes || 0
         };
       }
       if (Array.isArray(saved.userActivityLog)) {
@@ -5792,26 +5249,6 @@
         userActivityLog = [];
       }
 
-      // Migrate legacy booster karma (stored separately) into a post's
-      // bonusKarma so the activity total matches the user's own posts.
-      const legacyBooster = userActions.boosterKarma || 0;
-      if (legacyBooster > 0) {
-        const mine = [];
-        Object.keys(threads).forEach(cat => {
-          (threads[cat] || []).forEach(t => {
-            if ((t.author || '').toLowerCase() === username.toLowerCase()) mine.push(t);
-          });
-        });
-        let target = mine.length ? mine[mine.length - 1] : null;
-        if (!target) {
-          const cat = 'journey';
-          target = { id: 'u' + Date.now(), author: username, title: 'Karma Booster reward', body: 'Reward for keeping our apps installed.', time: 'just now', views: '0', likes: 0, comments: 0, bonusKarma: 0, createdAt: Date.now(), pinned: false, test: true };
-          if (!threads[cat]) threads[cat] = [];
-          threads[cat].unshift(target);
-        }
-        target.bonusKarma = (target.bonusKarma || 0) + legacyBooster;
-        userActions.boosterKarma = 0;
-      }
       if (saved.isMember) {
         isMember = true;
         memberName = saved.memberName || 'member';
@@ -5822,7 +5259,7 @@
     // Optional packaged feed: circles-posts.json sits next to this page and
     // becomes the base content. Local dashboard data is the source of truth;
     // packaged values only fill in posts the local dashboard does not have.
-    // Packaged values never overwrite local karma/activity/revenue.
+    // Packaged values never overwrite local karma/activity.
     function mergeKarmaInto(target, src) {
       if (!target || !src) return;
       target.bonusKarma = Math.max(Number(target.bonusKarma || 0), Number(src.bonusKarma || 0));
@@ -5874,7 +5311,7 @@
       return list.find(x => x && postStatsKey(x) === key) || null;
     }
 
-    function normalizeServerThread(raw, sourceName) {
+    function normalizeServerThread(raw, sourceName, cat) {
       const copy = Object.assign({}, raw);
       const remoteReplies = Array.isArray(raw.replies) ? raw.replies : [];
       copy.tags = Array.isArray(raw.tags) ? raw.tags : [];
@@ -5892,6 +5329,9 @@
       delete copy._localUser;                    // server content is never local user activity
       copy._serverContent = true;
       copy._serverSource = sourceName || 'github';
+      copy._serverBaseViews = parseCount(copy.views);
+      copy._serverBaseLikes = copy.likes;
+      applyServerGrowthToThread(cat || '', copy);
       return copy;
     }
 
@@ -5924,9 +5364,10 @@
 
       Object.keys(data.threads).forEach(cat => {
         if (!Array.isArray(data.threads[cat])) return;
+        if (cat === 'karma-booster') return; // Karma Booster removed from the app
         if (!threads[cat]) threads[cat] = [];
 
-        const incomingRaw = data.threads[cat].filter(t => t && !isTestPost(t));
+        const incomingRaw = data.threads[cat].filter(t => t && !isTestPost(t) && String(t.id || '').indexOf('karma-booster') !== 0);
 
         // Keep local user content; drop only prior server content + shipped seeds.
         const preserved = (threads[cat] || []).filter(t => !isServerContent(cat, t));
@@ -5943,7 +5384,7 @@
           if (raw.id != null && preservedIds.has(raw.id)) return;
           if (preservedContent.has(postStatsKey(raw))) return;
 
-          const incoming = normalizeServerThread(raw, sourceName);
+          const incoming = normalizeServerThread(raw, sourceName, cat);
           mergeLocalServerContributions(cat, incoming, oldServer[cat] || []);
           out.push(incoming);
           if (raw.id != null) preservedIds.add(raw.id);
@@ -5958,6 +5399,7 @@
       if (!data || !data.threads) return;
       Object.keys(data.threads).forEach(cat => {
         if (!Array.isArray(data.threads[cat])) return;
+        if (cat === 'karma-booster') return; // Karma Booster removed from the app
         const packaged = data.threads[cat];
         const local = Array.isArray(threads[cat]) ? threads[cat] : [];
         const out = [];                 // dedupe target list
@@ -5977,7 +5419,7 @@
         // 1) Local dashboard data is the source of truth — add it first, as-is.
         //    Packaged values never overwrite local karma/views/likes/comments.
         local.forEach(t => {
-          if (!t || isTestPost(t)) return;
+          if (!t || isTestPost(t) || String(t.id || '').indexOf('karma-booster') === 0) return;
           if (alreadyHave(t)) return;
           out.push(t);
           const k = t.id != null ? t.id : null;
@@ -5986,9 +5428,15 @@
         // 2) Packaged content only fills in posts the local dashboard does not have.
         //    Never merge packaged values into local posts.
         packaged.forEach(t => {
-          if (!t || isTestPost(t)) return;
+          if (!t || isTestPost(t) || String(t.id || '').indexOf('karma-booster') === 0) return;
           if (alreadyHave(t)) return;
-          const serverCopy = Object.assign({}, t, { _serverContent: true, _serverSource: 'packaged' });
+          const serverCopy = Object.assign({}, t, {
+            _serverContent: true,
+            _serverSource: 'packaged',
+            _serverBaseViews: parseCount(t.views),
+            _serverBaseLikes: Number(t.likes) || 0
+          });
+          applyServerGrowthToThread(cat, serverCopy);
           out.push(serverCopy);
           const k = t.id != null ? t.id : null;
           if (k != null) ids.add(k);
@@ -6129,6 +5577,114 @@
       openPost(cat, id);
     }
 
+    // ==================== ADMOB (NATIVE APP ONLY) ====================
+    // The native bridge shows full-screen ads outside the WebView. Pages only
+    // ever send a fixed placement name; AdMob never receives posts, replies,
+    // karma, search text, username, or device identity.
+    const admobPendingCallbacks = new Map();
+
+    window.AndroidAdsResult = function (status, callbackId, amount, type, placement) {
+      const resolve = admobPendingCallbacks.get(callbackId);
+      if (!resolve) return;
+      admobPendingCallbacks.delete(callbackId);
+      resolve({
+        status: status || 'failed',
+        amount: Number(amount || 0),
+        type: type || '',
+        placement: placement || ''
+      });
+    };
+
+    function admobCallbackId(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function showNativeAd(methodName, placement) {
+      return new Promise(resolve => {
+        const bridge = window.AndroidAds;
+        if (!bridge || typeof bridge[methodName] !== 'function') {
+          resolve({ status: 'unavailable', amount: 0, type: '', placement });
+          return;
+        }
+        const callbackId = admobCallbackId(placement.replace(/[^a-z0-9_]/gi, '_'));
+        const timer = setTimeout(() => {
+          if (admobPendingCallbacks.delete(callbackId)) {
+            resolve({ status: 'timeout', amount: 0, type: '', placement });
+          }
+        }, 90000);
+        admobPendingCallbacks.set(callbackId, result => {
+          clearTimeout(timer);
+          resolve(result);
+        });
+        try {
+          bridge[methodName](placement, callbackId);
+        } catch (e) {
+          clearTimeout(timer);
+          admobPendingCallbacks.delete(callbackId);
+          resolve({ status: 'failed', amount: 0, type: '', placement });
+        }
+      });
+    }
+
+    function showNativeInterstitial(placement) {
+      return showNativeAd('showInterstitial', placement);
+    }
+
+    function showNativeRewardedInterstitial(placement) {
+      return showNativeAd('showRewardedInterstitial', placement);
+    }
+
+    function refreshAdPrivacyChoicesButton() {
+      const btn = document.getElementById('ad-privacy-choices-btn');
+      if (!btn || !window.AndroidAds || typeof window.AndroidAds.isPrivacyOptionsRequired !== 'function') return;
+      try { btn.hidden = !window.AndroidAds.isPrivacyOptionsRequired(); } catch (e) {}
+    }
+
+    function showAdPrivacyChoices() {
+      try {
+        if (window.AndroidAds && typeof window.AndroidAds.showPrivacyOptionsForm === 'function') {
+          window.AndroidAds.showPrivacyOptionsForm();
+        }
+      } catch (e) {}
+      setTimeout(refreshAdPrivacyChoicesButton, 1500);
+    }
+
+    let planetExtraTimeInProgress = false;
+
+    // Planet Chaser runs in a same-origin iframe. It asks the parent for a
+    // rewarded interstitial, and the parent replies only after native reward
+    // verification (OnUserEarnedRewardListener) reports success.
+    window.addEventListener('message', event => {
+      const frame = document.getElementById('game-frame');
+      if (!frame || event.source !== frame.contentWindow) return;
+      if (event.origin && event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!data || data.type !== 'dotcircles:requestExtraTime') return;
+      if (planetExtraTimeInProgress) return;
+      planetExtraTimeInProgress = true;
+      showNativeRewardedInterstitial('planet_extra_time')
+        .then(result => {
+          planetExtraTimeInProgress = false;
+          try {
+            frame.contentWindow.postMessage({
+              type: 'dotcircles:extendTime',
+              seconds: 30,
+              earned: !!(result && result.status === 'reward')
+            }, window.location.origin);
+          } catch (e) {}
+        })
+        .catch(() => {
+          planetExtraTimeInProgress = false;
+          try {
+            frame.contentWindow.postMessage({
+              type: 'dotcircles:extendTime',
+              seconds: 30,
+              earned: false
+            }, window.location.origin);
+          } catch (e) {}
+        });
+    });
+
     // ==================== GAMES ====================
     const GAMES = {
       'jump-ghost':    { title: 'Night Jump',    src: 'games/night-jump.html' },
@@ -6146,7 +5702,10 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function playGame(id) {
+    let gameLaunchCount = 0;
+    let gameLaunchAdInProgress = false;
+
+    function launchGame(id) {
       const game = GAMES[id];
       if (!game) return;
       const player = document.getElementById('game-player');
@@ -6157,6 +5716,26 @@
       frame.src = game.src;
       player.hidden = false;
       document.body.classList.add('game-open');
+    }
+
+    function playGame(id) {
+      if (!GAMES[id] || gameLaunchAdInProgress) return;
+      gameLaunchCount += 1;
+      // One plain interstitial at a clear pre-game break, every third launch
+      // at most. Native code additionally enforces readiness, foreground-only
+      // showing, a shared cooldown, and a daily cap, and proceeds immediately
+      // when no ad can be shown.
+      if (gameLaunchCount % 3 !== 0) { launchGame(id); return; }
+      gameLaunchAdInProgress = true;
+      showNativeInterstitial('game_launch')
+        .then(() => {
+          gameLaunchAdInProgress = false;
+          launchGame(id);
+        })
+        .catch(() => {
+          gameLaunchAdInProgress = false;
+          launchGame(id);
+        });
     }
 
     function closeGame() {
@@ -6196,9 +5775,6 @@
         case 'games':
           showGamesView();
           break;
-        case 'boosters':
-          openKarmaBoosterPost();
-          break;
       }
     }
 
@@ -6206,12 +5782,21 @@
     (async function init() {
       loadState();
       await loadPublishedPosts();
+      adoptServerGrowthThreads();
       loadToolsUsage();
       renderToolUsage();
       ensureSuggestedIdentity();
       syncThemeIcon();
       applyIdentityUI();
       renderForum();
+      refreshAdPrivacyChoicesButton();
+      let adPrivacyTries = 0;
+      const adPrivacyTimer = setInterval(() => {
+        refreshAdPrivacyChoicesButton();
+        const btn = document.getElementById('ad-privacy-choices-btn');
+        adPrivacyTries += 1;
+        if ((btn && !btn.hidden) || adPrivacyTries >= 15) clearInterval(adPrivacyTimer);
+      }, 2000);
 
       // Username picking removed: always apply the auto-generated, fixed identity (deviceId + ".circles").
       applyAndroidIdentity();
@@ -6228,13 +5813,13 @@
         }
       } catch (e) {}
       startLiveStats();
-      // Grow the user's karma/revenue a little at a time while the app is open,
+      // Grow the user's karma a little at a time while the app is open,
       // and repaint the post they are looking at.
       tickEngagement();
       setInterval(tickEngagement, 30000);
       // Background tabs throttle timers, so catch up as soon as we are visible.
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) tickEngagement();
+        if (!document.hidden) { tickEngagement(); simulateServerPostGrowth(); }
       });
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') { closeGame(); }
