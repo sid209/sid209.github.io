@@ -82,6 +82,7 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
     val earn by vm.earn.collectAsStateWithLifecycle()
     val notifUnread by vm.notifUnread.collectAsStateWithLifecycle()
     val lang by vm.lang.collectAsStateWithLifecycle()
+    val interests by vm.interests.collectAsStateWithLifecycle()
     val darkPref by vm.darkTheme.collectAsStateWithLifecycle()
     val isDark = darkPref ?: isSystemInDarkTheme()
 
@@ -274,6 +275,8 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
                 Tab.Categories -> CategoriesScreen(
                     counts = countsFor(articles),
                     lang = lang,
+                    interests = interests,
+                    onToggleInterest = { vm.toggleInterest(it) },
                     onPick = { id ->
                         if (id == "local") {
                             tab = Tab.Local

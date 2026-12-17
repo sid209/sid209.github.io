@@ -3,7 +3,7 @@
 const path = require('path');
 const express = require('express');
 const NewsService = require('./newsService');
-const { SUPPORTED_LANGS } = require('./newsService');
+const { SUPPORTED_LANGS, rankByInterests } = require('./newsService');
 const OpinionService = require('./opinionService');
 const NotificationService = require('./notificationService');
 const CreatorService = require('./creatorService');
@@ -132,7 +132,7 @@ app.get('/api/categories', async (req, res) => {
 });
 
 app.get('/api/news', async (req, res) => {
-  const { category = 'all', q = '', limit = '60', offset = '0', sort = 'newest' } = req.query;
+  const { category = 'all', q = '', limit = '60', offset = '0', sort = 'newest', interests = '' } = req.query;
   const lang = langOf(req);
   const snap = await service.refresh({ lang });
   let articles = snap.articles;
@@ -146,6 +146,9 @@ app.get('/api/news', async (req, res) => {
   }
   if (sort === 'oldest') {
     articles = [...articles].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  }
+  if (interests) {
+    articles = rankByInterests(articles, interests);
   }
 
   const lim = Math.min(Math.max(parseInt(limit, 10) || 60, 1), 100);

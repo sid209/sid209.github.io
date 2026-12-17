@@ -15,6 +15,21 @@ function normalizeLang(lang) {
   return SUPPORTED_LANGS.includes(lang) ? lang : 'en';
 }
 
+/**
+ * Interest-based ranking: stories whose category matches one of the reader's
+ * interests come first; everything else keeps its order after them.
+ * The sort is stable, so the feed's newest-first order is preserved in groups.
+ */
+function rankByInterests(articles = [], interests = []) {
+  const list = Array.isArray(interests) ? interests : String(interests || '').split(',');
+  const wanted = new Set(
+    list.map((i) => String(i || '').trim().toLowerCase()).filter(Boolean)
+  );
+  if (!wanted.size) return articles;
+  const rank = (a) => (wanted.has(String((a && a.category) || '').toLowerCase()) ? 0 : 1);
+  return [...articles].sort((a, b) => rank(a) - rank(b));
+}
+
 function emptyCache() {
   return {
     articles: [],
@@ -428,4 +443,5 @@ class NewsService {
 
 module.exports = NewsService;
 module.exports.normalizeLang = normalizeLang;
+module.exports.rankByInterests = rankByInterests;
 module.exports.SUPPORTED_LANGS = SUPPORTED_LANGS;

@@ -34,6 +34,13 @@ class BrieflyPrefs(context: Context) {
         prefs.edit().putString(KEY_LANG, lang).apply()
     }
 
+    /** Category ids the reader picked as interests (empty = classic feed). */
+    fun interests(): Set<String> = prefs.getStringSet(KEY_INTERESTS, emptySet()) ?: emptySet()
+
+    fun setInterests(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_INTERESTS, ids).apply()
+    }
+
     fun localRegion(): Pair<String, String>? {
         val state = prefs.getString(KEY_LOCAL_STATE, null) ?: return null
         return state to (prefs.getString(KEY_LOCAL_CITY, "") ?: "")
@@ -80,6 +87,7 @@ class BrieflyPrefs(context: Context) {
         const val KEY_HIDDEN = "hidden_ids"
         const val KEY_DARK = "dark_theme"
         const val KEY_LANG = "news_lang"
+        const val KEY_INTERESTS = "interest_ids"
         const val KEY_VIEWER = "viewer_id"
         const val KEY_LOCAL_STATE = "local_state"
         const val KEY_LOCAL_CITY = "local_city"

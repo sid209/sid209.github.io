@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -38,6 +41,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -84,6 +88,7 @@ import com.knowin.news.ui.HeroPlaceholder
 import com.knowin.news.ui.LANGUAGES
 import com.knowin.news.ui.UpdatedNote
 import com.knowin.news.ui.categoryMeta
+import com.knowin.news.ui.forYouLabel
 import com.knowin.news.ui.langNativeName
 import com.knowin.news.ui.topStoriesLabel
 import com.knowin.news.ui.fmtInrFromPoints
@@ -137,6 +142,7 @@ fun HomeScreen(
     val lang by vm.lang.collectAsStateWithLifecycle()
     val hasMore by vm.feedHasMore.collectAsStateWithLifecycle()
     val loadingMore by vm.feedLoadingMore.collectAsStateWithLifecycle()
+    val interests by vm.interests.collectAsStateWithLifecycle()
 
     val searching = query.trim().isNotEmpty()
 
@@ -152,6 +158,7 @@ fun HomeScreen(
     val counts = remember(articles) { articles.groupingBy { it.category.lowercase() }.eachCount() }
     val title = when {
         searching -> if (lang == "hi") "“${query.trim()}” के परिणाम" else "Results for “${query.trim()}”"
+        category == "all" && interests.isNotEmpty() -> forYouLabel(lang)
         category == "all" -> topStoriesLabel(lang)
         else -> categoryMeta(category, lang).name
     }
@@ -344,11 +351,14 @@ fun HomeScreen(
 
 // ---- Categories --------------------------------------------------------------------
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun CategoriesScreen(
     counts: Map<String, Int>,
     onPick: (String) -> Unit,
     lang: String = "en",
+    interests: Set<String> = emptySet(),
+    onToggleInterest: (String) -> Unit = {},
 ) {
     val gridIds = listOf("local", "india", "politics", "world", "business", "technology", "entertainment", "sports", "viral")
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
@@ -371,6 +381,30 @@ fun CategoriesScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        if (lang == "hi") "आपकी रुचियाँ" else "Your interests",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        if (lang == "hi") "चुनी हुई श्रेणियों की खबरें फ़ीड में ऊपर दिखेंगी।"
+                        else "Stories from your picks appear first in the feed.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        gridIds.filter { it != "local" }.forEach { id ->
+                            val meta = categoryMeta(id, lang)
+                            FilterChip(
+                                selected = id in interests,
+                                onClick = { onToggleInterest(id) },
+                                label = { Text("${meta.emoji} ${meta.name}") },
+                            )
+                        }
+                    }
+                }
+            }
             items(gridIds, key = { it }) { id ->
                 val meta = categoryMeta(id, lang)
                 val count = counts[id] ?: 0

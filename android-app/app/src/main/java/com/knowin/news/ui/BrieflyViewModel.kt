@@ -128,6 +128,10 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
     private val _lang = MutableStateFlow(prefs.lang().takeIf { isSupportedLang(it) } ?: "en")
     val lang: StateFlow<String> = _lang.asStateFlow()
 
+    // Interests picked by the reader; ranked first in the feed.
+    private val _interests = MutableStateFlow(prefs.interests())
+    val interests: StateFlow<Set<String>> = _interests.asStateFlow()
+
     // Earn
     private val _earn = MutableStateFlow(EarnState())
     val earn: StateFlow<EarnState> = _earn.asStateFlow()
@@ -175,6 +179,18 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
         _category.value = id
     }
 
+    /** Add/remove an interest and re-rank the feed. */
+    fun toggleInterest(id: String) {
+        val next = _interests.value.toMutableSet()
+        if (!next.add(id)) next.remove(id)
+        _interests.value = next
+        prefs.setInterests(next)
+        loadFeed(force = false)
+    }
+
+    private fun interestsParam(): String? =
+        _interests.value.joinToString(",").takeIf { it.isNotEmpty() }
+
     private var feedLangInFlight: String? = null
 
     fun loadFeed(force: Boolean) {
@@ -188,7 +204,7 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
             if (reqLang == _lang.value) _feedError.value = null
             try {
                 if (force) runCatching { api.refresh(reqLang) }
-                val res = api.news(category = "all", limit = feedPageSize, offset = 0, lang = reqLang)
+                val res = api.news(category = "all", limit = feedPageSize, offset = 0, lang = reqLang, interests = interestsParam())
                 if (reqLang == _lang.value) {
                     _articles.value = res.articles.filter { it.id !in _hiddenIds.value }
                     feedLoadedCount = res.articles.size
@@ -213,7 +229,7 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _feedLoadingMore.value = true
             try {
-                val res = api.news(category = "all", limit = feedPageSize, offset = feedLoadedCount, lang = reqLang)
+                val res = api.news(category = "all", limit = feedPageSize, offset = feedLoadedCount, lang = reqLang, interests = interestsParam())
                 if (reqLang == _lang.value) {
                     val known = _articles.value.map { it.id }.toSet()
                     val fresh = res.articles.filter { it.id !in known && it.id !in _hiddenIds.value }

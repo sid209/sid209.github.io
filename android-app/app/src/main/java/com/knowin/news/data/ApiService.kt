@@ -22,6 +22,7 @@ interface BrieflyApi {
         @Query("limit") limit: Int = 100,
         @Query("offset") offset: Int = 0,
         @Query("lang") lang: String = "en",
+        @Query("interests") interests: String? = null,
     ): ArticlesResponse
 
     @GET("api/categories")

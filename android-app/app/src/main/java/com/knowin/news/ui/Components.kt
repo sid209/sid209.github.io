@@ -159,6 +159,19 @@ fun topStoriesLabel(lang: String): String = when (lang) {
     else -> "Top stories"
 }
 
+/** Feed title when the reader has interests: their picks are ranked first. */
+fun forYouLabel(lang: String): String = when (lang) {
+    "hi" -> "आपके लिए"
+    "gu" -> "તમારા માટે"
+    "kn" -> "ನಿಮಗಾಗಿ"
+    "ta" -> "உங்களுக்காக"
+    "te" -> "మీ కోసం"
+    "bn" -> "আপনার জন্য"
+    "or" -> "ଆପଣଙ୍କ ପାଇଁ"
+    "mr" -> "तुमच्यासाठी"
+    else -> "For you"
+}
+
 fun categoryMeta(idOrName: String, lang: String = "en"): CategoryMeta {
     val base = CATEGORY_METAS[idOrName.lowercase()]
         ?: CategoryMeta(idOrName.lowercase(), idOrName, Color(0xFF12B886), "🌍")
