@@ -11,15 +11,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-val BrandRed = Color(0xFFE03131)
-val BrandRedDark = Color(0xFFC92A2A)
+val BrandRed = Color(0xFFC21B22)
+val BrandRedDark = Color(0xFF9E161C)
 val BrandPink = Color(0xFFC2255C)
 val BrandPurple = Color(0xFF862E9C)
 
 private val LightColors = lightColorScheme(
     primary = BrandRed,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFE3E3),
+    primaryContainer = Color(0xFFFFF0F1),
     onPrimaryContainer = BrandRedDark,
     secondary = BrandPink,
     background = Color(0xFFF6F7FB),
@@ -33,7 +33,7 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFFF8787),
+    primary = BrandRed,
     onPrimary = Color(0xFF2B0B0B),
     primaryContainer = Color(0xFF3D1A1A),
     onPrimaryContainer = Color(0xFFFFD3D3),

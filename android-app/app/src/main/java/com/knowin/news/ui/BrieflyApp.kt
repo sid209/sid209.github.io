@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
@@ -63,6 +64,7 @@ import com.knowin.news.ui.screens.HomeScreen
 import com.knowin.news.ui.screens.LocalScreen
 import com.knowin.news.ui.screens.NotificationsScreen
 import com.knowin.news.ui.screens.OpinionEditorScreen
+import com.knowin.news.ui.theme.BrandRed
 import com.knowin.news.ui.screens.SavedScreen
 import com.knowin.news.ui.screens.WithdrawScreen
 
@@ -109,12 +111,12 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
             earnPrompt = if (FeatureFlags.EARNING) vm.promptForArticle(fresh.id) else null,
             categoryLabel = categoryMeta(fresh.category, lang).name.uppercase(),
             onBack = { detail = null },
-            onToggleSave = { vm.toggleSaved(fresh.id) },
+            onToggleSave = { vm.toggleSaved(fresh.id, fresh) },
             onEngage = { type -> vm.trackEvent(fresh.id, type) },
             onLike = {
                 // Swipe right: like it, then bring the next story.
                 val next = vm.nextArticleAfter(fresh.id)
-                vm.likeArticle(fresh.id)
+                vm.likeArticle(fresh)
                 if (next != null) openArticle(next) else detail = null
             },
             onDislike = {
@@ -203,7 +205,19 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
                     }) {
                         BadgedBox(badge = {
                             if (notifUnread > 0) {
-                                Badge { Text(if (notifUnread > 9) "9+" else "$notifUnread") }
+                                Surface(
+                                    shape = CircleShape,
+                                    color = BrandRed,
+                                    modifier = Modifier.size(20.dp),
+                                ) {
+                                    Text(
+                                        text = if (notifUnread > 9) "9+" else "$notifUnread",
+                                        color = Color.White,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.align(Alignment.Center),
+                                    )
+                                }
                             }
                         }) {
                             Icon(Icons.Filled.Notifications, contentDescription = "Notifications")
@@ -270,7 +284,11 @@ fun BriefSaveApp(vm: BrieflyViewModel) {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (tab) {
-                Tab.Home -> HomeScreen(vm = vm, onOpenArticle = { openArticle(it) })
+                Tab.Home -> HomeScreen(
+                    vm = vm,
+                    onOpenArticle = { openArticle(it) },
+                    onOpenLocal = { tab = Tab.Local },
+                )
                 Tab.Local -> LocalScreen(vm = vm, onOpenArticle = { openArticle(it) })
                 Tab.Categories -> CategoriesScreen(
                     counts = countsFor(articles),

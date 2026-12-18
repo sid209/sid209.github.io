@@ -46,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
@@ -128,6 +129,7 @@ private fun LanguageButton(label: String, selected: Boolean, onClick: () -> Unit
 fun HomeScreen(
     vm: BrieflyViewModel,
     onOpenArticle: (Article) -> Unit,
+    onOpenLocal: () -> Unit = {},
 ) {
     val articles by vm.articles.collectAsStateWithLifecycle()
     val category by vm.category.collectAsStateWithLifecycle()
@@ -210,27 +212,57 @@ fun HomeScreen(
             }
             // Search bar sits on top of the feed (above Top stories).
             item {
+                val searchColors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    cursorColor = BrandRed,
+                    focusedBorderColor = BrandRed,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    focusedLeadingIconColor = BrandRed,
+                    unfocusedLeadingIconColor = BrandRed,
+                    focusedTrailingIconColor = BrandRed,
+                    unfocusedTrailingIconColor = BrandRed,
+                )
                 OutlinedTextField(
                     value = query,
                     onValueChange = { vm.onSearchQueryChange(it) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    placeholder = { Text("Search headlines, topics, sources…") },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    placeholder = {
+                        Text(
+                            "Search headlines, topics…",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Filled.Search, contentDescription = "Search", tint = BrandRed)
+                    },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { vm.onSearchQueryChange("") }) {
-                                Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                                Icon(Icons.Filled.Close, contentDescription = "Clear search", tint = BrandRed)
                             }
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = searchColors,
+                    textStyle = MaterialTheme.typography.bodyMedium,
                 )
             }
 
             if (!searching) {
                 item {
-                    CategoryChipsRow(counts = counts, selected = category, onSelect = { vm.setCategory(it) }, lang = lang)
+                    CategoryChipsRow(
+                        counts = counts,
+                        selected = category,
+                        onSelect = { id -> if (id == "local") onOpenLocal() else vm.setCategory(id) },
+                        lang = lang,
+                    )
                 }
             }
 
@@ -360,7 +392,7 @@ fun CategoriesScreen(
     interests: Set<String> = emptySet(),
     onToggleInterest: (String) -> Unit = {},
 ) {
-    val gridIds = listOf("local", "india", "politics", "world", "business", "technology", "entertainment", "sports", "viral")
+    val gridIds = listOf("india", "local", "politics", "world", "business", "technology", "entertainment", "sports", "viral")
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -442,9 +474,14 @@ fun SavedScreen(
 ) {
     val articles by vm.articles.collectAsStateWithLifecycle()
     val savedIds by vm.savedIds.collectAsStateWithLifecycle()
+    val savedCache by vm.savedCache.collectAsStateWithLifecycle()
     val readIds by vm.readIds.collectAsStateWithLifecycle()
     val lang by vm.lang.collectAsStateWithLifecycle()
-    val saved = articles.filter { it.id in savedIds }
+    val byId = remember(articles, savedCache) { (articles + savedCache.values).associateBy { it.id } }
+    val saved = savedIds.mapNotNull { byId[it] }
+
+    // Saved stories that fell out of the loaded feed are fetched by id once.
+    LaunchedEffect(savedIds) { vm.resolveSavedArticles() }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Row(
@@ -793,13 +830,6 @@ private fun CommentsSection(articleId: String) {
                     Text(c.text, fontSize = 13.sp)
                 }
             }
-        }
-        if (comments.isEmpty()) {
-            Text(
-                "No opinions yet — be the first.",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

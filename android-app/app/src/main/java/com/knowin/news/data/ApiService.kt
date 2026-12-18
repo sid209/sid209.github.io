@@ -25,6 +25,9 @@ interface BrieflyApi {
         @Query("interests") interests: String? = null,
     ): ArticlesResponse
 
+    @GET("api/article/{id}")
+    suspend fun article(@Path("id") id: String): ArticleResponse
+
     @GET("api/categories")
     suspend fun categories(): CategoriesResponse
 

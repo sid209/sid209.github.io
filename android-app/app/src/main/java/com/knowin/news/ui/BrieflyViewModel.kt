@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-val CATEGORIES = listOf("all", "india", "politics", "world", "business", "technology", "entertainment", "sports", "viral")
+val CATEGORIES = listOf("all", "india", "local", "politics", "world", "business", "technology", "entertainment", "sports", "viral")
 
 data class EarnState(
     val overview: OpinionsOverview? = null,
@@ -102,6 +102,10 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
 
     private val _hiddenIds = MutableStateFlow(prefs.hiddenIds())
     val hiddenIds: StateFlow<Set<String>> = _hiddenIds.asStateFlow()
+
+    /** Saved stories resolved by id, so saves survive feed refreshes and language switches. */
+    private val _savedCache = MutableStateFlow(prefs.savedArticles())
+    val savedCache: StateFlow<Map<String, Article>> = _savedCache.asStateFlow()
 
     // ---- paging ---------------------------------------------------------------
     private val feedPageSize = 50
@@ -246,9 +250,11 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** Swipe right in a story: save it and pay the creator an engagement. */
-    fun likeArticle(articleId: String) {
+    fun likeArticle(article: Article) {
+        val articleId = article.id
         if (articleId !in _savedIds.value) {
             _savedIds.update { it + articleId }
+            _savedCache.update { it + (articleId to article) }
             trackEvent(articleId, "like")
             persistSets()
         }
@@ -258,6 +264,7 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
     fun dislikeArticle(articleId: String) {
         _hiddenIds.update { it + articleId }
         _savedIds.update { it - articleId }
+        _savedCache.update { it - articleId }
         persistSets()
         _articles.update { list -> list.filterNot { it.id == articleId } }
     }
@@ -289,17 +296,52 @@ class BrieflyViewModel(application: Application) : AndroidViewModel(application)
         persistSets()
     }
 
-    fun toggleSaved(articleId: String) {
+    fun toggleSaved(articleId: String, article: Article? = null) {
         val wasSaved = articleId in _savedIds.value
         _savedIds.update { cur -> if (wasSaved) cur - articleId else cur + articleId }
-        if (!wasSaved) trackEvent(articleId, "save")
+        if (wasSaved) {
+            _savedCache.update { it - articleId }
+        } else {
+            if (article != null) _savedCache.update { it + (articleId to article) }
+            trackEvent(articleId, "save")
+        }
         persistSets()
+    }
+
+    /**
+     * Saved stories can drop out of the loaded feed (refresh, language switch),
+     * so fetch any saved id we can't resolve locally and cache it. Ids the server
+     * no longer knows (404) are pruned so the badge matches what the list can show.
+     */
+    fun resolveSavedArticles() {
+        val inFeed = _articles.value.mapTo(HashSet()) { it.id }
+        val missing = _savedIds.value - inFeed - _savedCache.value.keys
+        if (missing.isEmpty()) return
+        viewModelScope.launch {
+            for (id in missing) {
+                runCatching { api.article(id).article }.fold(
+                    onSuccess = { article ->
+                        if (article != null && article.id in _savedIds.value) {
+                            _savedCache.update { it + (article.id to article) }
+                            prefs.saveSavedArticles(_savedCache.value)
+                        }
+                    },
+                    onFailure = { e ->
+                        if (e is retrofit2.HttpException && e.code() == 404) {
+                            _savedIds.update { it - id }
+                            persistSets()
+                        }
+                    },
+                )
+            }
+        }
     }
 
     fun isSaved(articleId: String): Boolean = articleId in _savedIds.value
 
     private fun persistSets() {
         prefs.saveSets(_savedIds.value, _readIds.value, _hiddenIds.value)
+        prefs.saveSavedArticles(_savedCache.value)
     }
 
     fun setLanguage(lang: String) {

@@ -196,6 +196,7 @@ fun CategoryChipsRow(
     ) {
         items(CATEGORIES, key = { it }) { id ->
             val isActive = id == selected
+            val meta = categoryMeta(id, lang)
             val count = if (id == "all") total else counts[id] ?: 0
             val bg = if (isActive) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface
             val fg = if (isActive) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant
@@ -210,15 +211,20 @@ fun CategoryChipsRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
                 ) {
-                    Text(categoryMeta(id, lang).name, color = fg, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                    Surface(shape = RoundedCornerShape(50), color = if (isActive) fg.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(
-                            "$count",
-                            color = fg,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                        )
+                    if (id == "local") {
+                        // Local opens the regional screen; no feed count to show.
+                        Text("${meta.emoji} ${meta.name}", color = fg, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    } else {
+                        Text(meta.name, color = fg, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                        Surface(shape = RoundedCornerShape(50), color = if (isActive) fg.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant) {
+                            Text(
+                                "$count",
+                                color = fg,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                            )
+                        }
                     }
                 }
             }

@@ -2,11 +2,15 @@ package com.knowin.news.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 /** Tiny local prefs: saved/read article ids and the dark-mode choice. */
 class BrieflyPrefs(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("briefly", Context.MODE_PRIVATE)
+
+    private val gson = Gson()
 
     fun savedIds(): Set<String> = prefs.getStringSet(KEY_SAVED, emptySet()) ?: emptySet()
     fun readIds(): Set<String> = prefs.getStringSet(KEY_READ, emptySet()) ?: emptySet()
@@ -18,6 +22,18 @@ class BrieflyPrefs(context: Context) {
             .putStringSet(KEY_READ, read)
             .putStringSet(KEY_HIDDEN, hidden)
             .apply()
+    }
+
+    /** Full copies of saved stories, so they still open after the feed rotates. */
+    fun savedArticles(): Map<String, Article> {
+        val raw = prefs.getString(KEY_SAVED_ARTICLES, null) ?: return emptyMap()
+        return runCatching {
+            gson.fromJson<Map<String, Article>>(raw, object : TypeToken<Map<String, Article>>() {}.type)
+        }.getOrDefault(emptyMap())
+    }
+
+    fun saveSavedArticles(articles: Map<String, Article>) {
+        prefs.edit().putString(KEY_SAVED_ARTICLES, gson.toJson(articles)).apply()
     }
 
     /** null = follow system */
@@ -83,6 +99,7 @@ class BrieflyPrefs(context: Context) {
 
     private companion object {
         const val KEY_SAVED = "saved_ids"
+        const val KEY_SAVED_ARTICLES = "saved_articles"
         const val KEY_READ = "read_ids"
         const val KEY_HIDDEN = "hidden_ids"
         const val KEY_DARK = "dark_theme"
