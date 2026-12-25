@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Wishora — Visitor Locations</title>
+<style>
+  :root{--bg:#0f0a16;--bg2:#1b1026;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--ink:#f6effa;--mut:#b9a9c8;--gold:#ffd36e;--pink:#ff7fa8;--green:#7ee0a3}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(1100px 600px at 10% -10%,#3a1740 0,transparent 60%),radial-gradient(900px 500px at 105% 0,#1c2b4d 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));padding:26px 18px 60px}
+  .wrap{max-width:1120px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
+  .brand{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
+  h1{font-size:clamp(25px,4vw,36px);margin:6px 0 4px;font-weight:700;letter-spacing:-.5px}
+  .sub{color:var(--mut);font-size:14px;margin:0}
+  .btns{display:flex;gap:8px;align-items:center}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);padding:9px 15px;border-radius:99px;transition:.15s}
+  button:hover{background:rgba(255,255,255,.14)}
+  button.gold{background:linear-gradient(180deg,#ffe39b,#f0b84a);color:#2a1600;border-color:transparent;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 16px;backdrop-filter:blur(8px)}
+  .stat b{display:block;font-size:27px;letter-spacing:-.5px;line-height:1.15}
+  .stat span{color:var(--mut);font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+  input[type=search]{flex:1;min-width:220px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:11px 18px;outline:none}
+  input[type=search]:focus{border-color:var(--gold)}
+  .pill{font-size:12px;color:var(--mut);white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;backdrop-filter:blur(8px)}
+  .tblwrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:780px}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);font-weight:600;white-space:nowrap}
+  td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:rgba(255,255,255,.04)}
+  .uid{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--gold);background:rgba(255,211,110,.1);border:1px solid rgba(255,211,110,.22);padding:3px 8px;border-radius:8px;white-space:nowrap}
+  .flag{font-size:17px;margin-right:6px;vertical-align:-1px}
+  .loc b{font-weight:600}
+  .loc small{color:var(--mut);display:block;margin-top:1px}
+  .coords{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--mut);text-decoration:none}
+  .coords:hover{color:var(--gold)}
+  .dev{color:var(--mut)}
+  .num{text-align:center;font-variant-numeric:tabular-nums}
+  .time{color:var(--mut);white-space:nowrap;font-size:12.5px}
+  .empty{padding:54px 20px;text-align:center;color:var(--mut)}
+  .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+  .err{border-color:rgba(255,110,130,.45);background:rgba(255,90,110,.08);color:#ffd0d8;padding:14px 16px;border-radius:16px;margin-bottom:12px;display:none}
+  footer{margin-top:18px;color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}body{padding:20px 12px 46px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">Wishora Analytics</div>
+      <h1>Visitor locations</h1>
+      <p class="sub">Anonymous install IDs and approximate areas from the network edge — no GPS, no IP addresses.</p>
+    </div>
+    <div class="btns">
+      <span class="pill" id="updated">Loading…</span>
+      <button id="refresh">Refresh</button>
+      <a href="https://wishora-app.pages.dev" style="text-decoration:none"><button class="gold">Open Wishora</button></a>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="s-total">–</b><span>Visitors</span></div>
+    <div class="stat"><b id="s-countries">–</b><span>Countries</span></div>
+    <div class="stat"><b id="s-cities">–</b><span>Cities</span></div>
+    <div class="stat"><b id="s-hits">–</b><span>Total visits</span></div>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search city, country, user ID or device…" autocomplete="off">
+    <span class="pill" id="shown"></span>
+  </div>
+
+  <div class="card">
+    <div class="tblwrap">
+      <table>
+        <thead><tr>
+          <th>User</th><th>Approx. location</th><th>Coords</th><th>Device</th><th>Ver.</th><th class="num">Visits</th><th>First seen</th><th>Last seen</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none"><b>No visitors yet</b>Open Wishora on a device — new visits appear here automatically.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Approximate area only (coordinates rounded to ~11 km). Data: <code>wishora-app.pages.dev/api/geo/report</code></span>
+    <span>Auto-refreshes every 60 seconds</span>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://wishora-app.pages.dev/api/geo/report';
+  var DATA = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var countryNames = null;
+  try { countryNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { }
+  function countryName(code) {
+    if (!code) return '';
+    try { return (countryNames && countryNames.of(code)) || code; } catch (e) { return code; }
+  }
+  function flag(code) {
+    if (!/^[A-Za-z]{2}$/.test(code || '')) return '';
+    return String.fromCodePoint.apply(null, code.toUpperCase().split('').map(function (c) { return 0x1F1E6 + c.charCodeAt(0) - 65; }));
+  }
+  function fmt(ts) {
+    if (!ts) return '–';
+    var d = new Date(ts);
+    if (isNaN(d)) return '–';
+    return d.toLocaleString(undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  function location(u) {
+    var parts = [u.city, u.region].filter(Boolean);
+    var line = parts.length ? parts.join(', ') : (u.timezone || 'Unknown area');
+    var ctry = countryName(u.country);
+    return '<span class="flag">' + flag(u.country) + '</span><b>' + esc(line) + '</b><small>' + esc(ctry || u.country || 'Unknown country') + '</small>';
+  }
+  function coords(u) {
+    if (u.lat == null || u.lon == null) return '<span class="coords">–</span>';
+    var lat = Number(u.lat).toFixed(1), lon = Number(u.lon).toFixed(1);
+    return '<a class="coords" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=' + encodeURIComponent(lat) + '&mlon=' + encodeURIComponent(lon) + '#map=7/' + encodeURIComponent(lat) + '/' + encodeURIComponent(lon) + '" title="Open approximate point on OpenStreetMap">' + esc(lat) + ', ' + esc(lon) + '</a>';
+  }
+  function render() {
+    var q = ($('q').value || '').trim().toLowerCase();
+    var list = DATA.filter(function (u) {
+      if (!q) return true;
+      return [u.label, u.city, u.region, u.country, countryName(u.country), u.platform].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    $('s-total').textContent = DATA.length;
+    $('s-countries').textContent = new Set(DATA.map(function (u) { return u.country; }).filter(Boolean)).size;
+    $('s-cities').textContent = new Set(DATA.map(function (u) { return [u.city, u.region, u.country].join('|'); }).filter(function (x) { return x !== '||'; })).size;
+    $('s-hits').textContent = DATA.reduce(function (n, u) { return n + (Number(u.hits) || 0); }, 0);
+    $('shown').textContent = list.length === DATA.length ? (DATA.length + ' ' + (DATA.length === 1 ? 'visitor' : 'visitors')) : ('Showing ' + list.length + ' of ' + DATA.length);
+    $('rows').innerHTML = list.map(function (u) {
+      return '<tr>' +
+        '<td><span class="uid">' + esc(u.label || '—') + '</span></td>' +
+        '<td class="loc">' + location(u) + '</td>' +
+        '<td>' + coords(u) + '</td>' +
+        '<td class="dev">' + esc(u.platform || '—') + '</td>' +
+        '<td class="dev">' + esc(u.ver || '—') + '</td>' +
+        '<td class="num">' + esc(u.hits || 1) + '</td>' +
+        '<td class="time">' + esc(fmt(u.firstSeen)) + '</td>' +
+        '<td class="time">' + esc(fmt(u.lastSeen)) + '</td></tr>';
+    }).join('');
+    $('empty').style.display = list.length ? 'none' : 'block';
+    if (!list.length && DATA.length) $('empty').innerHTML = '<b>No matches</b>Try a different search.';
+    else if (!list.length) $('empty').innerHTML = '<b>No visitors yet</b>Open Wishora on a device — new visits appear here automatically.';
+  }
+  var loading = false;
+  function load() {
+    if (loading) return; loading = true;
+    $('refresh').disabled = true;
+    fetch(API + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        DATA = Array.isArray(d.users) ? d.users : [];
+        $('err').style.display = 'none';
+        $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+        render();
+      })
+      .catch(function (e) {
+        $('err').style.display = 'block';
+        $('err').textContent = 'Could not load visitor data: ' + (e && e.message ? e.message : 'network error') + '. Showing the last known list.';
+        $('updated').textContent = 'Update failed';
+      })
+      .then(function () { loading = false; $('refresh').disabled = false; });
+  }
+  $('refresh').onclick = load;
+  $('q').addEventListener('input', render);
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
