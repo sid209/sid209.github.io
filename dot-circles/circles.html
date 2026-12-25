@@ -306,51 +306,6 @@
 
     .page-title { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 14px; }
 
-    /* Featured */
-    .featured-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px; margin-bottom: 26px;
-    }
-
-    .featured-card {
-      display: flex; flex-direction: column; gap: 16px;
-      padding: 16px; text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--border); border-radius: 10px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .featured-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
-
-    .featured-title {
-      font-size: 14.5px; font-weight: 600; line-height: 1.4; letter-spacing: -0.005em;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-      overflow: hidden; min-height: 2.8em;
-    }
-
-    .featured-author {
-      display: flex; align-items: center; gap: 8px;
-      margin-top: auto; font-size: 12px; color: var(--text-2);
-    }
-
-    .featured-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-top: auto; flex-wrap: wrap;
-    }
-
-    .featured-foot .featured-author { margin-top: 0; min-width: 0; }
-
-    .featured-revenue {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 1px 7px; border-radius: 999px;
-      background: var(--revenue-soft); border: 1px solid var(--revenue-border);
-      color: var(--revenue); font-size: 11.5px; font-weight: 700;
-      font-variant-numeric: tabular-nums; white-space: nowrap; flex: none;
-    }
-
-    .featured-revenue i { font-size: 9.5px; }
-
-
     .avatar-dot {
       width: 24px; height: 24px; border-radius: 50%;
       display: grid; place-items: center;
@@ -1355,11 +1310,6 @@
     }
 
     @media (max-width: 760px) {
-      .featured-grid { grid-template-columns: minmax(0, 1fr); }
-      .featured-title { min-height: 0; }
-      .featured-card { gap: 12px; }
-      .featured-foot { justify-content: space-between; }
-      .featured-revenue { font-size: 12px; }
       .search-wrap { display: none; }
       .thread-item { grid-template-columns: 34px minmax(0, 1fr); }
       .thread-avatar { width: 34px; height: 34px; font-size: 13px; }
@@ -1584,7 +1534,6 @@
       }
 
       .page-title { font-size: 15px; margin-bottom: 10px; }
-      .featured-grid { gap: 10px; margin-bottom: 20px; }
 
       .thread-item { padding: 14px; }
 
@@ -1784,34 +1733,28 @@
           </div>
 
 
-          <section>
-            <h1 class="page-title">Featured posts</h1>
-            <div class="featured-grid" id="featured-grid"></div>
+          <section id="earning-members" class="earning-members" aria-label="Top earners today">
+            <div class="earning-head"><h3>Top Earners Today</h3><small>Daily earnings</small></div>
+            <div class="earning-row">
+              <span class="earning-rank"><span class="earning-crown">★</span></span>
+              <span class="earning-name">@dev_11111111-2222-3333-4444-555555555555.circles</span>
+              <span class="earning-amount">$142.50</span>
+            </div>
+            <div class="earning-row">
+              <span class="earning-rank">2</span>
+              <span class="earning-name">@dev_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.circles</span>
+              <span class="earning-amount">$131.25</span>
+            </div>
+            <div class="earning-row">
+              <span class="earning-rank">3</span>
+              <span class="earning-name">@dev_00000000-1111-2222-3333-444444444444.circles</span>
+              <span class="earning-amount">$120.00</span>
+            </div>
           </section>
 
           <div class="content-grid">
             <section class="feed-col">
               <div id="category-grid" class="category-grid"></div>
-
-              <!-- Earning members today (static, hand-authored; no external data) -->
-              <section id="earning-members" class="earning-members" aria-label="Top earners today">
-                <div class="earning-head"><h3>Top Earners Today</h3><small>Daily earnings</small></div>
-                <div class="earning-row">
-                  <span class="earning-rank"><span class="earning-crown">★</span></span>
-                  <span class="earning-name">@dev_11111111-2222-3333-4444-555555555555.circles</span>
-                  <span class="earning-amount">$142.50</span>
-                </div>
-                <div class="earning-row">
-                  <span class="earning-rank">2</span>
-                  <span class="earning-name">@dev_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.circles</span>
-                  <span class="earning-amount">$131.25</span>
-                </div>
-                <div class="earning-row">
-                  <span class="earning-rank">3</span>
-                  <span class="earning-name">@dev_00000000-1111-2222-3333-444444444444.circles</span>
-                  <span class="earning-amount">$120.00</span>
-                </div>
-              </section>
 
 
               <div id="category-feed" class="category-feed" hidden>
@@ -1969,17 +1912,14 @@
       <i class="fas fa-house"></i><span>Home</span>
       <span class="tab-badge" id="home-badge" hidden>0</span>
     </button>
-    <button class="tab-item" data-tab="hot" onclick="appTab('hot')">
-      <i class="fas fa-fire"></i><span>Hot</span>
-    </button>
-    <button class="tab-item tab-primary" data-tab="post" onclick="appTab('post')" aria-label="New post">
-      <i class="fas fa-plus"></i><span>Post</span>
+    <button class="tab-item" data-tab="following" onclick="appTab('following')">
+      <i class="fas fa-user-group"></i><span>Following</span>
     </button>
     <button class="tab-item" data-tab="review" onclick="appTab('review')">
       <i class="fas fa-star"></i><span>Review</span>
     </button>
-    <button class="tab-item" data-tab="following" onclick="appTab('following')">
-      <i class="fas fa-user-group"></i><span>Following</span>
+    <button class="tab-item" data-tab="games" onclick="appTab('games')">
+      <i class="fas fa-gamepad"></i><span>Games</span>
     </button>
   </nav>
 
@@ -3421,7 +3361,6 @@
 
     function renderForum() {
       renderCategoryGrid();
-      renderFeatured();
       renderActivityCard();
       if (feedMode === 'following') renderFollowingView();
       else if (feedMode !== 'categories') renderFlat(feedMode);
@@ -3491,27 +3430,6 @@
       if (empty) empty.hidden = true;
     }
 
-    function renderFeatured() {
-      const picks = [['journey', 'j1'], ['tools', 't1'], ['coupons', 'c1']];
-      document.getElementById('featured-grid').innerHTML = picks.map(([cat, id]) => {
-        const t = threads[cat].find(x => x.id === id);
-        if (!t) return '';
-        return `
-          <button class="featured-card" onclick="openPost('${cat}', '${id}')">
-            <span class="featured-title">${escapeHtml(t.title)}</span>
-            <span class="featured-foot">
-              <span class="featured-author">
-                <span class="avatar-dot ${cat}">${initials(t.author)}</span>
-                ${escapeHtml(t.author)}
-              </span>
-              <span class="featured-revenue" title="Revenue earned from this post's karma">
-                <i class="fas fa-dollar-sign"></i>${formatRevenue(calculateRevenue(t))}
-              </span>
-            </span>
-          </button>`;
-      }).join('');
-    }
-
     function collectThreads() {
       const all = [];
       ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa'].forEach(cat => {
@@ -3546,7 +3464,7 @@
       if (tab && ['games'].includes(tab.dataset.tab)) {
         setActiveTab('home');
       } else if (!tab) {
-        setActiveTab(feedMode === 'hot' ? 'hot' : (feedMode === 'categories' && selectedCategory === 'review' ? 'review' : 'home'));
+        setActiveTab(feedMode === 'categories' && selectedCategory === 'review' ? 'review' : 'home');
       }
     }
 
@@ -4240,7 +4158,6 @@
       } else if (feedMode !== 'categories') {
         renderFlat(feedMode);
       }
-      renderFeatured();
       refreshThreadBadges();
       refreshPostStats();
     }
@@ -4596,7 +4513,11 @@
       Object.keys(threads).forEach(cat => {
         threads[cat].forEach(t => {
           if (t._serverContent) return; // GitHub/non-user content is not local user activity
-          if ((t.author || '').toLowerCase() === name && !isTestPost(t)) all.push({ cat, thread: t });
+          if (isTestPost(t)) return;
+          // Own posts are matched by the local flag first so a regenerated
+          // identity never orphans posts created earlier on this device.
+          const isMine = t._localUser === true || (t.author || '').toLowerCase() === name;
+          if (isMine) all.push({ cat, thread: t });
         });
       });
       return all;
@@ -6099,13 +6020,6 @@
           renderActivityCard();
           scrollTop();
           break;
-        case 'hot':
-          setFeedMode('hot');
-          setActiveTab('hot');
-          break;
-        case 'post':
-          openComposeModal();
-          break;
         case 'following':
           ensureForumView();
           searchTerm = '';
@@ -6165,6 +6079,9 @@
         }
       } catch (e) {}
       startLiveStats();
+      // Paint the activity card once identity + saved local posts are settled so
+      // the POSTS/RESPONSES/KARMA/EARNED counters are right on first view.
+      renderActivityCard();
       // Grow the user's karma/revenue a little at a time while the app is open,
       // and repaint the post they are looking at.
       tickEngagement();
