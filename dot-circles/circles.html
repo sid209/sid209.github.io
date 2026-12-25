@@ -3922,6 +3922,7 @@
       const replyObj = { id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), author: authorName(), time: 'just now', badge: 'You', text: text, _localUser: true };
       thread.replies.push(replyObj);
       thread.comments += 1;
+      notifyPostEngagement('replies', category, thread, 1, thread.comments);
       logActivity('reply_posted', { postId: threadId, category: category, self: false });
       // Persist replies only in this device's local forum state.
       bumpPublishedStats(thread);
@@ -5321,14 +5322,14 @@
     }
 
     // ==================== LOCAL POST ENGAGEMENT NOTIFICATIONS ====================
-    // Android WebView shows local push notifications for views + likes on a post.
+    // Android WebView shows local push notifications for views, likes and replies on a post.
     // Browser builds safely no-op. No notification content or user activity is sent remotely.
     function notifyPostEngagement(kind, cat, thread, delta, total) {
       try {
         if (!thread || !delta || Number(delta) <= 0) return;
         const bridge = window.AndroidNotifications;
         if (!bridge) return;
-        const safeKind = kind === 'likes' ? 'likes' : 'views';
+        const safeKind = (kind === 'likes' || kind === 'replies') ? kind : 'views';
         const title = thread.title || thread.name || 'Post';
         const postId = thread.id || '';
         const category = cat || '';
@@ -5336,6 +5337,8 @@
         const totalCount = Number.isFinite(Number(total)) ? Math.round(Number(total)) : -1;
         if (typeof bridge.notifyEngagement === 'function') {
           bridge.notifyEngagement(safeKind, category, String(postId), String(title), amount, totalCount);
+        } else if (safeKind === 'replies' && typeof bridge.notifyReplies === 'function') {
+          bridge.notifyReplies(category, String(postId), String(title), amount, totalCount);
         } else if (safeKind === 'likes' && typeof bridge.notifyLikes === 'function') {
           bridge.notifyLikes(category, String(postId), String(title), amount, totalCount);
         } else if (safeKind === 'views' && typeof bridge.notifyViews === 'function') {
