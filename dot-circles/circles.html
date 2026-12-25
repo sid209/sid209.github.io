@@ -1754,7 +1754,7 @@
             </div>
             <div class="payout-progress" aria-label="Payout progress">
               <div class="payout-track"><span id="payout-fill"></span></div>
-              <span class="payout-label" id="payout-text">$0.00 of $100 earned</span>
+              <span class="payout-label" id="payout-text">$0.00 of $80 earned</span>
             </div>
 
             <div class="activity-posts" id="activity-posts" hidden>
@@ -2132,7 +2132,7 @@
       <div class="modal-body">
         <div class="payout-info-notice">
           <i class="fas fa-info-circle"></i>
-          <span>No real-money payout is processed by this app. The in-app payout minimum is $100 and displayed revenue is hard-capped at $96.44. Anything you enter here is stored on your device only.</span>
+          <span>No real-money payout is processed by this app. The in-app payout minimum is $80 and displayed revenue is hard-capped at $76. Anything you enter here is stored on your device only.</span>
         </div>
         <label class="field-label" for="payout-email">Email for payout notifications</label>
         <input type="email" class="field-input" id="payout-email" placeholder="you@example.com" autocomplete="email" required>
@@ -4612,16 +4612,16 @@
     }
 
     // Revenue earned from total karma (karma * REVENUE_PER_KARMA).
-    // Karma and revenue always match. Hard-capped at $96.44.
-    const REVENUE_HARD_CAP = 96.44;
+    // Karma and revenue always match. Hard-capped at $76.
+    const REVENUE_HARD_CAP = 76;
     function postRevenue() {
       const raw = userKarma() * REVENUE_PER_KARMA;
       return Math.min(raw, REVENUE_HARD_CAP);
     }
 
-    // Payout progress uses the $100 minimum. The hard cap above keeps the
+    // Payout progress uses the $80 minimum. The hard cap above keeps the
     // displayed balance below that minimum.
-    const PAYOUT_TARGET = 100;
+    const PAYOUT_TARGET = 80;
 
     // ==================== REVENUE EARNED TODAY (for daily native notification) ====================
     const DAILY_REVENUE_KEY = 'circles_rev_today_v1';
@@ -4670,8 +4670,8 @@
 
     // Views accrue continuously through the day so the user's post karma (and
     // therefore revenue) rises a little at a time, at that day's own rate. The
-    // gain shrinks as the balance nears the $100 payout minimum, and the
-    // $96.44 hard cap ensures the target is never reached. Returns the karma
+    // gain shrinks as the balance nears the $80 payout minimum, and the
+    // $76 hard cap ensures the target is never reached. Returns the karma
     // added by this call.
     // Spread a day's earning over 24 hours: never process more than this
     // much elapsed time in a single call, so revenue drips in small steps
