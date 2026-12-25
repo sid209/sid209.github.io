@@ -83,7 +83,7 @@
     <div class="tblwrap">
       <table>
         <thead><tr>
-          <th>User</th><th>Approx. location</th><th>Coords</th><th>Device</th><th>Ver.</th><th class="num">Visits</th><th>First seen</th><th>Last seen</th>
+          <th>User</th><th>Approx. location</th><th>Coords</th><th>Platform</th><th>Device</th><th>Ver.</th><th class="num">Visits</th><th>First seen</th><th>Last seen</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -147,6 +147,7 @@
         '<td class="loc">' + location(u) + '</td>' +
         '<td>' + coords(u) + '</td>' +
         '<td class="dev">' + esc(u.platform || '—') + '</td>' +
+        '<td class="dev">' + esc(u.device || '—') + '</td>' +
         '<td class="dev">' + esc(u.ver || '—') + '</td>' +
         '<td class="num">' + esc(u.hits || 1) + '</td>' +
         '<td class="time">' + esc(fmt(u.firstSeen)) + '</td>' +
