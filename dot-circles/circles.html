@@ -383,6 +383,48 @@
     .earning-empty { margin: 0; font-size: 12px; color: var(--text-3); }
     .earning-crown { color: #e8a33d; margin-right: 3px; }
 
+    /* Your Followed Creator's Posts (under Pinned on home) */
+    .followed-creators { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); }
+    .followed-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .followed-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-1); display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .followed-head h3 i { color: var(--accent); font-size: 12px; flex: none; }
+    .followed-manage { border: 0; background: none; color: var(--accent); font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 2px 4px; flex: none; }
+    .followed-list { display: flex; flex-direction: column; }
+    .followed-empty { margin: 0; font-size: 12px; color: var(--text-3); }
+    .followed-row { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-top: 1px solid var(--border); }
+    .followed-row:first-child { border-top: 0; }
+    .followed-avatar { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #fff; background: var(--accent); }
+    .followed-main { flex: 1 1 auto; min-width: 0; cursor: pointer; }
+    .followed-title { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .followed-meta { display: block; font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+    .followed-share { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); display: grid; place-items: center; cursor: pointer; font-size: 11px; }
+    .followed-share:hover { color: var(--accent); border-color: var(--accent-border); }
+
+    /* Creator profile + share sheet */
+    .creator-hero { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .creator-avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 700; color: #fff; background: var(--accent); flex: none; }
+    .creator-id { min-width: 0; }
+    .creator-handle { font-size: 14px; font-weight: 700; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .creator-sub { font-size: 11.5px; color: var(--text-3); }
+    .creator-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .creator-action { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .creator-action.is-following { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .creator-action.secondary { border-color: var(--border); background: var(--surface-2); color: var(--text-2); }
+    .creator-posts { display: flex; flex-direction: column; }
+    .creator-posts-title { font-size: 12px; font-weight: 700; color: var(--text-2); margin: 4px 0 2px; }
+    .share-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .share-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-1); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .share-item:active { background: var(--surface-2); }
+    .share-item i { font-size: 18px; color: var(--text-2); }
+    .share-item.share-whatsapp i { color: #25D366; }
+    .share-item.share-x i { color: var(--text-1); }
+    .share-item.share-facebook i { color: #1877F2; }
+    .share-item.share-telegram i { color: #26A5E4; }
+    .share-item.share-linkedin i { color: #0A66C2; }
+    .share-item.share-reddit i { color: #FF4500; }
+    .share-item.share-copy i { color: var(--accent); }
+    .share-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-3); text-align: center; }
+
 
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
     .category-tile.cat-tools { --cat-color: var(--cat-tools); }
@@ -1404,6 +1446,7 @@
     body.following-open .stats-strip,
     body.following-open #activity-card,
     body.following-open #pinned-post,
+    body.following-open #followed-creators,
     body.following-open .page-inner > section,
     body.following-open #earning-members,
     body.following-open #empty-state { display: none !important; }
@@ -1732,6 +1775,14 @@
             </ul>
           </div>
 
+
+          <section id="followed-creators" class="followed-creators" aria-label="Your followed creators' posts">
+            <div class="followed-head">
+              <h3><i class="fas fa-user-group"></i> Your Followed Creator's Posts</h3>
+              <button type="button" class="followed-manage" onclick="appTab('following')">Manage</button>
+            </div>
+            <div id="followed-creators-list" class="followed-list"></div>
+          </section>
 
           <section id="earning-members" class="earning-members" aria-label="Top earners today">
             <div class="earning-head"><h3>Top Earners Today</h3><small>Daily earnings</small></div>
@@ -2094,6 +2145,63 @@
     </div>
   </div>
 
+  <!-- ========== CREATOR PROFILE MODAL ========== -->
+  <div class="modal-overlay" id="creator-modal" onclick="if(event.target===this) closeCreatorModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-user"></i> Creator profile</h2>
+          <p>Posts, follows and shares stay on this device.</p>
+        </div>
+        <button class="modal-close" onclick="closeCreatorModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="creator-hero">
+          <span class="creator-avatar" id="creator-avatar">@</span>
+          <div class="creator-id">
+            <div class="creator-handle" id="creator-handle">@creator</div>
+            <div class="creator-sub" id="creator-sub">0 posts</div>
+          </div>
+        </div>
+        <div class="creator-actions">
+          <button type="button" class="creator-action" id="creator-follow-btn" onclick="toggleFollowFromCreator()">
+            <i class="fas fa-user-plus"></i> <span>Follow</span>
+          </button>
+          <button type="button" class="creator-action secondary" onclick="shareCreatorProfile()">
+            <i class="fas fa-share-nodes"></i> Share profile
+          </button>
+        </div>
+        <div class="creator-posts-title">Posts</div>
+        <div class="creator-posts" id="creator-posts"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SHARE PROFILE SHEET ========== -->
+  <div class="modal-overlay" id="share-sheet-modal" onclick="if(event.target===this) closeShareSheet()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-share-nodes"></i> Share profile</h2>
+          <p id="share-sheet-handle">@creator</p>
+        </div>
+        <button class="modal-close" onclick="closeShareSheet()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="share-grid">
+          <button type="button" class="share-item share-whatsapp" onclick="shareProfileTo('whatsapp')"><i class="fab fa-whatsapp"></i>WhatsApp</button>
+          <button type="button" class="share-item share-x" onclick="shareProfileTo('x')"><i class="fab fa-twitter"></i>X</button>
+          <button type="button" class="share-item share-facebook" onclick="shareProfileTo('facebook')"><i class="fab fa-facebook"></i>Facebook</button>
+          <button type="button" class="share-item share-telegram" onclick="shareProfileTo('telegram')"><i class="fab fa-telegram"></i>Telegram</button>
+          <button type="button" class="share-item share-linkedin" onclick="shareProfileTo('linkedin')"><i class="fab fa-linkedin"></i>LinkedIn</button>
+          <button type="button" class="share-item share-reddit" onclick="shareProfileTo('reddit')"><i class="fab fa-reddit-alien"></i>Reddit</button>
+          <button type="button" class="share-item share-copy" onclick="shareProfileTo('copy')"><i class="fas fa-link"></i>Copy link</button>
+        </div>
+        <p class="share-note">Only the creator handle and a profile link are shared — never your local activity.</p>
+      </div>
+    </div>
+  </div>
+
   <div class="app-message" id="app-message" role="status" aria-live="polite" hidden></div>
   <!-- revenue popup removed -->
 
@@ -2153,6 +2261,8 @@
       saveFollows();
       refreshFollowButtons();
       renderFollowingView();
+      renderFollowedCreators();
+      if (currentCreator && normalizeAccount(currentCreator) === n) renderCreatorProfile();
       renderActivityCard();
     }
 
@@ -2221,6 +2331,228 @@
       return true;
     }
     window.simulateNewFollower = function () { return maybeAddNewFollower(true); };
+
+    // ==================== FOLLOWED CREATORS' POSTS (home) + PROFILE SHARING ====================
+    const FOLLOWED_HOME_LIMIT = 6;
+    const CREATOR_SHARE_BASE = 'https://dreamersanddoersdevs.com/dot-circles/circles.html';
+
+    function cleanHandle(name) {
+      return String(name || '').trim().replace(/^@+/, '');
+    }
+
+    // Latest posts from accounts the user follows (most recent first).
+    function followedCreatorPosts(limit) {
+      const rows = collectThreads()
+        .filter(({ thread }) => isFollowing(thread.author))
+        .sort((a, b) => timeToMinutes(a.thread.time) - timeToMinutes(b.thread.time));
+      return limit ? rows.slice(0, limit) : rows;
+    }
+
+    function renderFollowedCreators() {
+      const list = document.getElementById('followed-creators-list');
+      if (!list) return;
+      if (!followedAccounts.length) {
+        list.innerHTML = '<p class="followed-empty">Follow creators to see their latest posts here.</p>';
+        return;
+      }
+      const rows = followedCreatorPosts(FOLLOWED_HOME_LIMIT);
+      if (!rows.length) {
+        list.innerHTML = '<p class="followed-empty">No posts from your followed creators yet.</p>';
+        return;
+      }
+      list.innerHTML = rows.map(({ cat, thread }) => {
+        const handle = String(thread.author || '').trim();
+        const safeHandle = escapeHtml(handle);
+        const safeCat = escapeHtml(cat);
+        const safeId = escapeHtml(String(thread.id == null ? '' : thread.id));
+        return `<div class="followed-row">
+          <span class="followed-avatar">${escapeHtml(initials(handle))}</span>
+          <span class="followed-main" onclick="openPost('${safeCat}', '${safeId}')">
+            <span class="followed-title">${escapeHtml(thread.title || 'Untitled')}</span>
+            <span class="followed-meta">@${safeHandle} · ${escapeHtml(CAT_LABELS[cat] || cat)} · ${formatViews(thread.views)} views</span>
+          </span>
+          <button type="button" class="followed-share" title="Share @${safeHandle}'s profile" aria-label="Share @${safeHandle}'s profile" onclick="event.stopPropagation(); shareCreatorProfile('${safeHandle}')"><i class="fas fa-share-nodes"></i></button>
+        </div>`;
+      }).join('');
+    }
+
+    // ---------- Creator profile ----------
+    let currentCreator = '';
+
+    function openCreatorProfile(handle) {
+      const clean = cleanHandle(handle);
+      if (!clean) return;
+      currentCreator = clean;
+      renderCreatorProfile();
+      const modal = document.getElementById('creator-modal');
+      if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeCreatorModal() {
+      const modal = document.getElementById('creator-modal');
+      if (modal) modal.classList.remove('active');
+      document.body.style.overflow = '';
+      currentCreator = '';
+    }
+
+    function renderCreatorProfile() {
+      const handle = currentCreator;
+      if (!handle) return;
+      const posts = collectThreads()
+        .filter(({ thread }) => normalizeAccount(thread.author) === normalizeAccount(handle))
+        .sort((a, b) => timeToMinutes(a.thread.time) - timeToMinutes(b.thread.time));
+
+      const avatar = document.getElementById('creator-avatar');
+      if (avatar) avatar.textContent = initials(handle);
+      const handleEl = document.getElementById('creator-handle');
+      if (handleEl) handleEl.textContent = '@' + handle;
+
+      const karma = posts.reduce((sum, x) => sum + calculateKarma(x.thread), 0);
+      const sub = document.getElementById('creator-sub');
+      if (sub) {
+        sub.textContent = (posts.length === 1 ? '1 post' : posts.length + ' posts')
+          + ' · ' + formatKarma(karma) + ' karma';
+      }
+
+      const followBtn = document.getElementById('creator-follow-btn');
+      if (followBtn) {
+        const on = isFollowing(handle);
+        const isSelf = normalizeAccount(handle) === normalizeAccount(authorName());
+        followBtn.hidden = isSelf;
+        followBtn.classList.toggle('is-following', on);
+        followBtn.innerHTML = `<i class="fas ${on ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${on ? 'Following' : 'Follow'}</span>`;
+      }
+
+      const list = document.getElementById('creator-posts');
+      if (!list) return;
+      list.innerHTML = posts.length
+        ? posts.map(({ cat, thread }) => {
+            const safeCat = escapeHtml(cat);
+            const safeId = escapeHtml(String(thread.id == null ? '' : thread.id));
+            return `<div class="followed-row">
+              <span class="followed-avatar">${escapeHtml(initials(thread.author))}</span>
+              <span class="followed-main" onclick="closeCreatorModal(); openPost('${safeCat}', '${safeId}')">
+                <span class="followed-title">${escapeHtml(thread.title || 'Untitled')}</span>
+                <span class="followed-meta">${escapeHtml(CAT_LABELS[cat] || cat)} · ${formatViews(thread.views)} views · ${formatKarma(calculateKarma(thread))} karma</span>
+              </span>
+            </div>`;
+          }).join('')
+        : '<p class="followed-empty">No posts from this creator yet.</p>';
+    }
+
+    function toggleFollowFromCreator() {
+      if (!currentCreator) return;
+      toggleFollow(currentCreator);
+      renderCreatorProfile();
+    }
+
+    // ---------- Share profile ----------
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(txt);
+      }
+      return new Promise(resolve => {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        resolve();
+      });
+    }
+
+    function creatorProfileLink(handle) {
+      const clean = cleanHandle(handle);
+      // Inside the app, share a custom-scheme link (no web domain exposed);
+      // in a browser, share the hosted profile URL.
+      const inApp = !!(window.AndroidShare && typeof window.AndroidShare.share === 'function');
+      return inApp
+        ? 'dotcircles://creator/' + encodeURIComponent(clean)
+        : CREATOR_SHARE_BASE + '?creator=' + encodeURIComponent(clean);
+    }
+
+    function shareCreatorProfile(handle) {
+      const clean = cleanHandle(handle || currentCreator);
+      if (!clean) return;
+      const title = 'Dot Circles creator';
+      const text = 'Follow @' + clean + ' on Dot Circles — journeys, tools, coupons and more.';
+      const link = creatorProfileLink(clean);
+
+      // Native Android share sheet: every installed social app, one tap.
+      try {
+        if (window.AndroidShare && typeof window.AndroidShare.share === 'function') {
+          window.AndroidShare.share(title, text + '\n\n' + link);
+          showToast('Opening share menu...');
+          logActivity('creator_shared', { handle: clean, platform: 'system' });
+          return;
+        }
+      } catch (e) { console.error('androidShare error', e); }
+
+      // Browser with Web Share support.
+      if (navigator.share) {
+        navigator.share({ title: title, text: text, url: link })
+          .then(() => logActivity('creator_shared', { handle: clean, platform: 'web-share' }))
+          .catch(() => {});
+        return;
+      }
+
+      // Desktop browsers: explicit platform sheet.
+      openShareSheet(clean);
+    }
+
+    let shareSheetHandle = '';
+
+    function openShareSheet(handle) {
+      shareSheetHandle = cleanHandle(handle);
+      const label = document.getElementById('share-sheet-handle');
+      if (label) label.textContent = '@' + shareSheetHandle;
+      const modal = document.getElementById('share-sheet-modal');
+      if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeShareSheet() {
+      const modal = document.getElementById('share-sheet-modal');
+      if (modal) modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function shareProfileTo(platform) {
+      const handle = shareSheetHandle;
+      if (!handle) return;
+      const link = creatorProfileLink(handle);
+      const text = 'Follow @' + handle + ' on Dot Circles';
+      if (platform === 'copy') {
+        copyText(link)
+          .then(() => showToast('Profile link copied.'))
+          .catch(() => showToast(link, true));
+        logActivity('creator_shared', { handle: handle, platform: 'copy' });
+        return;
+      }
+      const enc = encodeURIComponent;
+      const targets = {
+        whatsapp: 'https://wa.me/?text=' + enc(text + ' ' + link),
+        x: 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(link),
+        facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(link),
+        telegram: 'https://t.me/share/url?url=' + enc(link) + '&text=' + enc(text),
+        linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(link),
+        reddit: 'https://www.reddit.com/submit?url=' + enc(link) + '&title=' + enc(text)
+      };
+      const target = targets[platform];
+      if (!target) return;
+      try { window.open(target, '_blank', 'noopener,noreferrer'); } catch (e) {}
+      logActivity('creator_shared', { handle: handle, platform: platform });
+      closeShareSheet();
+      showToast('Opening ' + platform + '...');
+    }
 
     let userActivityLog = [];
 
@@ -3361,6 +3693,7 @@
 
     function renderForum() {
       renderCategoryGrid();
+      renderFollowedCreators();
       renderActivityCard();
       if (feedMode === 'following') renderFollowingView();
       else if (feedMode !== 'categories') renderFlat(feedMode);
@@ -3485,6 +3818,8 @@
       const safe = escapeHtml(author);
       return `<span class="follow-chip"><i class="fas fa-user"></i> @${safe}
         <button class="follow-btn${on ? ' is-following' : ''}" data-follow-author="${safe}" onclick="toggleFollow(this.dataset.followAuthor)" title="${(on ? 'Unfollow' : 'Follow')} @${safe}"><i class="fas ${on ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${on ? 'Following' : 'Follow'}</span></button>
+        <button class="follow-btn" onclick="openCreatorProfile('${safe}')" title="Open @${safe}'s profile" aria-label="Open @${safe}'s profile"><i class="fas fa-user"></i></button>
+        <button class="follow-btn" onclick="shareCreatorProfile('${safe}')" title="Share @${safe}'s profile" aria-label="Share @${safe}'s profile"><i class="fas fa-share-nodes"></i></button>
       </span>`;
     }
 
@@ -3511,7 +3846,10 @@
           const btn = isFollowing(a)
             ? `<button class="follow-btn is-following" data-follow-author="${safe}" onclick="toggleFollow(this.dataset.followAuthor)" title="Unfollow @${safe}"><i class="fas fa-user-check"></i> <span>Following</span></button>`
             : `<button class="follow-btn" data-follow-author="${safe}" onclick="toggleFollow(this.dataset.followAuthor)" title="Follow back @${safe}"><i class="fas fa-user-plus"></i> <span>Follow back</span></button>`;
-          return `<span class="follow-chip"><i class="fas fa-user"></i> @${safe}${btn}</span>`;
+          return `<span class="follow-chip"><i class="fas fa-user"></i> @${safe}${btn}
+            <button class="follow-btn" onclick="openCreatorProfile('${safe}')" title="Open @${safe}'s profile" aria-label="Open @${safe}'s profile"><i class="fas fa-user"></i></button>
+            <button class="follow-btn" onclick="shareCreatorProfile('${safe}')" title="Share @${safe}'s profile" aria-label="Share @${safe}'s profile"><i class="fas fa-share-nodes"></i></button>
+          </span>`;
         }).join('');
       }
 
@@ -3772,6 +4110,9 @@
       const followBtnHtml = !isAuthor && postAuthor
         ? `<button class="delete-btn follow-btn${postFollowing ? ' is-following' : ''}" data-follow-author="${escapeHtml(postAuthor)}" onclick="toggleFollow(this.dataset.followAuthor)" title="${(postFollowing ? 'Unfollow' : 'Follow')} @${escapeHtml(postAuthor)}"><i class="fas ${postFollowing ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${postFollowing ? 'Following' : 'Follow'}</span></button>`
         : '';
+      const shareProfileBtnHtml = postAuthor
+        ? `<button class="delete-btn" onclick="shareCreatorProfile('${escapeHtml(postAuthor)}')" title="Share @${escapeHtml(postAuthor)}'s profile"><i class="fas fa-user-plus"></i> Share profile</button>`
+        : '';
 
       const container = document.getElementById('post-container');
       container.innerHTML = `
@@ -3780,11 +4121,12 @@
             <h1 class="post-title">${escapeHtml(thread.title)}</h1>
             ${memberPill}
             ${shareBtnHtml}
+            ${shareProfileBtnHtml}
             ${followBtnHtml}
             ${deleteBtnHtml}
           </div>
           <div class="post-meta-row">
-            <span><i class="fas fa-user"></i> <span class="author">@${escapeHtml(thread.author)}</span></span>
+            <span><i class="fas fa-user"></i> <span class="author" style="cursor:pointer;" onclick="openCreatorProfile('${escapeHtml(postAuthor)}')" title="Open @${escapeHtml(postAuthor)}'s profile">@${escapeHtml(thread.author)}</span></span>
             <span><i class="fas fa-eye"></i> <span id="post-meta-views">${formatViews(thread.views)} views</span></span>
             ${thread.pinned
               ? '<span><i class="fas fa-thumbtack"></i> Pinned post</span>'
@@ -6066,7 +6408,7 @@
 
       // Username picking removed: always apply the auto-generated, fixed identity (deviceId + ".circles").
       applyAndroidIdentity();
-      // Open a shared post link if present in the URL.
+      // Open a shared post or creator link if present in the URL.
       try {
         const params = new URLSearchParams(location.search);
         const postParam = params.get('post');
@@ -6076,6 +6418,10 @@
             const cat = parts[0], pid = parts[1];
             setTimeout(() => { try { openPost(cat, pid); } catch (e) {} }, 100);
           }
+        }
+        const creatorParam = params.get('creator');
+        if (creatorParam) {
+          setTimeout(() => { try { openCreatorProfile(creatorParam); } catch (e) {} }, 120);
         }
       } catch (e) {}
       startLiveStats();
