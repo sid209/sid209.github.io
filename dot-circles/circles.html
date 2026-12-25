@@ -383,11 +383,12 @@
     .earning-empty { margin: 0; font-size: 12px; color: var(--text-3); }
     .earning-crown { color: #e8a33d; margin-right: 3px; }
 
-    /* Your Followed Creator's Posts (under Pinned on home) */
-    .followed-creators { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); }
+    /* Your Followed Creator's Posts + Trending (under Pinned on home) */
+    .followed-creators, .trending-now { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); }
     .followed-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
     .followed-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-1); display: flex; align-items: center; gap: 6px; min-width: 0; }
     .followed-head h3 i { color: var(--accent); font-size: 12px; flex: none; }
+    .followed-head small { font-size: 11px; color: var(--text-3); flex: none; }
     .followed-manage { border: 0; background: none; color: var(--accent); font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 2px 4px; flex: none; }
     .followed-list { display: flex; flex-direction: column; }
     .followed-empty { margin: 0; font-size: 12px; color: var(--text-3); }
@@ -399,6 +400,8 @@
     .followed-meta { display: block; font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
     .followed-share { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); display: grid; place-items: center; cursor: pointer; font-size: 11px; }
     .followed-share:hover { color: var(--accent); border-color: var(--accent-border); }
+    .trending-rank { flex: 0 0 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--surface-2); color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .trending-row:first-child .trending-rank { background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); }
 
     /* Creator profile + share sheet */
     .creator-hero { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -1447,6 +1450,7 @@
     body.following-open #activity-card,
     body.following-open #pinned-post,
     body.following-open #followed-creators,
+    body.following-open #trending-now,
     body.following-open .page-inner > section,
     body.following-open #earning-members,
     body.following-open #empty-state { display: none !important; }
@@ -1782,6 +1786,14 @@
               <button type="button" class="followed-manage" onclick="appTab('following')">Manage</button>
             </div>
             <div id="followed-creators-list" class="followed-list"></div>
+          </section>
+
+          <section id="trending-now" class="trending-now" aria-label="Trending posts">
+            <div class="followed-head">
+              <h3><i class="fas fa-fire"></i> Trending Now</h3>
+              <small>Most karma</small>
+            </div>
+            <div id="trending-list" class="followed-list"></div>
           </section>
 
           <section id="earning-members" class="earning-members" aria-label="Top earners today">
@@ -2262,6 +2274,7 @@
       refreshFollowButtons();
       renderFollowingView();
       renderFollowedCreators();
+      renderTrendingNow();
       if (currentCreator && normalizeAccount(currentCreator) === n) renderCreatorProfile();
       renderActivityCard();
     }
@@ -2333,7 +2346,8 @@
     window.simulateNewFollower = function () { return maybeAddNewFollower(true); };
 
     // ==================== FOLLOWED CREATORS' POSTS (home) + PROFILE SHARING ====================
-    const FOLLOWED_HOME_LIMIT = 6;
+    const FOLLOWED_HOME_LIMIT = 12;
+    const TRENDING_HOME_LIMIT = 6;
     const CREATOR_SHARE_BASE = 'https://dreamersanddoersdevs.com/dot-circles/circles.html';
 
     function cleanHandle(name) {
@@ -2346,6 +2360,14 @@
         .filter(({ thread }) => isFollowing(thread.author))
         .sort((a, b) => timeToMinutes(a.thread.time) - timeToMinutes(b.thread.time));
       return limit ? rows.slice(0, limit) : rows;
+    }
+
+    // Trending = highest-karma posts from creators the user does not follow yet.
+    function trendingPosts(limit) {
+      return collectThreads()
+        .filter(({ thread }) => !thread.pinned && !isFollowing(thread.author))
+        .sort((a, b) => calculateKarma(b.thread) - calculateKarma(a.thread))
+        .slice(0, limit);
     }
 
     function renderFollowedCreators() {
@@ -2372,6 +2394,28 @@
             <span class="followed-meta">@${safeHandle} · ${escapeHtml(CAT_LABELS[cat] || cat)} · ${formatViews(thread.views)} views</span>
           </span>
           <button type="button" class="followed-share" title="Share @${safeHandle}'s profile" aria-label="Share @${safeHandle}'s profile" onclick="event.stopPropagation(); shareCreatorProfile('${safeHandle}')"><i class="fas fa-share-nodes"></i></button>
+        </div>`;
+      }).join('');
+    }
+
+    function renderTrendingNow() {
+      const list = document.getElementById('trending-list');
+      if (!list) return;
+      const rows = trendingPosts(TRENDING_HOME_LIMIT);
+      if (!rows.length) {
+        list.innerHTML = '<p class="followed-empty">No trending posts yet.</p>';
+        return;
+      }
+      list.innerHTML = rows.map(({ cat, thread }, i) => {
+        const safeCat = escapeHtml(cat);
+        const safeId = escapeHtml(String(thread.id == null ? '' : thread.id));
+        const handle = String(thread.author || '').trim();
+        return `<div class="followed-row trending-row">
+          <span class="trending-rank">${i + 1}</span>
+          <span class="followed-main" onclick="openPost('${safeCat}', '${safeId}')">
+            <span class="followed-title">${escapeHtml(thread.title || 'Untitled')}</span>
+            <span class="followed-meta">@${escapeHtml(handle)} · ${formatKarma(calculateKarma(thread))} karma · ${formatViews(thread.views)} views</span>
+          </span>
         </div>`;
       }).join('');
     }
@@ -3694,6 +3738,7 @@
     function renderForum() {
       renderCategoryGrid();
       renderFollowedCreators();
+      renderTrendingNow();
       renderActivityCard();
       if (feedMode === 'following') renderFollowingView();
       else if (feedMode !== 'categories') renderFlat(feedMode);
@@ -4841,8 +4886,9 @@
           btn.onclick = null;
         }
       });
-      // Follows load with the identity, so repaint the home section after them.
+      // Follows load with the identity, so repaint the home sections after them.
       renderFollowedCreators();
+      renderTrendingNow();
       renderActivityCard();
     }
 
