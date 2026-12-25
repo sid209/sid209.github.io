@@ -1438,6 +1438,7 @@
     .follow-btn { margin-left: 6px; }
 
     .following-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
+    #followers-head { margin-top: 18px; }
     .following-count { font-size: 11.5px; color: var(--text-3); font-weight: 600; }
     .following-accounts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
     .follow-chip {
@@ -1831,6 +1832,11 @@
                   <span class="following-count" id="following-count">0 accounts</span>
                 </div>
                 <div class="following-empty" id="following-empty" hidden></div>
+                <div class="following-head" id="followers-head" hidden>
+                  <div class="following-section-title" style="margin:0;">Followers</div>
+                  <span class="following-count" id="followers-count">0 followers</span>
+                </div>
+                <div class="following-accounts" id="followers-accounts"></div>
                 <div class="following-accounts" id="following-accounts"></div>
                 <div id="following-suggestions"></div>
                 <div class="thread-list" id="following-threads"></div>
@@ -2201,6 +2207,7 @@
         showToast('Unfollowed @' + clean + '.');
       } else {
         followedAccounts.push(clean);
+        notifyFollowEvent(clean, 'follow_confirm');
         showToast('Now following @' + clean + '.');
       }
       saveFollows();
@@ -2221,6 +2228,60 @@
         if (label) label.textContent = on ? 'Following' : 'Follow';
       });
     }
+    let followers = [];
+    const FOLLOWERS_KEY = 'circles_followers_v1';
+    const MAX_LOCAL_FOLLOWERS = 12;
+
+    function loadFollowers() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FOLLOWERS_KEY) || '[]');
+        const seen = new Set();
+        const self = normalizeAccount(authorName());
+        followers = (Array.isArray(raw) ? raw : [])
+          .map(x => String(x || '').trim().replace(/^@+/, ''))
+          .filter(x => {
+            const n = normalizeAccount(x);
+            if (!n || n === self || seen.has(n)) return false;
+            seen.add(n);
+            return true;
+          });
+      } catch (e) { followers = []; }
+    }
+
+    function saveFollowers() {
+      try { localStorage.setItem(FOLLOWERS_KEY, JSON.stringify(followers)); } catch (e) {}
+    }
+
+    function isFollower(name) {
+      const n = normalizeAccount(name);
+      return !!n && followers.some(a => normalizeAccount(a) === n);
+    }
+
+    function notifyFollowEvent(handle, kind) {
+      try {
+        const bridge = window.AndroidNotifications;
+        if (!bridge || typeof bridge.notifyFollow !== 'function') return;
+        bridge.notifyFollow(String(handle || '').trim().replace(/^@+/, ''), kind);
+      } catch (e) {}
+    }
+
+    // Locally simulated follower drawn from the forum's authors. Everything
+    // stays on this device; no server or other user is involved.
+    function maybeAddNewFollower(force) {
+      if (!hasIdentity() || followers.length >= MAX_LOCAL_FOLLOWERS) return false;
+      if (!force && Math.random() > 0.35) return false;
+      const candidates = Array.from(new Set(collectThreads().map(x => String(x.thread.author || '').trim())))
+        .filter(a => a && !isFollower(a) && normalizeAccount(a) !== normalizeAccount(authorName()));
+      if (!candidates.length) return false;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      followers.push(picked);
+      saveFollowers();
+      notifyFollowEvent(picked, 'new_follower');
+      renderFollowingView();
+      return true;
+    }
+    window.simulateNewFollower = function () { return maybeAddNewFollower(true); };
+
     let userActivityLog = [];
 
     // ==================== TOOLS ====================
@@ -3521,6 +3582,21 @@
       if (countEl) countEl.textContent = followedAccounts.length === 1 ? '1 account' : followedAccounts.length + ' accounts';
       if (accountsEl) accountsEl.innerHTML = followedAccounts.map(a => followChipHtml(a, true)).join('');
 
+      const followersHead = document.getElementById('followers-head');
+      const followersCount = document.getElementById('followers-count');
+      const followersEl = document.getElementById('followers-accounts');
+      if (followersHead) followersHead.hidden = followers.length === 0;
+      if (followersCount) followersCount.textContent = followers.length === 1 ? '1 follower' : followers.length + ' followers';
+      if (followersEl) {
+        followersEl.innerHTML = followers.map(a => {
+          const safe = escapeHtml(a);
+          const btn = isFollowing(a)
+            ? `<button class="follow-btn is-following" data-follow-author="${safe}" onclick="toggleFollow(this.dataset.followAuthor)" title="Unfollow @${safe}"><i class="fas fa-user-check"></i> <span>Following</span></button>`
+            : `<button class="follow-btn" data-follow-author="${safe}" onclick="toggleFollow(this.dataset.followAuthor)" title="Follow back @${safe}"><i class="fas fa-user-plus"></i> <span>Follow back</span></button>`;
+          return `<span class="follow-chip"><i class="fas fa-user"></i> @${safe}${btn}</span>`;
+        }).join('');
+      }
+
       const suggestions = suggestedAccounts().filter(a => !isFollowing(a));
       if (suggestEl) {
         suggestEl.innerHTML = suggestions.length
@@ -4413,6 +4489,7 @@
       } catch (e) {}
       saveState();
       loadFollows();
+      loadFollowers();
       applyIdentityUI();
       const action = pendingIdentityAction;
       pendingIdentityAction = null;
@@ -4734,6 +4811,7 @@
       refreshThreadBadges();
       refreshPostStats();
       renderActivityCard();
+      maybeAddNewFollower();
     }
 
     // Daily new-post limit (replies are unlimited). The first post each day is
@@ -5367,7 +5445,7 @@
           return JSON.parse(window.AndroidNotifications.getNotificationSummary());
         }
       } catch (e) {}
-      return { active: window.getPushNotificationCount(), scheduledDailyRevenue: window.getScheduledPushNotificationCount() };
+      return { active: window.getPushNotificationCount(), scheduledDailyRevenue: window.getScheduledPushNotificationCount(), viewSlotHours: [0, 18, 21], viewSlotCheckCount: 3 };
     };
 
     function logActivity(type, detail) {
