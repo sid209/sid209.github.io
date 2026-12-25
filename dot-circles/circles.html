@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta http-equiv="refresh" content="900">
-  <meta name="description" content="Dot Circles is a conversation platform where posts earn karma. Share journeys, tools, coupons and more.">
+  <meta name="description" content="Dot Circles is a conversation platform where posts earn karma and revenue. Share journeys, tools, coupons and more.">
   <title>Dot Circles · converse — a conversation platform</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css">
@@ -32,6 +32,9 @@
       --accent-border: #ffd2bd;
       --green: #1a7f37;
       --green-soft: #e9f5ec;
+      --revenue: #22a95a;
+      --revenue-soft: #e8f9ee;
+      --revenue-border: #b9ebc9;
       --red: #d93025;
       --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
       --shadow-md: 0 8px 24px rgba(16, 16, 20, 0.08);
@@ -70,6 +73,9 @@
       --accent-border: #4a2a1a;
       --green: #4ade80;
       --green-soft: #142519;
+      --revenue: #5ee89a;
+      --revenue-soft: #10281a;
+      --revenue-border: #1f4a30;
       --red: #ff6b61;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -334,6 +340,16 @@
 
     .featured-foot .featured-author { margin-top: 0; min-width: 0; }
 
+    .featured-revenue {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 7px; border-radius: 999px;
+      background: var(--revenue-soft); border: 1px solid var(--revenue-border);
+      color: var(--revenue); font-size: 11.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums; white-space: nowrap; flex: none;
+    }
+
+    .featured-revenue i { font-size: 9.5px; }
+
 
     .avatar-dot {
       width: 24px; height: 24px; border-radius: 50%;
@@ -397,6 +413,20 @@
     }
 
     .category-tile-count { font-size: 11px; color: var(--text-3); }
+
+    /* Earning Members (under Categories on home) */
+
+    .earning-members { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); }
+    .earning-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .earning-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-1); }
+    .earning-head small { font-size: 11px; color: var(--text-3); }
+    .earning-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--border); }
+    .earning-row:first-of-type { border-top: 0; }
+    .earning-rank { flex: 0 0 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--surface-2); color: var(--text-2); }
+    .earning-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--text-1); }
+    .earning-amount { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--accent); }
+    .earning-empty { margin: 0; font-size: 12px; color: var(--text-3); }
+    .earning-crown { color: #e8a33d; margin-right: 3px; }
 
 
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
@@ -519,6 +549,14 @@
 
     .earnings-badge i { color: var(--accent); font-size: 10px; }
 
+    .revenue-badge {
+      padding: 1px 7px; border-radius: 999px;
+      background: var(--revenue-soft); border: 1px solid var(--revenue-border);
+      color: var(--revenue); font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+
+    .revenue-badge i { color: var(--revenue); font-size: 10px; }
+
 
     .thread-delete {
       display: inline-flex; align-items: center; justify-content: center;
@@ -589,12 +627,18 @@
       padding: 3px 9px; border-radius: 999px; white-space: nowrap;
     }
     .activity-stats {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px; margin: 12px 0;
     }
     .activity-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .activity-stat strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .activity-stat span { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+    .activity-stat.activity-revenue strong { color: var(--revenue); }
+
+    .payout-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+    .payout-track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .payout-track span { display: block; height: 100%; width: 0%; background: var(--revenue); border-radius: 999px; transition: width 0.4s ease; }
+    .payout-label { font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
 
     .activity-actions { display: flex; align-items: center; gap: 10px; }
     .activity-cta {
@@ -626,6 +670,7 @@
     .activity-post-meta i { font-size: 9px; margin-right: 3px; }
     .activity-post-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
     .activity-post-karma { font-size: 11.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .activity-post-revenue { font-size: 10.5px; font-weight: 700; color: var(--revenue); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .activity-post-empty { padding: 14px; text-align: center; font-size: 12px; color: var(--text-3); }
 
 
@@ -1030,6 +1075,19 @@
     .earnings-row:last-child { border-right: 0; }
     .earnings-row span:last-child { font-size: 13px; font-weight: 600; color: var(--text); }
 
+    .karma-revenue {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-2);
+    }
+
+    .karma-revenue i { color: var(--revenue); margin-right: 6px; }
+
+    .karma-revenue strong {
+      font-size: 15px; font-weight: 700; color: var(--revenue);
+      font-variant-numeric: tabular-nums;
+    }
+
 
     .post-body { padding: 22px 26px; font-size: 14.5px; line-height: 1.7; }
     .post-body p { margin-bottom: 14px; }
@@ -1253,6 +1311,16 @@
     .compose-reward-status { min-height: 18px; margin-top: 8px !important; font-size: 12px; }
 
 
+    .payout-info-notice {
+      display: flex; align-items: flex-start; gap: 8px;
+      margin: 0 0 14px; padding: 10px 12px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      border-radius: 8px; font-size: 12px; color: var(--text-2); line-height: 1.5;
+    }
+    .payout-info-notice i { color: var(--accent); flex: none; margin-top: 1px; }
+
+    /* revenue popup removed */
+
     /* ====== IN-APP MESSAGE (replaces floating toast) ====== */
     .app-message {
       display: flex; align-items: center; gap: 9px;
@@ -1291,6 +1359,7 @@
       .featured-title { min-height: 0; }
       .featured-card { gap: 12px; }
       .featured-foot { justify-content: space-between; }
+      .featured-revenue { font-size: 12px; }
       .search-wrap { display: none; }
       .thread-item { grid-template-columns: 34px minmax(0, 1fr); }
       .thread-avatar { width: 34px; height: 34px; font-size: 13px; }
@@ -1644,6 +1713,11 @@
               <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
               <div class="activity-stat"><strong id="my-responses">0</strong><span>responses</span></div>
               <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
+              <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
+            </div>
+            <div class="payout-progress" aria-label="Payout progress">
+              <div class="payout-track"><span id="payout-fill"></span></div>
+              <span class="payout-label" id="payout-text">$0.00 of $100 earned</span>
             </div>
 
             <div class="activity-posts" id="activity-posts" hidden>
@@ -1664,10 +1738,10 @@
           <div class="pinned-post" id="pinned-post">
             <div class="pinned-head">
               <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
-              <span class="pinned-title">Karma &amp; Posting Information</span>
+              <span class="pinned-title">Karma, Revenue &amp; Payout Information</span>
             </div>
             <ul class="pinned-rules">
-              <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation).</li>
+              <li><strong>Karma</strong> = Views + Likes + Engagement by the user (reputation). <strong>Revenue</strong> counts locally recorded posts.</li>
               <li><strong>Posting limit</strong> = 1 ad-free post per day; every extra post requires watching a short rewarded ad. Interactions are unlimited.</li>
             </ul>
           </div>
@@ -1681,6 +1755,26 @@
           <div class="content-grid">
             <section class="feed-col">
               <div id="category-grid" class="category-grid"></div>
+
+              <!-- Earning members today (static, hand-authored; no external data) -->
+              <section id="earning-members" class="earning-members" aria-label="Top earners today">
+                <div class="earning-head"><h3>Top Earners Today</h3><small>Daily earnings</small></div>
+                <div class="earning-row">
+                  <span class="earning-rank"><span class="earning-crown">★</span></span>
+                  <span class="earning-name">@dev_11111111-2222-3333-4444-555555555555.circles</span>
+                  <span class="earning-amount">$142.50</span>
+                </div>
+                <div class="earning-row">
+                  <span class="earning-rank">2</span>
+                  <span class="earning-name">@dev_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.circles</span>
+                  <span class="earning-amount">$131.25</span>
+                </div>
+                <div class="earning-row">
+                  <span class="earning-rank">3</span>
+                  <span class="earning-name">@dev_00000000-1111-2222-3333-444444444444.circles</span>
+                  <span class="earning-amount">$120.00</span>
+                </div>
+              </section>
 
 
               <div id="category-feed" class="category-feed" hidden>
@@ -1863,7 +1957,7 @@
       <div class="modal-header">
         <div>
           <h2><i class="fas fa-user-astronaut"></i> Choose a username</h2>
-          <p>No invite needed — pick a unique name to start posting.</p>
+          <p>No invite needed — pick a unique name to start posting and earning.</p>
         </div>
         <button class="modal-close" onclick="closeIdentityModal()"><i class="fas fa-times"></i></button>
       </div>
@@ -1959,6 +2053,7 @@
           <option value="general">General inquiry</option>
           <option value="support">Technical support</option>
           <option value="feedback">Feature request / feedback</option>
+          <option value="payout">Payout question</option>
           <option value="other">Other</option>
         </select>
         <label class="field-label" for="contact-message">Message</label>
@@ -1971,7 +2066,43 @@
   </div>
 
 
+  <!-- ========== PAYOUT INFO MODAL ========== -->
+  <div class="modal-overlay" id="payout-info-modal" onclick="if(event.target===this) closePayoutInfoModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-dollar-sign"></i> Payout Information</h2>
+          <p>This app does not process real-money payouts. Details below are stored on your device only.</p>
+        </div>
+        <button class="modal-close" onclick="closePayoutInfoModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="payout-info-notice">
+          <i class="fas fa-info-circle"></i>
+          <span>No real-money payout is processed by this app. The in-app payout minimum is $100 and displayed revenue is hard-capped at $96.44. Anything you enter here is stored on your device only.</span>
+        </div>
+        <label class="field-label" for="payout-email">Email for payout notifications</label>
+        <input type="email" class="field-input" id="payout-email" placeholder="you@example.com" autocomplete="email" required>
+        <label class="field-label" for="payout-method">Preferred payout method</label>
+        <select class="field-input field-select" id="payout-method">
+          <option value="paypal">PayPal</option>
+          <option value="bank">Bank Deposit</option>
+          <option value="upi">UPI</option>
+          <option value="other">Other — specify in notes</option>
+        </select>
+        <label class="field-label" for="payout-details">Payout details</label>
+        <textarea class="field-input field-textarea" id="payout-details" placeholder="PayPal email, bank account number & IFSC, or UPI ID..." rows="4" required></textarea>
+        <label class="field-label" for="payout-notes">Notes (optional)</label>
+        <textarea class="field-input field-textarea" id="payout-notes" placeholder="Any special instructions, tax info, etc." rows="3"></textarea>
+        <button class="modal-submit" onclick="submitPayoutInfo()">
+          <i class="fas fa-paper-plane"></i> Save payout info (on this device)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-message" id="app-message" role="status" aria-live="polite" hidden></div>
+  <!-- revenue popup removed -->
 
   <script src="remote-config.js"></script>
   <script>
@@ -2555,6 +2686,9 @@
       comments: 10
     };
 
+    // Revenue is strictly proportional to karma: 10000 karma = $10.
+    const REVENUE_PER_KARMA = 10 / 10000;
+
 
     function parseCount(str) {
       if (typeof str === 'number') return str;
@@ -2597,6 +2731,25 @@
       return Math.round(n).toLocaleString('en-US');
     }
 
+
+    function calculateRevenue(thread) {
+      return calculateKarma(thread) * REVENUE_PER_KARMA;
+    }
+
+    function formatRevenue(amount) {
+      if (amount >= 1000) return '$' + (amount / 1000).toFixed(1) + 'k';
+      if (amount > 0 && amount < 0.01) return '$' + amount.toFixed(3);
+      return '$' + amount.toFixed(2);
+    }
+
+    // Revenue is always exactly karma * $0.001 (10000 karma = $10).
+    function displayRevenue(thread) {
+      return calculateRevenue(thread);
+    }
+
+    function displayRevenueFromKarma(karma) {
+      return karma * REVENUE_PER_KARMA;
+    }
 
     // ==================== LIVE STATS STATE ====================
     const liveStats = {
@@ -2915,14 +3068,16 @@
       qa: [
         {
           id: 'qa-help', icon: 'fa-circle-question',
-          title: 'Questions? Contact Us',
+          title: 'Questions? Contact Us & Payout Info',
           tags: [], pinned: true,
           author: 'dev_dot-circles.circles', views: '0', time: 'always open',
           comments: 0, likes: 0, lastReply: 'dev_dot-circles.circles', memberOnly: false,
-          body: `<p>Have a question about karma or using Dot Circles? Start here. The button below opens the official contact form directly — no need to hunt through the menu.</p>
+          body: `<p>Have a question about karma, revenue or payouts? Start here. The two buttons below open the official forms directly — no need to hunt through the menu.</p>
             <div class="post-help-actions">
               <button class="category-action-link" onclick="openContactModal()"><i class="fas fa-envelope"></i> Contact Us</button>
-            </div>`,
+              <button class="category-action-link" onclick="openPayoutInfoModal()"><i class="fas fa-dollar-sign"></i> Payout Info</button>
+            </div>
+            <p class="post-help-hint"><i class="fas fa-info-circle"></i> Karma is converted into a karma-derived revenue estimate; this app does not process real-money payouts.</p>`,
           replies: []
         }
       ],
@@ -2962,7 +3117,7 @@
     let feedMode = 'categories';
     let searchTerm = '';
     let selectedCategory = null;
-    // Which post is on screen, so its karma card can be refreshed live.
+    // Which post is on screen, so its karma/revenue card can be refreshed live.
     let currentPost = null;
 
     function initials(name) {
@@ -2984,6 +3139,7 @@
 
     function renderThreadItem(thread, category, showCategory) {
       const karma = calculateKarma(thread);
+      const revenue = displayRevenue(thread);
       const isPinned = !!thread.pinned;
       const isAuthor = hasIdentity() && (thread.author || '').toLowerCase() === authorName().toLowerCase();
       const searchText = `${thread.title} ${thread.author} ${CAT_LABELS[category] || ''}`.toLowerCase();
@@ -3015,6 +3171,9 @@
             ${!isPinned ? `
             <span class="earnings-badge" title="Karma from views, likes and replies">
               <i class="fas fa-star"></i> ${formatKarma(karma)}
+            </span>
+            <span class="revenue-badge" title="Revenue earned from this post's karma">
+              <i class="fas fa-dollar-sign"></i> ${formatRevenue(revenue)}
             </span>` : ''}
             ${deleteBtn}
           </div>
@@ -3161,6 +3320,9 @@
               <span class="featured-author">
                 <span class="avatar-dot ${cat}">${initials(t.author)}</span>
                 ${escapeHtml(t.author)}
+              </span>
+              <span class="featured-revenue" title="Revenue earned from this post's karma">
+                <i class="fas fa-dollar-sign"></i>${formatRevenue(calculateRevenue(t))}
               </span>
             </span>
           </button>`;
@@ -3402,6 +3564,10 @@
               <span><i class="fas fa-star"></i> Bonus karma</span>
               <span>+${bonusKarma.toLocaleString('en-US')}</span>
             </div>` : ''}
+          </div>
+          <div class="karma-revenue">
+            <span><i class="fas fa-dollar-sign"></i> Revenue earned</span>
+            <strong id="post-revenue">${formatRevenue(displayRevenueFromKarma(totalKarma))}</strong>
           </div>
         </div>
       `;
@@ -3695,9 +3861,9 @@
     // ==================== POST GROWTH SIMULATION ====================
     // Server (GitHub/packaged/seed) posts also grow locally: a small persisted
     // delta store adds views/likes on top of each server post's base values,
-    // so gains survive reloads and fresh server payloads. Karma is derived
-    // from views/likes/comments by calculateKarma, so it rises automatically
-    // with the displayed numbers. Nothing is sent
+    // so gains survive reloads and fresh server payloads. Karma and revenue
+    // are derived from views/likes/comments by calculateKarma/calculateRevenue,
+    // so they rise automatically with the displayed numbers. Nothing is sent
     // back to the server; the delta store never leaves this device.
     const SERVER_GROWTH_KEY = 'circles_server_growth_v1';
     let _serverGrowthStore = null;
@@ -4164,6 +4330,40 @@
       return total;
     }
 
+    // Revenue earned from total karma (karma * REVENUE_PER_KARMA).
+    // Karma and revenue always match. Hard-capped at $96.44.
+    const REVENUE_HARD_CAP = 96.44;
+    function postRevenue() {
+      const raw = userKarma() * REVENUE_PER_KARMA;
+      return Math.min(raw, REVENUE_HARD_CAP);
+    }
+
+    // Payout progress uses the $100 minimum. The hard cap above keeps the
+    // displayed balance below that minimum.
+    const PAYOUT_TARGET = 100;
+
+    // ==================== REVENUE EARNED TODAY (for daily native notification) ====================
+    const DAILY_REVENUE_KEY = 'circles_rev_today_v1';
+    function revenueEarnedToday() {
+      const today = new Date().toDateString();
+      let rec = null;
+      try { rec = JSON.parse(localStorage.getItem(userScopedKey(DAILY_REVENUE_KEY))) || null; } catch (e) {}
+      const current = (typeof postRevenue === 'function') ? postRevenue() : 0;
+      if (!rec || rec.date !== today) {
+        rec = { date: today, baseline: current };
+        try { localStorage.setItem(userScopedKey(DAILY_REVENUE_KEY), JSON.stringify(rec)); } catch (e) {}
+        return 0;
+      }
+      return Math.max(0, current - rec.baseline);
+    }
+    // Report current revenue-earned-today to Android (silent; no popup).
+    function reportRevenueEarnedToday() {
+      try {
+        if (window.AndroidRevenueNotify && typeof window.AndroidRevenueNotify.reportRevenueToday === 'function') {
+          window.AndroidRevenueNotify.reportRevenueToday(revenueEarnedToday().toFixed(2));
+        }
+      } catch (e) {}
+    }
     const ENGAGEMENT_KEY = 'circles_engagement_v1';
     const MAX_CATCHUP_DAYS = 30;
 
@@ -4180,17 +4380,20 @@
       return (x >>> 0) / 4294967296;
     }
 
-    // Karma pace for an active calendar day. Quiet days are selected separately.
-    const DAILY_KARMA_TARGET = 3000;
-    const ZERO_GAIN_DAY_RATE = 0.12;
-    // Karma growth slows as the user's total approaches this soft cap.
-    const KARMA_GROWTH_CAP = 100000;
+    // Revenue pace for an active calendar day. Zero-revenue days are selected separately.
+    const DAILY_REVENUE_TARGET = 3;
+    const ZERO_REVENUE_DAY_RATE = 0.12;
+    const MIN_DAYS_TO_HARD_CAP = 90;
+    // Calibration: ~$3 active-day pace + 12% zero days reaches hard cap no earlier than 90 days.
+    function dailyRevenueFor(date) { return DAILY_REVENUE_TARGET; }
 
-    // Views accrue continuously through the day so the user's post karma
-    // rises a little at a time, at that day's own rate. The gain shrinks as
-    // the total nears the soft cap. Returns the karma added by this call.
-    // Spread a day's growth over 24 hours: never process more than this
-    // much elapsed time in a single call, so karma grows in small steps
+    // Views accrue continuously through the day so the user's post karma (and
+    // therefore revenue) rises a little at a time, at that day's own rate. The
+    // gain shrinks as the balance nears the $100 payout minimum, and the
+    // $96.44 hard cap ensures the target is never reached. Returns the karma
+    // added by this call.
+    // Spread a day's earning over 24 hours: never process more than this
+    // much elapsed time in a single call, so revenue drips in small steps
     // instead of jumping when the app is reopened after being away.
     const MAX_ACCRUAL_PER_TICK_MS = 60 * 60 * 1000; // 1 hour
 
@@ -4201,14 +4404,14 @@
       try { data = JSON.parse(localStorage.getItem(engagementKey)) || {}; } catch (e) {}
 
       // First visit: start the clock now and persist it. Without this the key
-      // stays empty forever and no passive karma ever accrues.
+      // stays empty forever and no passive revenue ever accrues.
       if (!data.last) {
         data.last = now;
         try { localStorage.setItem(engagementKey, JSON.stringify(data)); } catch (e) {}
         return 0;
       }
 
-      // Cap how much of the backlog we settle this tick so karma drips
+      // Cap how much of the backlog we settle this tick so earnings drip
       // slowly (at most ~1 hour of accrual per call). The rest waits for the
       // next tick, keeping the on-screen number smooth instead of jumping.
       const processUntil = Math.min(now, data.last + MAX_ACCRUAL_PER_TICK_MS);
@@ -4223,7 +4426,7 @@
         return 0;
       }
 
-      let karmaSoFar = userKarma();
+      let earned = postRevenue();
       let gained = 0;
       // Walk the elapsed time day by day, splitting at midnight so each
       // calendar day applies its own rate. The daily rate is already the
@@ -4238,11 +4441,13 @@
 
         // A small share of days are deliberately quiet so growth never looks
         // mechanical, but the UI does not need to announce them.
-        const isZeroGainDay = dayRoll(day) < ZERO_GAIN_DAY_RATE;
-        const room = Math.max(0, 1 - karmaSoFar / KARMA_GROWTH_CAP);
-        const passiveKarma = isZeroGainDay ? 0 : DAILY_KARMA_TARGET * stepDays * room;
+        const isZeroGainDay = dayRoll(day) < ZERO_REVENUE_DAY_RATE;
+        const room = Math.max(0, 1 - earned / PAYOUT_TARGET);
+        const passiveKarma = isZeroGainDay
+          ? 0
+          : (dailyRevenueFor(day) / REVENUE_PER_KARMA) * stepDays * room;
         gained += passiveKarma;
-        karmaSoFar += passiveKarma;
+        earned += passiveKarma * REVENUE_PER_KARMA;
         cursor += segMs;
         remainingMs -= segMs;
       }
@@ -4275,13 +4480,15 @@
       return null;
     }
 
-    // Refresh the karma chips on the rows that are currently on screen.
+    // Refresh the karma/revenue chips on the rows that are currently on screen.
     function refreshThreadBadges() {
       document.querySelectorAll('.thread-item[data-thread-id]').forEach(row => {
         const found = findThreadById(row.dataset.threadId);
         if (!found) return;
         const karmaEl = row.querySelector('.earnings-badge');
+        const revenueEl = row.querySelector('.revenue-badge');
         if (karmaEl) karmaEl.innerHTML = `<i class="fas fa-star"></i> ${formatKarma(calculateKarma(found.thread))}`;
+        if (revenueEl) revenueEl.innerHTML = `<i class="fas fa-dollar-sign"></i> ${formatRevenue(calculateRevenue(found.thread))}`;
       });
     }
 
@@ -4308,6 +4515,7 @@
       set('post-likes-karma', likesKarma.toLocaleString('en-US'));
       set('post-comments-count', thread.comments);
       set('post-comments-karma', commentsKarma.toLocaleString('en-US'));
+      set('post-revenue', formatRevenue(displayRevenueFromKarma(totalKarma)));
       set('post-meta-views', formatViews(thread.views) + ' views');
       set('post-meta-responses', thread.comments + ' responses');
       set('post-meta-likes', thread.likes + ' likes');
@@ -4419,6 +4627,7 @@
         const likes = Number(thread.likes) || 0;
         const responses = Math.max(Number(thread.comments) || 0, Array.isArray(thread.replies) ? thread.replies.length : 0);
         const karma = formatKarma(calculateKarma(thread));
+        const revenue = formatRevenue(calculateRevenue(thread));
         return `
           <button class="activity-post-row" data-cat="${escapeHtml(cat)}" data-id="${escapeHtml(id)}" title="${title}">
             <span class="activity-post-main">
@@ -4433,6 +4642,7 @@
             </span>
             <span class="activity-post-side">
               <span class="activity-post-karma">${karma} karma</span>
+              <span class="activity-post-revenue">${revenue}</span>
             </span>
           </button>`;
       }).join('');
@@ -4442,6 +4652,7 @@
     }
 
     function renderActivityCard() {
+      reportRevenueEarnedToday();
       try {
         if (window.AndroidActivity && typeof window.AndroidActivity.reportKarma === 'function') {
           window.AndroidActivity.reportKarma(userKarma());
@@ -4452,6 +4663,8 @@
       accruePostEngagement();
       const posts = myThreads().length;
       const karma = userKarma();
+      const earned = postRevenue();
+      const payout = Math.min(earned, REVENUE_HARD_CAP);
       const streak = updateStreak();
 
       // Responses across the user's threads.
@@ -4467,17 +4680,22 @@
       set('my-posts', posts);
       set('my-responses', responses);
       set('my-karma', formatKarma(karma));
+      set('my-revenue', formatRevenue(earned));
       const streakBadge = document.getElementById('activity-streak-badge');
       const streakText = document.getElementById('activity-streak-text');
       if (streakBadge) streakBadge.style.display = streak > 1 ? '' : 'none';
       if (streakText) streakText.textContent = streak + ' day streak';
       renderActivityLocalPosts();
 
+      const fill = document.getElementById('payout-fill');
+      const payoutText = document.getElementById('payout-text');
+      if (fill) fill.style.width = Math.min(99, (earned / PAYOUT_TARGET) * 100).toFixed(1) + '%';
+      if (payoutText) payoutText.textContent = `${formatRevenue(earned)} of $${PAYOUT_TARGET} earned`;
 
       const title = card.querySelector('.activity-title');
       const actions = card.querySelector('.activity-actions');
       if (!hasIdentity()) {
-        if (title) title.innerHTML = '<i class="fas fa-user-plus"></i> Get started';
+        if (title) title.innerHTML = '<i class="fas fa-user-plus"></i> Start earning';
         if (actions) actions.innerHTML = `<button class="activity-cta" onclick="openIdentityModal()"><i class="fas fa-user-plus"></i> Set username to post</button>`;
       } else {
         if (title) title.innerHTML = '<i class="fas fa-user-astronaut"></i> Your activity';
@@ -4519,7 +4737,7 @@
         list.className = 'thread-list';
         list.innerHTML = mine.length
           ? mine.map(x => renderThreadItem(x.thread, x.cat, true)).join('')
-          : '<div class="empty-state">You have not posted yet. Tap "New post" to share something.</div>';
+          : '<div class="empty-state">You have not posted yet. Tap "New post" to start earning.</div>';
       }
       scrollToAnchor(catFeed);
     }
@@ -4621,6 +4839,18 @@
       closeContactModal();
     }
 
+
+    // ========== PAYOUT INFO MODAL ==========
+    function openPayoutInfoModal() {
+      if (!requireIdentity()) return;
+      document.getElementById('payout-info-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePayoutInfoModal() {
+      document.getElementById('payout-info-modal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
 
     // ========== USER MENU ==========
     function toggleUserMenu() {
@@ -4746,6 +4976,35 @@
     });
 
 
+    function submitPayoutInfo() {
+      const email = document.getElementById('payout-email').value.trim();
+      const method = document.getElementById('payout-method').value;
+      const details = document.getElementById('payout-details').value.trim();
+      const notes = document.getElementById('payout-notes').value.trim();
+
+      if (!email || !details) {
+        showToast('Please fill in all required fields.', true);
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Enter a valid email address.', true);
+        return;
+      }
+
+      logActivity('payout_submitted', { email: email, method: method });
+      // Store payout info locally.
+      const payoutInfo = { email, method, details, notes, submittedAt: Date.now() };
+      try {
+        localStorage.setItem(userScopedKey('circles_payout_info_v1'), JSON.stringify(payoutInfo));
+      } catch (e) {}
+
+      showToast('Payout info saved on this device only. No payout is processed by this app.');
+      document.getElementById('payout-email').value = '';
+      document.getElementById('payout-details').value = '';
+      document.getElementById('payout-notes').value = '';
+      closePayoutInfoModal();
+    }
+
     function bodyToHtml(text) {
       return renderRichText(escapeHtml(text)
         .split(/\n{2,}/)
@@ -4837,6 +5096,8 @@
     })();
 
 
+    // revenue popup removed
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { closeIdentityModal(); closeComposeModal(); closeUserIdModal(); }
     });
@@ -4900,7 +5161,7 @@
           return JSON.parse(window.AndroidNotifications.getNotificationSummary());
         }
       } catch (e) {}
-      return { active: window.getPushNotificationCount(), scheduled: window.getScheduledPushNotificationCount() };
+      return { active: window.getPushNotificationCount(), scheduledDailyRevenue: window.getScheduledPushNotificationCount() };
     };
 
     function logActivity(type, detail) {
@@ -5048,7 +5309,7 @@
     // Optional packaged feed: circles-posts.json sits next to this page and
     // becomes the base content. Local dashboard data is the source of truth;
     // packaged values only fill in posts the local dashboard does not have.
-    // Packaged values never overwrite local karma/activity.
+    // Packaged values never overwrite local karma/activity/revenue.
     function mergeKarmaInto(target, src) {
       if (!target || !src) return;
       target.bonusKarma = Math.max(Number(target.bonusKarma || 0), Number(src.bonusKarma || 0));
@@ -5369,7 +5630,7 @@
     // ==================== ADMOB (NATIVE APP ONLY) ====================
     // The native bridge shows full-screen ads outside the WebView. Pages only
     // ever send a fixed placement name; AdMob never receives posts, replies,
-    // karma, search text, username, or device identity.
+    // karma, payout details, search text, username, or device identity.
     const admobPendingCallbacks = new Map();
 
     window.AndroidAdsResult = function (status, callbackId, amount, type, placement) {
@@ -5609,7 +5870,7 @@
         }
       } catch (e) {}
       startLiveStats();
-      // Grow the user's karma a little at a time while the app is open,
+      // Grow the user's karma/revenue a little at a time while the app is open,
       // and repaint the post they are looking at.
       tickEngagement();
       setInterval(tickEngagement, 30000);
