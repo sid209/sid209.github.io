@@ -1421,6 +1421,42 @@
     }
     .tab-item.tab-primary span { display: none; }
 
+    /* ====== FOLLOW ACCOUNTS ====== */
+    .thread-follow, .follow-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .thread-follow { width: 28px; height: 28px; padding: 0; border-radius: 6px; }
+    .thread-follow.is-following, .follow-btn.is-following {
+      background: var(--green-soft); border-color: var(--green); color: var(--green);
+    }
+    .thread-follow i, .follow-btn i { font-size: 10px; }
+    .follow-btn { margin-left: 6px; }
+
+    .following-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
+    .following-count { font-size: 11.5px; color: var(--text-3); font-weight: 600; }
+    .following-accounts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .follow-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--text);
+    }
+    .follow-chip .follow-btn { padding: 2px 8px; font-size: 10.5px; margin-left: 0; }
+    .following-section-title { font-size: 11.5px; font-weight: 700; color: var(--text-3); margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .suggested-accounts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+    .following-empty { padding: 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-size: 12.5px; margin: 0 0 18px; }
+    body.following-open .stats-strip,
+    body.following-open #activity-card,
+    body.following-open #pinned-post,
+    body.following-open .page-inner > section,
+    body.following-open #earning-members,
+    body.following-open #empty-state { display: none !important; }
+
     /* ====== BOTTOM CHROME ====== */
     :root {
       --ad-h: 0px;             /* no bottom ad banner */
@@ -1789,6 +1825,17 @@
                 <div class="thread-list" id="flat-threads"></div>
               </div>
 
+              <section id="following-view" hidden>
+                <div class="following-head">
+                  <h1 class="page-title"><i class="fas fa-user-group"></i> Following</h1>
+                  <span class="following-count" id="following-count">0 accounts</span>
+                </div>
+                <div class="following-empty" id="following-empty" hidden></div>
+                <div class="following-accounts" id="following-accounts"></div>
+                <div id="following-suggestions"></div>
+                <div class="thread-list" id="following-threads"></div>
+              </section>
+
               <div class="empty-state" id="empty-state" hidden>No posts match your search.</div>
             </section>
           </div>
@@ -1924,6 +1971,9 @@
     </button>
     <button class="tab-item" data-tab="review" onclick="appTab('review')">
       <i class="fas fa-star"></i><span>Review</span>
+    </button>
+    <button class="tab-item" data-tab="following" onclick="appTab('following')">
+      <i class="fas fa-user-group"></i><span>Following</span>
     </button>
     <button class="tab-item" data-tab="games" onclick="appTab('games')">
       <i class="fas fa-gamepad"></i><span>Games</span>
@@ -2113,6 +2163,67 @@
     let claimedNames = [];
     let pendingIdentityAction = null;
     let userActions = { replies: 0, likes: 0 };
+    let followedAccounts = [];
+    const FOLLOWS_KEY = 'circles_follows_v1';
+
+    function normalizeAccount(name) {
+      return String(name || '').trim().replace(/^@+/, '').toLowerCase();
+    }
+
+    function loadFollows() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FOLLOWS_KEY) || '[]');
+        const seen = new Set();
+        const self = normalizeAccount(authorName());
+        followedAccounts = (Array.isArray(raw) ? raw : [])
+          .map(x => String(x || '').trim().replace(/^@+/, ''))
+          .filter(x => {
+            const n = normalizeAccount(x);
+            if (!n || n === self || seen.has(n)) return false;
+            seen.add(n);
+            return true;
+          });
+      } catch (e) { followedAccounts = []; }
+    }
+
+    function saveFollows() {
+      try { localStorage.setItem(FOLLOWS_KEY, JSON.stringify(followedAccounts)); } catch (e) {}
+    }
+
+    function isFollowing(name) {
+      const n = normalizeAccount(name);
+      return !!n && followedAccounts.some(a => normalizeAccount(a) === n);
+    }
+
+    function toggleFollow(name) {
+      const clean = String(name || '').trim().replace(/^@+/, '');
+      const n = normalizeAccount(clean);
+      if (!n || n === normalizeAccount(authorName())) return;
+      if (isFollowing(n)) {
+        followedAccounts = followedAccounts.filter(a => normalizeAccount(a) !== n);
+        showToast('Unfollowed @' + clean + '.');
+      } else {
+        followedAccounts.push(clean);
+        showToast('Now following @' + clean + '.');
+      }
+      saveFollows();
+      refreshFollowButtons();
+      renderFollowingView();
+      renderActivityCard();
+    }
+
+    function refreshFollowButtons() {
+      document.querySelectorAll('[data-follow-author]').forEach(btn => {
+        const author = btn.getAttribute('data-follow-author');
+        const on = isFollowing(author);
+        btn.classList.toggle('is-following', on);
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = 'fas ' + (on ? 'fa-user-check' : 'fa-user-plus');
+        btn.title = (on ? 'Unfollow' : 'Follow') + ' @' + author;
+        const label = btn.querySelector('span');
+        if (label) label.textContent = on ? 'Following' : 'Follow';
+      });
+    }
     let userActivityLog = [];
 
     // ==================== TOOLS ====================
@@ -3150,6 +3261,11 @@
       const deleteBtn = isAuthor && !isPinned
         ? `<button class="thread-delete" onclick="event.stopPropagation(); deletePost('${category}', '${thread.id}')" title="Delete post"><i class="fas fa-trash"></i></button>`
         : '';
+      const followAuthor = String(thread.author || '').trim();
+      const followOn = !isAuthor && isFollowing(followAuthor);
+      const followBtn = !isAuthor && followAuthor
+        ? `<button class="thread-follow${followOn ? ' is-following' : ''}" data-follow-author="${escapeHtml(followAuthor)}" onclick="event.stopPropagation(); toggleFollow(this.dataset.followAuthor)" title="${(followOn ? 'Unfollow' : 'Follow')} @${escapeHtml(followAuthor)}"><i class="fas ${followOn ? 'fa-user-check' : 'fa-user-plus'}"></i></button>`
+        : '';
       return `
         <div class="thread-item${isPinned ? ' is-pinned' : ''}" data-thread-id="${thread.id}" data-search="${escapeHtml(searchText)}" onclick="openPost('${category}', '${thread.id}')">
           <div class="thread-avatar"><i class="fas ${thread.icon}"></i></div>
@@ -3175,6 +3291,7 @@
             <span class="revenue-badge" title="Revenue earned from this post's karma">
               <i class="fas fa-dollar-sign"></i> ${formatRevenue(revenue)}
             </span>` : ''}
+            ${followBtn}
             ${deleteBtn}
           </div>
           <div class="last-post">
@@ -3246,7 +3363,8 @@
       renderCategoryGrid();
       renderFeatured();
       renderActivityCard();
-      if (feedMode !== 'categories') renderFlat(feedMode);
+      if (feedMode === 'following') renderFollowingView();
+      else if (feedMode !== 'categories') renderFlat(feedMode);
       else if (selectedCategory) renderCategoryThreads(selectedCategory);
       if (searchTerm) filterThreads(searchTerm);
     }
@@ -3367,14 +3485,76 @@
       }
     }
 
+    function suggestedAccounts() {
+      const counts = new Map();
+      collectThreads().forEach(({ thread }) => {
+        const author = String(thread.author || '').trim();
+        if (!author || normalizeAccount(author) === normalizeAccount(authorName())) return;
+        counts.set(author, (counts.get(author) || 0) + 1);
+      });
+      return Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 8)
+        .map(([author]) => author);
+    }
+
+    function followChipHtml(author, on) {
+      const safe = escapeHtml(author);
+      return `<span class="follow-chip"><i class="fas fa-user"></i> @${safe}
+        <button class="follow-btn${on ? ' is-following' : ''}" data-follow-author="${safe}" onclick="toggleFollow(this.dataset.followAuthor)" title="${(on ? 'Unfollow' : 'Follow')} @${safe}"><i class="fas ${on ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${on ? 'Following' : 'Follow'}</span></button>
+      </span>`;
+    }
+
+    function renderFollowingView() {
+      const root = document.getElementById('following-view');
+      if (!root) return;
+      const countEl = document.getElementById('following-count');
+      const accountsEl = document.getElementById('following-accounts');
+      const feedEl = document.getElementById('following-threads');
+      const emptyEl = document.getElementById('following-empty');
+      const suggestEl = document.getElementById('following-suggestions');
+
+      if (countEl) countEl.textContent = followedAccounts.length === 1 ? '1 account' : followedAccounts.length + ' accounts';
+      if (accountsEl) accountsEl.innerHTML = followedAccounts.map(a => followChipHtml(a, true)).join('');
+
+      const suggestions = suggestedAccounts().filter(a => !isFollowing(a));
+      if (suggestEl) {
+        suggestEl.innerHTML = suggestions.length
+          ? `<div class="following-section-title">Suggested accounts</div><div class="suggested-accounts">${suggestions.map(a => followChipHtml(a, false)).join('')}</div>`
+          : '';
+      }
+
+      const q = searchTerm;
+      const posts = collectThreads()
+        .filter(({ thread }) => isFollowing(thread.author))
+        .filter(({ cat, thread }) => !q || `${thread.title} ${thread.author} ${CAT_LABELS[cat] || ''}`.toLowerCase().includes(q))
+        .sort((a, b) => calculateKarma(b.thread) - calculateKarma(a.thread));
+      if (feedEl) feedEl.innerHTML = posts.map(x => renderThreadItem(x.thread, x.cat, true)).join('');
+      if (emptyEl) {
+        if (!followedAccounts.length) {
+          emptyEl.textContent = 'You are not following anyone yet. Tap Follow on any post or choose a suggested account above.';
+          emptyEl.hidden = false;
+        } else if (!posts.length) {
+          emptyEl.textContent = 'No posts from your followed accounts yet.';
+          emptyEl.hidden = false;
+        } else {
+          emptyEl.hidden = true;
+        }
+      }
+    }
+
     function setFeedModeSilent(mode) {
       feedMode = mode;
       const grid = document.getElementById('category-grid');
       const catFeed = document.getElementById('category-feed');
       const flat = document.getElementById('flat-feed');
+      const following = document.getElementById('following-view');
       if (grid) grid.hidden = mode !== 'categories';
       if (catFeed) catFeed.hidden = mode !== 'categories' || !selectedCategory;
-      if (flat) flat.hidden = mode === 'categories';
+      if (flat) flat.hidden = mode === 'categories' || mode === 'following';
+      if (following) following.hidden = mode !== 'following';
+      document.body.classList.toggle('following-open', mode === 'following' && !searchTerm);
+      if (mode === 'following') renderFollowingView();
     }
 
     // Height of the bars pinned to the top of the viewport (header, mobile
@@ -3415,10 +3595,21 @@
       const grid = document.getElementById('category-grid');
       const catFeed = document.getElementById('category-feed');
       const flat = document.getElementById('flat-feed');
+      const following = document.getElementById('following-view');
       const title = document.getElementById('category-feed-title');
       const list = document.getElementById('category-threads');
+      document.body.classList.toggle('following-open', feedMode === 'following' && !searchTerm);
 
       if (!searchTerm) {
+        if (feedMode === 'following') {
+          renderFollowingView();
+          if (following) following.hidden = false;
+          if (grid) grid.hidden = true;
+          if (catFeed) catFeed.hidden = true;
+          if (flat) flat.hidden = true;
+          if (empty) empty.hidden = true;
+          return;
+        }
         if (feedMode === 'categories') {
           renderCategoryGrid();
           renderCategoryThreads(selectedCategory);
@@ -3443,6 +3634,7 @@
       if (grid) grid.hidden = true;
       if (flat) flat.hidden = false;
       if (catFeed) catFeed.hidden = true;
+      if (following) following.hidden = true;
       if (title) title.textContent = 'Search results';
       if (list) { list.className = 'thread-list'; list.innerHTML = all.map(x => renderThreadItem(x.thread, x.cat, true)).join(''); }
       // Also populate flat-threads for the flat feed view
@@ -3577,6 +3769,11 @@
         ? `<button class="delete-btn" onclick="deletePost('${category}', '${id}')"><i class="fas fa-trash"></i> Delete</button>`
         : '';
       const shareBtnHtml = `<button class="delete-btn" onclick="sharePost('${category}', '${id}')" title="Share this post"><i class="fas fa-share-nodes"></i> Share</button>`;
+      const postAuthor = String(thread.author || '').trim();
+      const postFollowing = !isAuthor && isFollowing(postAuthor);
+      const followBtnHtml = !isAuthor && postAuthor
+        ? `<button class="delete-btn follow-btn${postFollowing ? ' is-following' : ''}" data-follow-author="${escapeHtml(postAuthor)}" onclick="toggleFollow(this.dataset.followAuthor)" title="${(postFollowing ? 'Unfollow' : 'Follow')} @${escapeHtml(postAuthor)}"><i class="fas ${postFollowing ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${postFollowing ? 'Following' : 'Follow'}</span></button>`
+        : '';
 
       const container = document.getElementById('post-container');
       container.innerHTML = `
@@ -3585,6 +3782,7 @@
             <h1 class="post-title">${escapeHtml(thread.title)}</h1>
             ${memberPill}
             ${shareBtnHtml}
+            ${followBtnHtml}
             ${deleteBtnHtml}
           </div>
           <div class="post-meta-row">
@@ -4209,6 +4407,7 @@
         }
       } catch (e) {}
       saveState();
+      loadFollows();
       applyIdentityUI();
       const action = pendingIdentityAction;
       pendingIdentityAction = null;
@@ -5821,6 +6020,17 @@
           break;
         case 'post':
           openComposeModal();
+          break;
+        case 'following':
+          ensureForumView();
+          searchTerm = '';
+          const sBox = document.getElementById('search-input');
+          if (sBox) sBox.value = '';
+          const sMob = document.getElementById('search-input-mobile');
+          if (sMob) sMob.value = '';
+          setFeedModeSilent('following');
+          setActiveTab('following');
+          scrollTop();
           break;
         case 'review':
           // Open the forum filtered to the Review category.
