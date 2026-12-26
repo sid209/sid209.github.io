@@ -14,4 +14,4 @@ window.DOTCIRCLES_API_BASE = window.DOTCIRCLES_API_BASE || 'https://dotcircles-a
    Credentials → OAuth client ID → Web application). The Android app gets the
    same id from strings.xml (google_web_client_id) through the native bridge,
    so leave this empty for the app build. */
-window.DOTCIRCLES_GOOGLE_CLIENT_ID = window.DOTCIRCLES_GOOGLE_CLIENT_ID || '';
+window.DOTCIRCLES_GOOGLE_CLIENT_ID = window.DOTCIRCLES_GOOGLE_CLIENT_ID || '543869690308-8r6hjh9oufcmc02r7s7kisbb1qj0hsrl.apps.googleusercontent.com';
