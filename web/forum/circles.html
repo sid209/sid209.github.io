@@ -1921,9 +1921,9 @@
     /* ====== MOBILE CATEGORY DRAWER ====== */
     .menu-btn { display: none; }
     .nav-drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 260px;
-      background: var(--surface); border-right: 1px solid var(--border);
-      transform: translateX(-100%); transition: transform 0.2s ease;
+      position: fixed; top: 0; right: 0; left: auto; bottom: 0; width: 260px;
+      background: var(--surface); border-left: 1px solid var(--border);
+      transform: translateX(100%); transition: transform 0.2s ease;
       z-index: 300; padding: 16px; overflow-y: auto;
       box-shadow: var(--shadow-md);
     }
@@ -1967,7 +1967,7 @@
   </div>
   <div class="forum-wrapper" role="main">
     <header class="topbar">
-      <div class="brand" onclick="resetFeedFilters(); showForum(); window.scrollTo({ top: 0, behavior: 'smooth' })">
+      <div class="brand" onclick="brandClick()">
         <span class="brand-mark" aria-hidden="true"><span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span></span>
         <span class="brand-name">Dot Circles</span>
       </div>
@@ -4294,6 +4294,16 @@
       drawer.classList.toggle('open');
       const btn = document.querySelector('.menu-btn');
       if (btn) btn.setAttribute('aria-expanded', drawer.classList.contains('open') ? 'true' : 'false');
+    }
+
+    function brandClick() {
+      if (window.matchMedia('(max-width: 899px)').matches) {
+        toggleNavDrawer();
+        return;
+      }
+      resetFeedFilters();
+      showForum();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function populateNavDrawer() {
@@ -7876,6 +7886,11 @@
         const creatorParam = params.get('creator');
         if (creatorParam) {
           setTimeout(() => { try { openCreatorProfile(creatorParam); } catch (e) {} }, 120);
+        }
+        // Category pages: /category/<id>.html selects that category.
+        const catFromPath = (location.pathname.match(/\/category\/([a-z_]+)\.html$/) || [])[1];
+        if (catFromPath && ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions'].includes(catFromPath)) {
+          setTimeout(() => { try { selectCategory(catFromPath); } catch (e) {} }, 50);
         }
       } catch (e) {}
       startLiveStats();
