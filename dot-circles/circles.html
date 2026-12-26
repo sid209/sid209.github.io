@@ -2083,6 +2083,7 @@
       <div class="modal-body">
         <label class="field-label" for="compose-circle">Post to circle</label>
         <select class="field-input field-select" id="compose-circle">
+          <option value="general">General</option>
           <option value="journey">Journeys</option>
           <option value="tools">Verified Tools &amp; Services</option>
           <option value="coupons">Coupons, Early Access &amp; Free Trials</option>
@@ -2090,7 +2091,6 @@
           <option value="lounge">The Lounge</option>
           <option value="review">Review</option>
           <option value="qa">Q&amp;A</option>
-          <option value="general">General</option>
         </select>
 
         <label class="field-label" for="compose-title">Title</label>
@@ -3837,7 +3837,7 @@
     function renderCategoryGrid() {
       const grid = document.getElementById('category-grid');
       if (!grid) return;
-      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'qa', 'competitions', 'games'].map(cat => {
+      grid.innerHTML = ['general', 'journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa', 'competitions', 'games'].map(cat => {
         const isGames = cat === 'games';
         const click = isGames ? 'showGamesView()' : `selectCategory('${cat}')`;
         const count = isGames ? '3 games' : `${categoryCounts[cat]} posts`;
@@ -3898,7 +3898,7 @@
 
     function collectThreads() {
       const all = [];
-      ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'qa'].forEach(cat => {
+      ['general', 'journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa'].forEach(cat => {
         threads[cat].forEach(t => { if (!isTestPost(t)) all.push({ cat, thread: t }); });
       });
       return all;
