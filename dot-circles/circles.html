@@ -1672,17 +1672,30 @@
       .tools-section { padding: 14px 12px; overflow-x: auto; }
     }
 
+    /* Bottom banner: keep the tab bar and content clear of the ad. */
+    .has-bottom-ad .app-tabbar { bottom: calc(var(--ad-h) + env(safe-area-inset-bottom)); }
+    .has-bottom-ad .content-area { padding-bottom: calc(var(--ad-h) + 40px); }
+
     /* In the native Android shell the host window already reserves space for
        the visible system bars, so CSS env() safe-area insets would double-count. */
     .native-app .app-tabbar { bottom: 0; padding-bottom: 6px; }
+    /* --ad-h is the bottom banner height pushed in by the host shell. Every
+       fixed bottom element sits above it; the banner never covers content. */
+    .has-bottom-ad .app-tabbar,
+    .native-app.has-bottom-ad .app-tabbar { bottom: var(--ad-h); }
+    .has-bottom-ad .compose-fab,
+    .has-bottom-ad .mobile-compose-fab { margin-bottom: var(--ad-h); }
     .native-app .compose-fab { bottom: calc(78px + var(--ad-h)); }
-    .native-app .content-area { padding-bottom: 96px; }
-    .native-app #post-view .content-area { padding-bottom: 96px; }
+    .native-app .content-area { padding-bottom: calc(96px + var(--ad-h)); }
+    .native-app #post-view .content-area { padding-bottom: calc(96px + var(--ad-h)); }
     .native-app .modal-overlay { bottom: var(--ad-h); }
     .native-app .game-player { bottom: var(--ad-h); padding-top: 0; }
     .native-app .topbar { height: 56px; padding-top: 0; }
     .native-app .mobile-search { top: 56px; }
     .native-app #post-view .back-bar { top: 56px; }
+    /* Full-screen surfaces take the banner's space (native hides it there). */
+    body.game-open .app-tabbar,
+    body.game-open .compose-fab { display: none; }
 
     @keyframes sheet-up {
       from { transform: translateY(24px); opacity: 0.6; }
@@ -2978,13 +2991,20 @@
       // https URLs. Skips anything already prefixed with a path, @mentions,
       // file names and words with no dot-com-style suffix.
       const TLDS = 'com|org|net|io|co|in|dev|app|ai|me|xyz|info|biz|store|shop|site|online|tech|gg|tv|us|uk|ca|au|de|fr|jp';
+      // Two shapes:
+      //  a) a bare domain containing a dot  ("example.com", "www.x.com/path")
+      //  Both shapes require a dot: "example.com", "www.x.com/path", "docs.y.io".
+      //  A link typed with a space instead of a dot ("www google com") is left
+      //  as plain text rather than guessing, and a typed https:// URL is left
+      //  for step 1.
       const bareDomainRe = new RegExp(
         '(^|[^a-zA-Z0-9@._\\/-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:' + TLDS + '))'
         + '((?::\\d{2,5})?(?:\\/[^\\s<>"\'()]*)?)?',
         'gi'
       );
-      html = html.replace(bareDomainRe, function(_, lead, host, tail) {
-        if (!host) return _;
+      html = html.replace(bareDomainRe, function(match, lead, host, tail, offset) {
+        if (offset > 0 && html.slice(offset - 7, offset + 1).toLowerCase() === 'https://') return match;
+        if (!host) return match;
         return lead + storeUrl('https://' + host + (tail || ''));
       });
 
