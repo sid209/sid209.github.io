@@ -29,7 +29,7 @@ public final class RevenueNotification {
     public static final String KEY_DATE = "revenue_today_date";
     public static final int NOTIF_ID = 4201;
 
-    /** At least this many push notifications per day about earning increase. */
+    /** Number of scheduled checks per day; notifications require nonzero revenue. */
     public static final int MIN_DAILY_NOTIFICATIONS = 5;
 
     /** Request code base / notif id base for scheduled daily slots. */
@@ -99,11 +99,12 @@ public final class RevenueNotification {
     // ------------------------------------------------------------------
     public static void scheduleDaily(Context ctx) {
         createChannel(ctx);
+        if (getRevenueToday(ctx) < 0.005) cancelRevenueNotifications(ctx);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
-        // At least MIN_DAILY_NOTIFICATIONS notifications per day (inexact daily repeating alarms).
+        // Schedule MIN_DAILY_NOTIFICATIONS checks per day; show() skips $0 revenue.
         for (int slot = 0; slot < MIN_DAILY_NOTIFICATIONS; slot++) {
             int minuteOfDay = DAILY_MINUTES[slot % DAILY_MINUTES.length];
             Intent i = new Intent(ctx, RevenueNotificationReceiver.class).setAction(ACTION_REVENUE_NOTIFY).putExtra("slot", slot);
@@ -147,6 +148,25 @@ public final class RevenueNotification {
         try { nm.notify((int) (System.currentTimeMillis() % 100000) + 7000, b.build()); } catch (Throwable ignored) {}
     }
 
+    /** Clear active + scheduled-slot revenue notifications; leave other channels alone. */
+    private static void cancelRevenueNotifications(Context ctx) {
+        if (ctx == null) return;
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getApplicationContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            nm.cancel(NOTIF_ID);
+            for (int slot = 0; slot < MIN_DAILY_NOTIFICATIONS; slot++) nm.cancel(SLOT_BASE + slot);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                for (android.service.notification.StatusBarNotification sbn : nm.getActiveNotifications()) {
+                    if (sbn != null && sbn.getNotification() != null
+                            && CHANNEL_ID.equals(sbn.getNotification().getChannelId())) {
+                        nm.cancel(sbn.getTag(), sbn.getId());
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
     /** Next trigger at `minuteOfDay` local if still ahead today, else tomorrow. */
     private static long nextTrigger(int minuteOfDay) {
         java.time.ZonedDateTime now = java.time.ZonedDateTime.now();
@@ -167,6 +187,12 @@ public final class RevenueNotification {
         if (nm == null) return;
 
         double revenue = getRevenueToday(ctx);
+        int id = slot >= 0 ? (SLOT_BASE + slot) : NOTIF_ID;
+        // Do not post (or leave behind) revenue notifications that would read "$0.00".
+        if (revenue < 0.005) {
+            cancelRevenueNotifications(ctx);
+            return;
+        }
         String amount = String.format(java.util.Locale.US, "$%.2f", revenue);
 
         Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
@@ -192,7 +218,6 @@ public final class RevenueNotification {
         try {
             boolean enabled = nm.areNotificationsEnabled();
             android.util.Log.i("RevenueNotification", "posting; enabled=" + enabled + " amount=" + amount);
-            int id = slot >= 0 ? (SLOT_BASE + slot) : NOTIF_ID;
             nm.notify(id, b.build());
             android.util.Log.i("RevenueNotification", "notify() called id=" + id);
         } catch (Throwable t) {

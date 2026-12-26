@@ -1,23 +1,44 @@
-# UGC moderation + account deletion (local-only build)
+# UGC moderation + user blocking + account deletion
 
-**Honest status:** this app contains local scaffolding only. User-generated content is not published to other users, sent to a server, or retained outside app-local storage. No server-side moderation or external account data exists to remove.
+Posts and replies become public when signed in with Google. Guests keep content
+on-device only.
 
-## What is implemented
+## Reporting
 
-- `window.reportContent(category, id, reason)` saves a **local** report in `localStorage` (`circles_reports_v1`); nothing is sent for review.
-- `window.clearLocalData()` clears on-device `localStorage` / `sessionStorage`.
-- `window.deleteLocalAccount()` clears on-device account data and local forum state.
-- `clearLocalData` / `deleteLocalAccount` do not need to remove server records because no server records are created.
-- Locally created posts, replies, karma, activity, drafts, reports, contact notes, payout notes, and generated identity are stored only on this device.
-- Any files explicitly saved to Downloads or opened from local storage remain separate user files; delete them with the device file manager.
+- Every post you did not write shows **Report**.
+- Reasons: spam, harassment/hate, sexual, violence, illegal, other — plus optional notes.
+- Signed-in reports are stored in D1 (`reports`); guests keep reports locally.
+- Reviews happen in the moderation console (`admin.html`), where each report shows
+  the reporter, the author and the full post body.
 
-## Requirements if publishing public UGC or adding a server
+## Blocking
 
-1. **Moderation:** route reports to a reviewer, add report/block, content removal, community guidelines, objectionable-content policy, and admin tooling.
-2. **Account/data deletion:** implement deletion of all account records, generated identity, local/cloud content, engagement, and activity; expose in-app + public-URL deletion requests if required.
-3. **UGC policy:** terms, contact, child-safety, platform, and regional requirements as applicable.
-4. **Update disclosures:** privacy policy, Play Console data-safety, permissions, and local-only claims must match actual behavior.
+- Every post you did not write shows **Block**. Blocking hides that creator's posts
+  in the feed, Following and Trending, and persists on the device (`dc_blocked_v1`).
+- The account sheet lists blocked creators with one-tap unblock.
 
-## Play Console
+## Enforcement
 
-For this local-only build, answer UGC/data-sharing questions according to actual Play listing behavior. A public UGC product that later syncs content requires server-side moderation and deletion before publication.
+| Action | Who | Effect |
+| --- | --- | --- |
+| Remove post | moderator | `deleted_at` set; hidden from every feed; report marked `actioned` |
+| Dismiss report | moderator | report marked `dismissed`; content stays |
+| Delete own post | author | soft delete, propagated to the backend |
+| Delete account | user | removes account, posts, replies, likes, follows, activity, sessions |
+
+Repeat abuse is handled by removing the account, which cascades to all of its content.
+
+## Account and data deletion
+
+| Who | In-app path | Effect |
+| --- | --- | --- |
+| Signed-in user | Account sheet → *Delete my account and server data* | `DELETE /v1/me` |
+| Guest | Account sheet → *Delete everything stored on this device* | clears all local storage |
+
+Privacy page: `https://dreamersanddoersdevs.com/dot-circles/privacy.html`
+
+## Content
+
+Text posts, links (bare domains like `example.com` are auto-linked) and GIFs.
+Users cannot upload images. Moderation is reactive: reports are reviewed in the
+console, offending posts removed, accounts deleted on repeat abuse.

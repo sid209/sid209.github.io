@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Dot Circles</string>
+    <!-- Google OAuth *Web* client id (Google Cloud Console → Credentials →
+         OAuth client ID → Web application). Native Android sign-in returns an
+         ID token whose audience is this client id, and the backend verifies it.
+         Leave empty to keep Google sign-in disabled. -->
+    <string name="google_web_client_id" translatable="false">543869690308-8r6hjh9oufcmc02r7s7kisbb1qj0hsrl.apps.googleusercontent.com</string>
+    <!-- Dot Circles API base URL (Cloudflare Worker). -->
+    <string name="dotcircles_api_base" translatable="false">https://dotcircles-api.dotcircles-proxy.workers.dev</string>
 </resources>

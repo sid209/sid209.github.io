@@ -1,0 +1,23 @@
+name = "dotcircles-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# D1 database id is filled in by `wrangler d1 create dotcircles`.
+[[d1_databases]]
+binding = "DB"
+database_name = "dotcircles"
+database_id = "e92e65d2-42b0-45c0-820b-b55a436fade2"
+
+[vars]
+# Google OAuth *Web* client id. Native Android sign-in returns an ID token
+# whose audience is this client id.
+GOOGLE_CLIENT_ID = "543869690308-8r6hjh9oufcmc02r7s7kisbb1qj0hsrl.apps.googleusercontent.com"
+# Extra accepted audiences (comma separated), e.g. the Android client id.
+GOOGLE_EXTRA_AUDIENCES = ""
+# Origins allowed to call the API from a browser.
+ALLOWED_ORIGINS = "https://dreamersanddoersdevs.com,https://sid209.github.io,https://appassets.androidplatform.net,http://localhost:8811,http://127.0.0.1:8811"
+# Admin token lives in a secret: `wrangler secret put ADMIN_TOKEN`.
+# It must NOT be declared here, or the empty var would shadow the secret.
+
+[observability]
+enabled = true

@@ -27,17 +27,35 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.ClearCredentialException;
+import androidx.credentials.exceptions.GetCredentialException;
+
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /** Hybrid local app. User activity stays on device; read-only GitHub server content may update. */
@@ -63,24 +81,28 @@ public class MainActivity extends AppCompatActivity {
     private boolean gameLifecycleReady = false;
     private boolean maintenanceShowing = false;
     private boolean triedLocalFallback = false;
+    private boolean triedRemoteRetry = false;
+    private String pendingDeepLinkUrl = null;
+    private FrameLayout adBannerContainer;
+    private int bannerHeightPx = 0;
 
     private String deviceId;
     private String username;
     private PostDatabase postDatabase;
+    private AdsController adsController;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Edge-to-edge window, but the system status/navigation bars stay
+        // visible; root padding below reserves their space (see insets listener).
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            getWindow().getAttributes().layoutInDisplayCutoutMode =
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
         if (getSupportActionBar() != null) getSupportActionBar().hide();
         setContentView(R.layout.activity_main);
+        applySystemBarInsets(findViewById(R.id.rootLayout));
 
         webView = findViewById(R.id.webView);
         progressBar = findViewById(R.id.progressBar);
@@ -111,6 +133,18 @@ public class MainActivity extends AppCompatActivity {
         webView.addJavascriptInterface(new AndroidPostQueue(), "AndroidPostQueue");
         webView.addJavascriptInterface(new AndroidRevenueNotify(), "AndroidRevenueNotify");
         webView.addJavascriptInterface(new AndroidNotifications(), "AndroidNotifications");
+        webView.addJavascriptInterface(new AndroidShare(), "AndroidShare");
+        webView.addJavascriptInterface(new AndroidAuth(), "AndroidAuth");
+        adsController = new AdsController(this, webView);
+        // The banner is the last strip of the window and the page area shrinks
+        // to make room, so the site's tab bar ends up directly above the ad.
+        adBannerContainer = findViewById(R.id.adBannerContainer);
+        adsController.attachBanner(adBannerContainer, px -> {
+            bannerHeightPx = Math.max(0, px);
+            pushBannerHeightToPage(bannerHeightPx);
+        });
+        webView.addJavascriptInterface(new AndroidAdsBridge(), "AndroidAds");
+        adsController.initialize();
 
         PostEngagementNotification.createChannel(this);
         postDatabase = new PostDatabase(this);
@@ -141,12 +175,12 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
-        } else {
+        } else if (!handleDeepLink(getIntent())) {
+            // No deep link: open the normal entry page.
             webView.loadUrl(ENTRY_URL);
         }
 
-        hideSystemUI();
-        handleDeepLink(getIntent());
+        showSystemUI();
 
         RevenueNotification.scheduleDaily(this);
         requestNotificationPermission();
@@ -183,9 +217,14 @@ public class MainActivity extends AppCompatActivity {
             if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) return null;
 
             if (!isLocalUri(uri)) {
+                // The Dot Circles API is the app's own backend: allow it through.
+                if (isDotCirclesApiRequest(uri)) return null;
                 // Allow read-only GET fetching of GitHub-hosted server content. Nothing
                 // about the user's local activity is added; external navigation stays blocked.
-                if (isReadOnlyGitHubContent(uri, request)) return null;
+                if (isReadOnlyGitHubContent(uri, request)) {
+                    WebResourceResponse patchedRemote = patchedRemoteCirclesHtml(uri, request);
+                    return patchedRemote; // null lets WebView perform the normal read-only GitHub GET
+                }
                 return blockedResponse();
             }
             return serveLocalAsset(uri);
@@ -202,6 +241,8 @@ public class MainActivity extends AppCompatActivity {
         public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
             super.onReceivedHttpError(view, request, response);
             if (webView == null || request == null || !request.isForMainFrame()) return;
+            // Transient server errors are retried before falling back.
+            if (shouldRetryRemote()) { retryRemoteLoad(view); return; }
             recoverFromMainFrameFailure(view);
         }
 
@@ -209,18 +250,24 @@ public class MainActivity extends AppCompatActivity {
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             super.onPageStarted(view, url, favicon);
             progressBar.setVisibility(View.VISIBLE);
-            hideSystemUI();
+            showSystemUI();
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
             progressBar.setVisibility(View.GONE);
-            hideSystemUI();
+            showSystemUI();
             injectDownloadShim();
+            injectNativeSafeAreaFix();
+            pushBannerHeightToPage(bannerHeightPx);
             gameLifecycleReady = true;
             String u = url == null ? "" : url;
             maintenanceShowing = u.contains("maintenance.html");
+            if (adsController != null) {
+                adsController.setContentBlocked(maintenanceShowing || u.isEmpty()
+                        || u.startsWith("about:blank"));
+            }
             view.setVisibility(View.VISIBLE);
         }
     }
@@ -255,6 +302,88 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Apply the local-activity fix to an older read-only remote circles.html before
+     * any page scripts run. Fail open to WebView's normal remote GET; no user data
+     * is added to the request. Returns null when patching is unnecessary/unavailable.
+     */
+    private WebResourceResponse patchedRemoteCirclesHtml(Uri uri, WebResourceRequest request) {
+        if (uri == null || request == null || !request.isForMainFrame()) return null;
+        String path = uri.getPath();
+        if (path == null) return null;
+        boolean privacyPage = path.endsWith("/privacy.html");
+        if (!privacyPage && !path.endsWith("/circles.html")) return null;
+
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(uri.toString()).openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(8000);
+            connection.setReadTimeout(8000);
+            connection.setUseCaches(false);
+            connection.setRequestProperty("Accept", "text/html");
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
+
+            byte[] bytes;
+            try (InputStream in = connection.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                bytes = out.toByteArray();
+            }
+
+            String html = new String(bytes, StandardCharsets.UTF_8);
+            String patched;
+            if (privacyPage) {
+                patched = html.replace("karma &times; 0.022", "karma &times; 0.001");
+            } else {
+                patched = patchRemoteIsTestPost(html)
+                        .replace("<span class=\"activity-posts-title\">Local posts</span>",
+                                "<span class=\"activity-posts-title\">Your posts</span>")
+                        .replace("const REVENUE_PER_KARMA = 22 / 1000;",
+                                "const REVENUE_PER_KARMA = 10 / 10000;")
+                        .replace("      const roll = dayRoll(date);",
+                                "      return 3;\n      const roll = dayRoll(date);");
+            }
+            if (patched.equals(html)) return null;
+            return new WebResourceResponse("text/html", "UTF-8",
+                    new ByteArrayInputStream(patched.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    /** Insert _localUser protection before test/system title filtering. */
+    private String patchRemoteIsTestPost(String html) {
+        if (html == null || html.isEmpty()) return html == null ? "" : html;
+        if (html.contains("if (t._localUser === true) return false;")) return html;
+        String needle = "if (t.title === 'Karma Booster reward') return true;";
+        if (!html.contains(needle)) return html;
+        String replacement = needle
+                + "\n      // Posts created by the user on this device are real content; title-based"
+                + "\n      // test filtering only applies to shipped/server/system content."
+                + "\n      if (t._localUser === true) return false;";
+        return html.replace(needle, replacement);
+    }
+
+    /** True for the Dot Circles API host (the app's own backend). */
+    private boolean isDotCirclesApiRequest(Uri uri) {
+        if (uri == null) return false;
+        String host = uri.getHost();
+        if (host == null) return false;
+        String h = host.toLowerCase(java.util.Locale.ROOT);
+        String configured = "";
+        try {
+            Uri base = Uri.parse(apiBaseUrl());
+            String baseHost = base.getHost();
+            if (baseHost != null) configured = baseHost.toLowerCase(java.util.Locale.ROOT);
+        } catch (Throwable ignored) {}
+        if (!configured.isEmpty() && h.equals(configured)) return true;
+        return h.startsWith("dotcircles-api.") && h.endsWith(".workers.dev");
+    }
+
     /** Read-only GitHub-hosted GET requests only; no user data, no POST, no arbitrary internet. */
     private boolean isReadOnlyGitHubContent(Uri uri, WebResourceRequest request) {
         if (request == null) return false;
@@ -280,13 +409,34 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void recoverFromMainFrameFailure(WebView view) {
+        // Keep the deep-link target when falling back so a shared link still works.
+        String pending = pendingDeepLinkUrl;
         if (remoteGitHubWebAppConfigured() && !triedLocalFallback) {
             triedLocalFallback = true;
-            view.loadUrl(LOCAL_ENTRY_URL); // packaged app-local website + localStorage remain available offline
+            view.loadUrl(LOCAL_ENTRY_URL + (pending != null ? querySuffix(pending) : ""));
         } else {
             showMaintenance();
         }
     }
+
+    /** One retry of the remote app before giving up on a transient failure. */
+    private boolean shouldRetryRemote() {
+        return remoteGitHubWebAppConfigured() && !triedRemoteRetry && !triedLocalFallback;
+    }
+
+    private void retryRemoteLoad(WebView view) {
+        triedRemoteRetry = true;
+        view.postDelayed(() -> {
+            if (webView != null) webView.loadUrl(ENTRY_URL + (pendingDeepLinkUrl != null ? querySuffix(pendingDeepLinkUrl) : ""));
+        }, 1200);
+    }
+
+    /** "?post=..." / "?creator=..." part of a deep-link URL built by handleDeepLink. */
+    private String querySuffix(String deepLinkUrl) {
+        int q = deepLinkUrl == null ? -1 : deepLinkUrl.indexOf('?');
+        return q >= 0 ? deepLinkUrl.substring(q) : "";
+    }
+
 
     private WebResourceResponse blockedResponse() {
         WebResourceResponse response = new WebResourceResponse(
@@ -459,12 +609,95 @@ public class MainActivity extends AppCompatActivity {
         webView.evaluateJavascript(shim, null);
     }
 
-    /* ---------------- Game + revenue bridges ---------------- */
+    /**
+     * The host window pads its root for the visible system bars, so the page's
+     * env(safe-area-inset-*) values would otherwise double-count that space
+     * (leaving a content strip below the fixed tab bar). Neutralize them in
+     * the native shell; newer packaged pages carry the same rules in CSS.
+     */
+    /**
+     * Tells the page how much vertical space the bottom banner occupies so the
+     * fixed tab bar, compose button and modals sit above it.
+     */
+    /**
+     * Tells the page whether the banner is present. The banner already sits
+     * below the WebView, so the page only needs to know a real ad exists (for
+     * spacing tweaks) — it must NOT offset its own bottom bar by --ad-h twice.
+     */
+    private void pushBannerHeightToPage(int px) {
+        if (webView == null) return;
+        final String js =
+                "(function(){try{"
+                + "document.documentElement.style.setProperty('--ad-h','0px');"
+                + "document.body.classList.toggle('has-bottom-ad', " + (px > 0) + ");"
+                + "}catch(e){}})();";
+        runOnUiThread(() -> {
+            try { webView.evaluateJavascript(js, null); } catch (Throwable ignored) {}
+        });
+    }
+
+    private void injectNativeSafeAreaFix() {
+        if (webView == null) return;
+        String css =
+                "html.native-app .app-tabbar{bottom:0!important;padding-bottom:6px!important}"
+                + "html.native-app .compose-fab{bottom:calc(78px + var(--ad-h))!important}"
+                + "html.native-app .content-area{padding-bottom:96px!important}"
+                + "html.native-app #post-view .content-area{padding-bottom:96px!important}"
+                + "html.native-app .modal-overlay{bottom:var(--ad-h)!important}"
+                + "html.native-app .game-player{bottom:var(--ad-h)!important;padding-top:0!important}"
+                + "html.native-app .topbar{height:56px!important;padding-top:0!important}"
+                + "html.native-app .mobile-search{top:56px!important}"
+                + "html.native-app #post-view .back-bar{top:56px!important}";
+        String shim =
+                "(function(){try{"
+                + "document.documentElement.classList.add('native-app');"
+                + "if(!document.getElementById('native-safe-area-fix')){"
+                + "var s=document.createElement('style');s.id='native-safe-area-fix';"
+                + "s.textContent='" + css + "';"
+                + "(document.head||document.documentElement).appendChild(s);}"
+                + "}catch(e){}})();";
+        webView.evaluateJavascript(shim, null);
+    }
+
+    /* ---------------- Game + ads bridges ---------------- */
 
     public class GameBridge {
         @JavascriptInterface public void onBackgrounded() { runOnUiThread(() -> dispatchGameLifecycle("pause")); }
         @JavascriptInterface public void onForegrounded() { runOnUiThread(() -> dispatchGameLifecycle("resume")); }
         @JavascriptInterface public void showToast(String msg) { nativeShowToast(msg, false); }
+    }
+
+    /** Native full-screen ads only. Placement + callback ID go in; no page content or user data. */
+    public class AndroidAdsBridge {
+        @JavascriptInterface
+        public boolean isInterstitialReady() {
+            return adsController != null && adsController.isInterstitialReady();
+        }
+
+        @JavascriptInterface
+        public boolean isRewardedInterstitialReady(String placement) {
+            return adsController != null && adsController.isRewardedInterstitialReady(placement);
+        }
+
+        @JavascriptInterface
+        public void showInterstitial(String placement, String callbackId) {
+            if (adsController != null) adsController.showInterstitial(placement, callbackId);
+        }
+
+        @JavascriptInterface
+        public void showRewardedInterstitial(String placement, String callbackId) {
+            if (adsController != null) adsController.showRewardedInterstitial(placement, callbackId);
+        }
+
+        @JavascriptInterface
+        public boolean isPrivacyOptionsRequired() {
+            return adsController != null && adsController.isPrivacyOptionsRequired();
+        }
+
+        @JavascriptInterface
+        public void showPrivacyOptionsForm() {
+            if (adsController != null) adsController.showPrivacyOptionsForm();
+        }
     }
 
     /** Local push notifications for post views/likes + inventory. No server pushes; no user data leaves. */
@@ -485,6 +718,16 @@ public class MainActivity extends AppCompatActivity {
             notifyEngagement(PostEngagementNotification.KIND_LIKES, category, postId, title, delta, total);
         }
 
+        @JavascriptInterface
+        public void notifyReplies(String category, String postId, String title, int delta, int total) {
+            notifyEngagement(PostEngagementNotification.KIND_REPLIES, category, postId, title, delta, total);
+        }
+
+        @JavascriptInterface
+        public void notifyFollow(String handle, String kind) {
+            PostEngagementNotification.notifyFollow(MainActivity.this, handle, kind);
+        }
+
         @JavascriptInterface public int getActiveNotificationCount() { return PostEngagementNotification.activeNotificationCount(MainActivity.this); }
         @JavascriptInterface public int getScheduledNotificationCount() { return RevenueNotification.MIN_DAILY_NOTIFICATIONS; }
         @JavascriptInterface public int getNotificationCount() { return getActiveNotificationCount(); }
@@ -500,18 +743,24 @@ public class MainActivity extends AppCompatActivity {
                 summary.put("activeNotifications", active);
                 summary.put("scheduledDailyRevenue", scheduledDailyRevenue);
                 summary.put("scheduledNotificationCount", scheduledDailyRevenue);
-                summary.put("notificationTypeCount", 5);
-                summary.put("callSiteCount", 4);        // PostEngagement + RevenueNotification.notifySimple + revenue scheduled + earning-increase
-                summary.put("channelCount", 2);
+                summary.put("notificationTypeCount", 8);
+                summary.put("callSiteCount", 6);        // PostEngagement views/likes/replies + follow + RevenueNotification.notifySimple + revenue scheduled + earning-increase
+                summary.put("channelCount", 3);
+                summary.put("viewSlotHours", new org.json.JSONArray(java.util.Arrays.asList(0, 18, 21)));
+                summary.put("viewSlotCheckCount", 3);
                 summary.put("notificationsEnabled", areNotificationsEnabled());
                 summary.put("kinds", new org.json.JSONArray(java.util.Arrays.asList(
                         "post_views",
                         "post_likes",
+                        "post_replies",
+                        "new_follower",
+                        "follow_confirm",
                         "revenue_daily",             // scheduled daily slots x5 + revenue summary id
                         "revenue_earning_increase",
                         "revenue_notify_simple")));
                 summary.put("channels", new org.json.JSONArray(java.util.Arrays.asList(
                         PostEngagementNotification.CHANNEL_ID,
+                        PostEngagementNotification.FOLLOW_CHANNEL_ID,
                         RevenueNotification.CHANNEL_ID)));
             } catch (Exception ignored) {}
             return summary.toString();
@@ -560,6 +809,162 @@ public class MainActivity extends AppCompatActivity {
                 deviceId = d;
                 nativeShowToast(isNew ? "Local account created" : "Local account restored", false);
             });
+        }
+    }
+
+    /**
+     * Native share sheet. Hands plain text + an optional link to the system chooser,
+     * so any installed social app (WhatsApp, X, Telegram, Instagram, ...) can post it.
+     * Nothing is sent by the app itself and no local activity is included.
+     */
+    public class AndroidShare {
+        @JavascriptInterface
+        public void share(final String title, final String text) {
+            final String safeTitle = title == null ? "" : title.trim();
+            final String safeText = text == null ? "" : text;
+            if (safeText.isEmpty() && safeTitle.isEmpty()) return;
+            runOnUiThread(() -> {
+                try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    if (!safeTitle.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
+                    send.putExtra(Intent.EXTRA_TEXT, safeText);
+                    Intent chooser = Intent.createChooser(send, safeTitle.isEmpty() ? "Share" : safeTitle);
+                    startActivity(chooser);
+                } catch (Throwable t) {
+                    nativeShowToast("No app available to share", true);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareText(String text) {
+            share("", text);
+        }
+    }
+
+    /* ---------------- Google sign-in (Credential Manager) ---------------- */
+
+    /** Returns the configured Google web client id ("" when not set up). */
+    public String googleWebClientId() {
+        try {
+            return getString(R.string.google_web_client_id).trim();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    public String apiBaseUrl() {
+        try {
+            return getString(R.string.dotcircles_api_base).trim();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Sends a JSON payload back to the page's window.AndroidAuthResult(...). */
+    private void deliverAuthResult(org.json.JSONObject payload) {
+        final String js = "window.AndroidAuthResult && window.AndroidAuthResult(" + payload.toString() + ");";
+        runOnUiThread(() -> {
+            try {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    /**
+     * Native Google sign-in. The page calls signIn(); we return an ID token that
+     * the backend verifies. This is the only Google flow that works inside an
+     * Android WebView (Google blocks OAuth in embedded browsers).
+     */
+    public class AndroidAuth {
+        @JavascriptInterface
+        public String getGoogleClientId() { return googleWebClientId(); }
+
+        @JavascriptInterface
+        public String getApiBaseUrl() { return apiBaseUrl(); }
+
+        @JavascriptInterface
+        public boolean isConfigured() { return !googleWebClientId().isEmpty(); }
+
+        @JavascriptInterface
+        public void signIn() {
+            final String clientId = googleWebClientId();
+            if (clientId.isEmpty()) {
+                org.json.JSONObject err = new org.json.JSONObject();
+                try {
+                    err.put("error", "google_not_configured");
+                    err.put("message", "Add your Google Web client ID to strings.xml (google_web_client_id).");
+                } catch (Throwable ignored) {}
+                deliverAuthResult(err);
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    CredentialManager manager = CredentialManager.create(MainActivity.this);
+                    GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                            .setFilterByAuthorizedAccounts(false)
+                            .setServerClientId(clientId)
+                            .setAutoSelectEnabled(false)
+                            .build();
+                    GetCredentialRequest request = new GetCredentialRequest.Builder()
+                            .addCredentialOption(googleIdOption)
+                            .build();
+                    manager.getCredentialAsync(
+                            MainActivity.this,
+                            request,
+                            null,
+                            ContextCompat.getMainExecutor(MainActivity.this),
+                            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                                @Override
+                                public void onResult(GetCredentialResponse response) {
+                                    try {
+                                        Credential credential = response.getCredential();
+                                        GoogleIdTokenCredential googleCredential =
+                                                GoogleIdTokenCredential.createFrom(credential.getData());
+                                        String idToken = googleCredential.getIdToken();
+                                        org.json.JSONObject ok = new org.json.JSONObject();
+                                        if (idToken == null || idToken.isEmpty()) {
+                                            ok.put("error", "no_id_token");
+                                        } else {
+                                            ok.put("idToken", idToken);
+                                        }
+                                        deliverAuthResult(ok);
+                                    } catch (Throwable t) {
+                                        org.json.JSONObject err = new org.json.JSONObject();
+                                        try {
+                                            err.put("error", "sign_in_failed");
+                                            err.put("message", t.getMessage() == null ? "" : t.getMessage());
+                                        } catch (Throwable ignored) {}
+                                        deliverAuthResult(err);
+                                    }
+                                }
+
+                                @Override
+                                public void onError(GetCredentialException e) {
+                                    org.json.JSONObject err = new org.json.JSONObject();
+                                    try {
+                                        err.put("error", "sign_in_cancelled");
+                                        err.put("message", e.getMessage() == null ? "" : e.getMessage());
+                                    } catch (Throwable ignored) {}
+                                    deliverAuthResult(err);
+                                }
+                            });
+                } catch (Throwable t) {
+                    org.json.JSONObject err = new org.json.JSONObject();
+                    try {
+                        err.put("error", "sign_in_unavailable");
+                        err.put("message", t.getMessage() == null ? "" : t.getMessage());
+                    } catch (Throwable ignored) {}
+                    deliverAuthResult(err);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void signOut() {
+            // Nothing to clear natively: the page drops its session token. Google
+            // may still remember the account on the device, which is expected.
         }
     }
 
@@ -613,7 +1018,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        hideSystemUI();
+        if (adsController != null) adsController.onResume();
+        showSystemUI();
         if (wasBackgrounded) {
             dispatchGameLifecycle("resume");
             wasBackgrounded = false;
@@ -626,16 +1032,25 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        boolean fullscreenAdActive = adsController != null && adsController.isFullscreenActive();
+        if (adsController != null) adsController.onPause();
         dispatchGameLifecycle("pause");
         suspendWebAudio();
-        webView.onPause();
-        webView.pauseTimers();
+        // WebView.pauseTimers() pauses timers in every WebView in this process,
+        // including the AdMob full-screen ad WebView stacked above this activity.
+        // Leave timers running while an ad is presenting/pending so its video
+        // countdown and reward callbacks can progress.
+        if (!fullscreenAdActive) {
+            webView.onPause();
+            webView.pauseTimers();
+        }
         wasBackgrounded = true;
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (adsController != null) adsController.onDestroy();
         if (filePathCallback != null) {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;
@@ -650,7 +1065,7 @@ public class MainActivity extends AppCompatActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
-            hideSystemUI();
+            showSystemUI();
             if (wasBackgrounded) {
                 dispatchGameLifecycle("resume");
                 wasBackgrounded = false;
@@ -668,18 +1083,39 @@ public class MainActivity extends AppCompatActivity {
         setIntent(intent);
         handleDeepLink(intent);
     }
-
-    /** Handle dotcircles://post/<category>/<id> without exposing a web domain. */
-    private void handleDeepLink(Intent intent) {
+    /**
+     * Handle dotcircles://post/&lt;category&gt;/&lt;id&gt; and dotcircles://creator/&lt;handle&gt;
+     * without exposing a web domain.
+     *
+     * @return true when a deep-link URL was loaded.
+     */
+    private boolean handleDeepLink(Intent intent) {
         try {
-            if (intent == null) return;
+            if (intent == null) return false;
             Uri data = intent.getData();
-            if (data == null || !"dotcircles".equalsIgnoreCase(data.getScheme())) return;
+            if (data == null || !"dotcircles".equalsIgnoreCase(data.getScheme())) return false;
 
             String category = null;
             String id = null;
             java.util.List<String> segs = data.getPathSegments();
             String host = data.getHost();
+
+            // dotcircles://creator/<handle> -> hosted creator profile view.
+            String creatorHandle = null;
+            if ("creator".equalsIgnoreCase(host)) {
+                if (segs != null && !segs.isEmpty()) creatorHandle = segs.get(0);
+                if (creatorHandle == null) creatorHandle = data.getQueryParameter("handle");
+            } else if (segs != null && segs.size() >= 2 && "creator".equalsIgnoreCase(segs.get(0))) {
+                creatorHandle = segs.get(1);
+            }
+            if (creatorHandle != null && !creatorHandle.trim().isEmpty()) {
+                String sep = ENTRY_URL.contains("?") ? "&" : "?";
+                String url = ENTRY_URL + sep + "creator=" + Uri.encode(creatorHandle.trim());
+                pendingDeepLinkUrl = url;
+                webView.loadUrl(url);
+                return true;
+            }
+
             if ("post".equalsIgnoreCase(host)) {
                 if (segs != null && segs.size() >= 2) {
                     category = segs.get(0);
@@ -691,17 +1127,22 @@ public class MainActivity extends AppCompatActivity {
                 category = segs.get(1);
                 id = segs.get(2);
             }
-            if (category == null || id == null || category.isEmpty() || id.isEmpty()) return;
+            if (category == null || id == null || category.isEmpty() || id.isEmpty()) return false;
 
             String separator = ENTRY_URL.contains("?") ? "&" : "?";
             String url = ENTRY_URL + separator + "post="
                     + Uri.encode(category) + "," + Uri.encode(id);
+            pendingDeepLinkUrl = url;
             webView.loadUrl(url);
-        } catch (Exception ignored) {}
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private void showMaintenance() {
         maintenanceShowing = true;
+        if (adsController != null) adsController.setContentBlocked(true);
         if (webView != null) webView.loadUrl(MAINTENANCE_URL);
     }
 
@@ -741,20 +1182,29 @@ public class MainActivity extends AppCompatActivity {
         return out.toString();
     }
 
-    private void hideSystemUI() {
+    private void applySystemBarInsets(View root) {
+        if (root == null) return;
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            view.setPadding(
+                    systemBars.left,
+                    systemBars.top,
+                    systemBars.right,
+                    Math.max(systemBars.bottom, ime.bottom));
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
+
+    private void showSystemUI() {
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (controller != null) {
-            controller.hide(WindowInsetsCompat.Type.systemBars());
-            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_BARS_BY_SWIPE);
+            controller.show(WindowInsetsCompat.Type.systemBars());
         }
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
     @Override

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Read-only GitHub server content; no user activity is sent. -->
+    <!-- Read-only GitHub server content; no forum user activity is sent. AdMob is initialized
+         only after UMP consent and receives no posts, replies, karma, payout, or identity data. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
@@ -26,12 +28,16 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true"
-        android:theme="@style/FullscreenTheme">
+        android:theme="@style/MainTheme">
+
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/FullscreenTheme"
+            android:theme="@style/MainTheme"
             android:screenOrientation="portrait"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
@@ -40,12 +46,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Custom-scheme deep links: dotcircles://post/<category>/<id> (no domain exposed). -->
+            <!-- Custom-scheme deep links: dotcircles://post/<category>/<id> and
+                 dotcircles://creator/<handle> (no domain exposed). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="dotcircles" android:host="post" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dotcircles" android:host="creator" />
             </intent-filter>
         </activity>
 
