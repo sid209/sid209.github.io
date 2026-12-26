@@ -2090,6 +2090,7 @@
           <option value="lounge">The Lounge</option>
           <option value="review">Review</option>
           <option value="qa">Q&amp;A</option>
+          <option value="general">General</option>
         </select>
 
         <label class="field-label" for="compose-title">Title</label>
@@ -3650,6 +3651,7 @@
           replies: []
         }
       ],
+      general: [],
       competitions: [],
     };
 
@@ -3667,6 +3669,7 @@
       coupons: 'Coupons & Trials',
       testers: 'Testers',
       lounge: 'Lounge',
+      general: 'General',
       review: 'Review',
       qa: 'Help Q&A',
       competitions: 'Competitions & Prizes',
@@ -3679,6 +3682,7 @@
       coupons: 'fa-ticket',
       testers: 'fa-gamepad',
       lounge: 'fa-comment-dots',
+      general: 'fa-comments',
       review: 'fa-star',
       qa: 'fa-circle-question',
       competitions: 'fa-trophy',
@@ -3820,6 +3824,7 @@
     };
 
     function renderForum() {
+      renderCategoryGrid();
       renderFollowedCreators();
       renderTrendingNow();
       renderActivityCard();
@@ -3832,7 +3837,7 @@
     function renderCategoryGrid() {
       const grid = document.getElementById('category-grid');
       if (!grid) return;
-      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa', 'competitions', 'games'].map(cat => {
+      grid.innerHTML = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'qa', 'competitions', 'games'].map(cat => {
         const isGames = cat === 'games';
         const click = isGames ? 'showGamesView()' : `selectCategory('${cat}')`;
         const count = isGames ? '3 games' : `${categoryCounts[cat]} posts`;
@@ -3893,7 +3898,7 @@
 
     function collectThreads() {
       const all = [];
-      ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa'].forEach(cat => {
+      ['journey', 'tools', 'coupons', 'testers', 'lounge', 'general', 'review', 'qa'].forEach(cat => {
         threads[cat].forEach(t => { if (!isTestPost(t)) all.push({ cat, thread: t }); });
       });
       return all;
@@ -4751,7 +4756,7 @@
       }
     }
 
-    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, review: 74, qa: 58, competitions: 0 };
+    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, general: 0, review: 74, qa: 58, competitions: 0 };
     function incrementCategoryCount() {
       const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa', 'competitions'];
       const cat = cats[Math.floor(Math.random() * cats.length)];
