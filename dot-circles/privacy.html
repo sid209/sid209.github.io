@@ -11,12 +11,24 @@
 <div class="note"><strong>Hybrid local + read-only GitHub build.</strong> Your forum activity stays on this device in local storage. Website code/assets can load read-only from GitHub, and non-user forum content can update read-only from GitHub. No accounts, analytics, telemetry, cloud sync, or forum user-activity transmission. The Android app may show native Google Mobile Ads full-screen ads after applicable consent/privacy choices; Google may process advertising identifiers, IP address, device/app information, and similar ad-request data under its own policies.</div>
 
 <h2>What this app is</h2>
-<p>Dot Circles is an Android app containing a local forum, games, and tools. No sign-up form, password, or account login is required; internet is used for optional read-only GitHub website data and server content and, in the Android app, for consented Google Mobile Ads serving. A local maintenance screen is shown if a packaged page cannot load. Non-user forum posts, replies, and engagement counts may be updated read-only from GitHub server-hosted content; nothing you create in the forum is sent to AdMob. Ads are native full-screen ads at natural breaks only — before a game launch, to unlock posts beyond the 1 free ad-free post per day, or for optional rewarded extra time in Planet Chaser after time expires. No ads are shown while reading, typing, playing, or on contact, identity, privacy, or maintenance screens; the rewarded post-unlock ad only appears when the user taps "Watch ad to post" after the free daily post is used.</p>
+<p>Dot Circles is an Android app and website containing a forum, games, and tools. You can browse and post as a guest with no sign-up — everything then stays on your device. Optionally, you can sign in with Google to create a Dot Circles account; when you do, your posts, replies, follows and activity are saved to the Dot Circles backend (Cloudflare Workers + D1) so they follow you across devices. Internet is also used for optional read-only GitHub website data, and, in the Android app, for consented Google Mobile Ads serving. A local maintenance screen is shown if a packaged page cannot load. Non-user forum posts, replies, and engagement counts may be updated read-only from GitHub server-hosted content; nothing you create in the forum is sent to AdMob. Ads are native full-screen ads at natural breaks only — before a game launch, to unlock posts beyond the 1 free ad-free post per day, or for optional rewarded extra time in Planet Chaser after time expires. No ads are shown while reading, typing, playing, or on contact, identity, privacy, or maintenance screens; the rewarded post-unlock ad only appears when the user taps "Watch ad to post" after the free daily post is used.</p>
+
+<h2>Guest mode (no account)</h2>
+<p>Without signing in you get an auto-generated local identity and nothing you write leaves the device. Guests are never uploaded, and no email, name or password is requested.</p>
+
+<h2>If you sign in with Google</h2>
+<ul>
+  <li><strong>What Google shares with us:</strong> your Google account ID (subject identifier), email address, display name and profile picture URL, from the Google ID token your device returns. We never see your Google password.</li>
+  <li><strong>What is stored on our backend:</strong> your profile (name, email, picture URL, handle), your posts and replies, your likes and follows, and an activity log of your actions in the app (for example post created, reply posted, profile shared). Records are tied to your account ID.</li>
+  <li><strong>What is public:</strong> posts and replies are visible to other signed-in users together with your handle, display name and picture. Your email address is never shown to other users.</li>
+  <li><strong>Where it is stored:</strong> Cloudflare Workers and D1 (Cloudflare, Inc.), plus a session token in your device's local storage. Session tokens expire after 30 days.</li>
+  <li><strong>Your device copy:</strong> the app keeps a local copy so it still works offline. Signing out stops syncing; the local copy stays until you clear it.</li>
+</ul>
 
 <h2>Data kept on your device</h2>
 <ul>
-  <li><strong>Generated identity:</strong> an auto-generated username and device ID saved locally; no name, email, phone, or password is requested.</li>
-  <li><strong>Forum data:</strong> locally created posts, replies, comments, likes, views, karma, saved state, drafts, reports, contact notes, payout notes, followed accounts, and other activity stored in app-local storage. Your local activity is not shown to other users or sent anywhere. Server-hosted content shown in the forum is read-only and comes from GitHub when configured; it is not your user activity.</li>
+  <li><strong>Identity:</strong> a signed-in account handle, or (as a guest) an auto-generated username and device ID saved locally. No password is ever stored by the app.</li>
+  <li><strong>Forum data:</strong> locally created posts, replies, comments, likes, views, karma, saved state, drafts, reports, contact notes, payout notes, followed accounts, and other activity stored in app-local storage. As a guest this never leaves the device. When signed in, the same records are synced to your account as described above. Server-hosted content shown in the forum is read-only and comes from GitHub when configured; it is not your user activity.</li>
   <li><strong>Preferences:</strong> theme, daily limits, ad-unlocked post count, streaks, engagement, karma-derived revenue estimates, consent state handled by Google's UMP SDK, and ad-frequency timestamps/counts in local storage or app-local preferences.</li>
   <li><strong>Files:</strong> files you explicitly open or save remain your files. Downloads saved through the app are written to your device's Downloads folder at your request; they are not uploaded.</li>
   <li><strong>Notifications:</strong> optional local reminders + local post engagement (views, likes, replies, follows) and revenue push notifications; no server push. Nothing is pushed to any server.</li>
@@ -30,7 +42,9 @@
 
 <h2>Your choices &amp; deletion</h2>
 <ul>
+  <li><strong>Sign out:</strong> stops syncing immediately; the app returns to guest mode and keeps your local copy.</li>
   <li><strong>On-device:</strong> <code>clearLocalData()</code> / <code>deleteLocalAccount()</code> clear app-local storage.</li>
+  <li><strong>Account data:</strong> to have your account and its posts removed from the backend, contact the operator through the in-app Contact form with the email you signed in with. Server records are deleted on request.</li>
   <li><strong>Files:</strong> delete any files you saved to Downloads using your device's file manager.</li>
   <li><strong>Reporting UGC:</strong> <code>reportContent(...)</code> saves a local report; no server-side moderation is available.</li>
   <li><strong>Ad choices:</strong> where required, use <strong>Ad privacy choices</strong> in the Your activity card or the consent form choices presented in your region to review/change ad privacy options. You may also limit ad tracking in your device settings, subject to the ads SDK and your choices.</li>

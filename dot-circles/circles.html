@@ -428,6 +428,27 @@
     .share-item.share-copy i { color: var(--accent); }
     .share-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-3); text-align: center; }
 
+    /* Account sheet */
+    .account-hero { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .account-avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 17px; flex: none; overflow: hidden; }
+    .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .account-title { font-size: 14px; font-weight: 700; color: var(--text-1); }
+    .account-note { font-size: 11.5px; color: var(--text-3); margin-top: 2px; line-height: 1.45; }
+    .google-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-1); font-size: 13.5px; font-weight: 700; cursor: pointer; margin: 6px 0 10px; }
+    .google-btn:hover { background: var(--surface-2); }
+    .google-btn i { color: #4285F4; font-size: 15px; }
+    .account-hint { font-size: 11px; color: var(--text-3); line-height: 1.5; margin: 8px 0 0; }
+    .account-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+    .account-stats div { text-align: center; padding: 9px 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+    .account-stats strong { display: block; font-size: 14px; color: var(--text-1); }
+    .account-stats span { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+    .account-handle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 12px; border-top: 1px solid var(--border); }
+    .account-handle { font-size: 12.5px; font-weight: 700; color: var(--text-1); }
+    .account-link { border: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .account-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .account-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .account-btn.secondary { border-color: var(--border); background: var(--surface-2); color: var(--text-2); }
+
 
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
     .category-tile.cat-tools { --cat-color: var(--cat-tools); }
@@ -1715,7 +1736,7 @@
           </div>
         </div>
         </div>
-        <div class="user-badge" id="user-badge" onclick="showUserIdInfo();">
+        <div class="user-badge" id="user-badge" onclick="openAccountSheet();">
           <span class="user-avatar"><i class="fas fa-user"></i></span>
         </div>
     </header>
@@ -2214,6 +2235,62 @@
     </div>
   </div>
 
+  <!-- ========== ACCOUNT SHEET (Google sign-in + sync) ========== -->
+  <div class="modal-overlay" id="account-modal" onclick="if(event.target===this) closeAccountSheet()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-circle-user"></i> Your account</h2>
+          <p id="account-sub">Sign in to sync your posts across devices.</p>
+        </div>
+        <button class="modal-close" onclick="closeAccountSheet()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <!-- signed out -->
+        <div id="account-signed-out">
+          <div class="account-hero">
+            <span class="account-avatar"><i class="fas fa-user"></i></span>
+            <div>
+              <div class="account-title">You're browsing as a guest</div>
+              <div class="account-note">Posts stay on this device only. Sign in to save them to your account and see them on every device.</div>
+            </div>
+          </div>
+          <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle()">
+            <i class="fab fa-google"></i> Continue with Google
+          </button>
+          <p class="account-hint" id="google-hint"></p>
+          <p class="account-hint">Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays.</p>
+        </div>
+
+        <!-- signed in -->
+        <div id="account-signed-in" hidden>
+          <div class="account-hero">
+            <span class="account-avatar" id="account-avatar"><i class="fas fa-user"></i></span>
+            <div>
+              <div class="account-title" id="account-name">Creator</div>
+              <div class="account-note" id="account-email">—</div>
+            </div>
+          </div>
+          <div class="account-stats">
+            <div><strong id="account-posts">0</strong><span>posts</span></div>
+            <div><strong id="account-replies">0</strong><span>replies</span></div>
+            <div><strong id="account-following">0</strong><span>following</span></div>
+            <div><strong id="account-followers">0</strong><span>followers</span></div>
+          </div>
+          <div class="account-handle-row">
+            <span class="account-handle" id="account-handle">@handle</span>
+            <button type="button" class="account-link" onclick="openCreatorProfile(currentAccountHandle())">View profile</button>
+          </div>
+          <div class="account-actions">
+            <button type="button" class="account-btn" onclick="syncNow(true)"><i class="fas fa-rotate"></i> Sync now</button>
+            <button type="button" class="account-btn secondary" onclick="signOut()"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</button>
+          </div>
+          <p class="account-hint" id="account-sync-status">Synced</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="app-message" id="app-message" role="status" aria-live="polite" hidden></div>
   <!-- revenue popup removed -->
 
@@ -2277,6 +2354,7 @@
       renderTrendingNow();
       if (currentCreator && normalizeAccount(currentCreator) === n) renderCreatorProfile();
       renderActivityCard();
+      scheduleSync(900);
     }
 
     function refreshFollowButtons() {
@@ -4321,6 +4399,7 @@
       openPost(category, threadId);
       renderForum();
       saveState();
+      scheduleSync(600);
     }
 
     function renderReplyText(text) {
@@ -4361,6 +4440,7 @@
       logActivity('like', {});
       saveState();
       renderActivityCard();
+      scheduleSync(900);
     }
 
     function replyToReply(el) {
@@ -4758,6 +4838,8 @@
     // Auto-generate + lock identity. User identity + activity persist in localStorage;
     // Android/app-local generated binding is only a local fallback. Nothing is sent remotely.
     function applyAndroidIdentity() {
+      // A signed-in account owns the identity; never overwrite it with a device id.
+      if (isSignedIn() && account.user) { applyAccountIdentity(); return; }
       let autoUser = null;
       // localStorage is the source of truth for the generated local account.
       try { autoUser = localStorage.getItem('circles_suggested_username'); } catch (e) {}
@@ -5660,6 +5742,7 @@
       closeComposeModal();
       renderForum();
       saveState();
+      scheduleSync(600);
       showToast('Conversation started — your post is live! 🎉');
       openPost(circle, newThread.id);
     }
@@ -6391,6 +6474,412 @@
       if (frame) frame.src = 'about:blank';
     }
 
+    // ==================== ACCOUNT + CLOUDFLARE SYNC ====================
+    // Local storage stays the working copy; signing in mirrors posts, replies,
+    // follows and activity to the Dot Circles API and pulls the shared feed.
+    const DC_ACCOUNT_KEY = 'dc_account_v1';
+    const DC_ACTIVITY_CURSOR_KEY = 'dc_activity_cursor_v1';
+    const DC_DEFAULT_API = 'https://dotcircles-api.dotcircles-proxy.workers.dev';
+
+    let account = { token: '', user: null, counts: null };
+
+    function apiBase() {
+      try {
+        if (window.DOTCIRCLES_API_BASE) return String(window.DOTCIRCLES_API_BASE).replace(/\/+$/, '');
+      } catch (e) {}
+      try {
+        if (window.AndroidAuth && typeof window.AndroidAuth.getApiBaseUrl === 'function') {
+          const fromNative = String(window.AndroidAuth.getApiBaseUrl() || '').trim();
+          if (fromNative) return fromNative.replace(/\/+$/, '');
+        }
+      } catch (e) {}
+      return DC_DEFAULT_API;
+    }
+
+    function googleClientId() {
+      try {
+        if (window.DOTCIRCLES_GOOGLE_CLIENT_ID) return String(window.DOTCIRCLES_GOOGLE_CLIENT_ID);
+      } catch (e) {}
+      try {
+        if (window.AndroidAuth && typeof window.AndroidAuth.getGoogleClientId === 'function') {
+          return String(window.AndroidAuth.getGoogleClientId() || '').trim();
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function loadAccount() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DC_ACCOUNT_KEY) || 'null');
+        if (raw && raw.token) account = { token: raw.token, user: raw.user || null, counts: raw.counts || null };
+      } catch (e) { account = { token: '', user: null, counts: null }; }
+    }
+
+    function saveAccount() {
+      try { localStorage.setItem(DC_ACCOUNT_KEY, JSON.stringify(account)); } catch (e) {}
+    }
+
+    function isSignedIn() { return !!(account && account.token); }
+    function currentAccountHandle() { return account.user ? account.user.handle : ''; }
+
+    async function apiRequest(path, options = {}) {
+      const headers = { 'content-type': 'application/json' };
+      if (options.auth !== false && account.token) headers.authorization = 'Bearer ' + account.token;
+      const res = await fetch(apiBase() + path, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        const err = new Error((data && data.error) || ('http_' + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return data || {};
+    }
+
+    // ---------- account sheet ----------
+    function openAccountSheet() {
+      renderAccountSheet();
+      const modal = document.getElementById('account-modal');
+      if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeAccountSheet() {
+      const modal = document.getElementById('account-modal');
+      if (modal) modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function renderAccountSheet() {
+      const signedOut = document.getElementById('account-signed-out');
+      const signedIn = document.getElementById('account-signed-in');
+      if (!signedOut || !signedIn) return;
+      signedOut.hidden = isSignedIn();
+      signedIn.hidden = !isSignedIn();
+
+      const hint = document.getElementById('google-hint');
+      if (hint && !isSignedIn()) {
+        const clientId = googleClientId();
+        const native = !!(window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function');
+        if (!clientId) {
+          hint.textContent = native
+            ? 'Google sign-in is not configured yet. Add your Google Web client ID to strings.xml (google_web_client_id).'
+            : 'Google sign-in is not configured yet. Add your Google Web client ID to remote-config.js.';
+        } else {
+          hint.textContent = native
+            ? 'Signing in uses your Google account on this device.'
+            : 'Signing in uses your Google account in this browser.';
+        }
+      }
+
+      if (!isSignedIn()) return;
+      const u = account.user || {};
+      const nameEl = document.getElementById('account-name');
+      if (nameEl) nameEl.textContent = u.name || u.handle || 'Creator';
+      const emailEl = document.getElementById('account-email');
+      if (emailEl) emailEl.textContent = u.email || 'Signed in with Google';
+      const handleEl = document.getElementById('account-handle');
+      if (handleEl) handleEl.textContent = '@' + (u.handle || '');
+      const avatar = document.getElementById('account-avatar');
+      if (avatar) {
+        avatar.innerHTML = u.picture
+          ? `<img src="${escapeHtml(u.picture)}" alt="" referrerpolicy="no-referrer">`
+          : '<i class="fas fa-user"></i>';
+      }
+      const c = account.counts || {};
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v == null ? 0 : v); };
+      set('account-posts', c.posts);
+      set('account-replies', c.replies);
+      set('account-following', c.following);
+      set('account-followers', c.followers);
+    }
+
+    function setSyncStatus(text) {
+      const el = document.getElementById('account-sync-status');
+      if (el) el.textContent = text;
+    }
+
+    // ---------- Google sign-in ----------
+    let pendingAuthResolve = null;
+
+    window.AndroidAuthResult = function (payload) {
+      const resolve = pendingAuthResolve;
+      pendingAuthResolve = null;
+      if (!resolve) return;
+      resolve(payload || {});
+    };
+
+    function nativeGoogleSignIn() {
+      return new Promise(resolve => {
+        pendingAuthResolve = resolve;
+        try {
+          window.AndroidAuth.signIn();
+        } catch (e) {
+          pendingAuthResolve = null;
+          resolve({ error: 'sign_in_unavailable' });
+        }
+      });
+    }
+
+    function loadGoogleIdentityScript() {
+      return new Promise((resolve, reject) => {
+        if (window.google && window.google.accounts && window.google.accounts.id) return resolve();
+        const existing = document.getElementById('gsi-script');
+        if (existing) {
+          existing.addEventListener('load', () => resolve());
+          existing.addEventListener('error', () => reject(new Error('gsi_load_failed')));
+          return;
+        }
+        const s = document.createElement('script');
+        s.id = 'gsi-script';
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('gsi_load_failed'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function webGoogleSignIn(clientId) {
+      return loadGoogleIdentityScript().then(() => new Promise((resolve, reject) => {
+        try {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: resp => resolve(resp && resp.credential ? { idToken: resp.credential } : { error: 'no_credential' }),
+            auto_select: false,
+            cancel_on_tap_outside: true
+          });
+          window.google.accounts.id.prompt(notification => {
+            if (notification && notification.isNotDisplayed && notification.isNotDisplayed()) {
+              // Fall back to the rendered button flow.
+              const holder = document.getElementById('google-signin-btn');
+              if (holder) {
+                window.google.accounts.id.renderButton(holder, { theme: 'outline', size: 'large', width: 320 });
+              }
+            }
+          });
+        } catch (e) {
+          reject(e);
+        }
+      }));
+    }
+
+    async function signInWithGoogle() {
+      const btn = document.getElementById('google-signin-btn');
+      const clientId = googleClientId();
+      if (!clientId) {
+        showToast('Google sign-in is not configured yet.', true);
+        return;
+      }
+      if (btn) { btn.disabled = true; }
+      try {
+        let result;
+        if (window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function') {
+          result = await nativeGoogleSignIn();
+        } else {
+          result = await webGoogleSignIn(clientId);
+        }
+        if (!result || !result.idToken) {
+          const msg = result && result.error === 'sign_in_cancelled' ? 'Sign-in cancelled.' : 'Could not sign in with Google.';
+          showToast(msg, true);
+          return;
+        }
+        await completeGoogleSignIn(result.idToken);
+      } catch (e) {
+        showToast('Google sign-in failed: ' + (e.message || 'unknown'), true);
+      } finally {
+        if (btn) { btn.disabled = false; }
+      }
+    }
+
+    async function completeGoogleSignIn(idToken) {
+      setSyncStatus('Signing in…');
+      const data = await apiRequest('/v1/auth/google', { method: 'POST', auth: false, body: { idToken } });
+      account = { token: data.token, user: data.user, counts: null };
+      saveAccount();
+      applyAccountIdentity();
+      renderAccountSheet();
+      await syncNow(true);
+      showToast('Signed in as @' + (account.user ? account.user.handle : 'creator') + '.');
+    }
+
+    /** Signed-in users post under their account handle instead of a device id. */
+    function applyAccountIdentity() {
+      if (!isSignedIn() || !account.user) return;
+      displayName = account.user.handle;
+      if (!claimedNames.some(n => n.toLowerCase() === displayName.toLowerCase())) claimedNames.push(displayName);
+      try { localStorage.setItem('circles_suggested_username', displayName); } catch (e) {}
+      saveState();
+      applyIdentityUI();
+    }
+
+    async function signOut() {
+      try { await apiRequest('/v1/auth/logout', { method: 'POST' }); } catch (e) {}
+      try { if (window.AndroidAuth && typeof window.AndroidAuth.signOut === 'function') window.AndroidAuth.signOut(); } catch (e) {}
+      account = { token: '', user: null, counts: null };
+      saveAccount();
+      // Back to the local guest identity.
+      try { localStorage.removeItem('circles_suggested_username'); } catch (e) {}
+      displayName = '';
+      applyAndroidIdentity();
+      renderAccountSheet();
+      renderForum();
+      showToast('Signed out. This device keeps its local copy.');
+    }
+
+    // ---------- sync ----------
+    function plainBody(html) {
+      return String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function timeAgoFromMs(ms) {
+      const diff = Math.max(0, Date.now() - Number(ms || 0));
+      const min = Math.floor(diff / 60000);
+      if (min < 1) return 'just now';
+      if (min < 60) return min + 'm ago';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + 'h ago';
+      const day = Math.floor(hr / 24);
+      return day === 1 ? '1d ago' : day + 'd ago';
+    }
+
+    function collectLocalSyncPayload() {
+      const posts = [];
+      const replies = [];
+      const seenPosts = new Set();
+      Object.keys(threads).forEach(cat => {
+        (threads[cat] || []).forEach(t => {
+          if (!t || t._serverContent) return;
+          const isMine = t._localUser === true || normalizeAccount(t.author) === normalizeAccount(authorName());
+          if (isMine && !seenPosts.has(t.id)) {
+            seenPosts.add(t.id);
+            posts.push({
+              clientId: String(t.id),
+              category: cat,
+              title: t.title || 'Untitled',
+              body: plainBody(t.body),
+              createdAt: Number(t.createdAt) || Date.now()
+            });
+          }
+          (t.replies || []).forEach(r => {
+            if (!r || !r._localUser) return;
+            replies.push({
+              clientId: String(r.id),
+              postClientId: String(t.id),
+              text: String(r.text || ''),
+              createdAt: Date.now()
+            });
+          });
+        });
+      });
+
+      let activity = [];
+      try {
+        const cursor = Number(localStorage.getItem(DC_ACTIVITY_CURSOR_KEY) || 0) || 0;
+        const fresh = userActivityLog.slice(cursor);
+        activity = fresh.slice(-200).map((a, i) => ({
+          id: 'act_' + (a.ts || '') + '_' + (cursor + i),
+          type: a.type,
+          detail: a.detail || {},
+          ts: Date.parse(a.ts) || Date.now()
+        }));
+        localStorage.setItem(DC_ACTIVITY_CURSOR_KEY, String(cursor + fresh.length));
+      } catch (e) {}
+
+      return { posts, replies, likes: [], follows: followedAccounts.slice(), activity };
+    }
+
+    let syncInFlight = false;
+    let syncQueued = false;
+    let syncTimer = null;
+
+    function scheduleSync(delay = 1500) {
+      if (!isSignedIn()) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => { syncNow(false); }, delay);
+    }
+
+    async function syncNow(manual) {
+      if (!isSignedIn()) {
+        if (manual) showToast('Sign in to sync.', true);
+        return;
+      }
+      if (syncInFlight) { syncQueued = true; return; }
+      syncInFlight = true;
+      if (manual) setSyncStatus('Syncing…');
+      try {
+        const payload = collectLocalSyncPayload();
+        const data = await apiRequest('/v1/sync', { method: 'POST', body: payload });
+        if (data.user) account.user = data.user;
+        if (Array.isArray(data.followingIds)) account.followingIds = data.followingIds;
+        saveAccount();
+        applyAccountIdentity();
+        const added = mergeServerPosts(data.posts || []);
+        const me = await apiRequest('/v1/me');
+        account.counts = me.counts || null;
+        saveAccount();
+        renderAccountSheet();
+        renderForum();
+        const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus('Synced ' + stamp + (added ? ' · ' + added + ' new' : ''));
+      } catch (e) {
+        setSyncStatus('Sync failed: ' + (e.message || 'error'));
+        if (manual) showToast('Sync failed: ' + (e.message || 'error'), true);
+        if (e.status === 401) {
+          account = { token: '', user: null, counts: null };
+          saveAccount();
+          renderAccountSheet();
+        }
+      } finally {
+        syncInFlight = false;
+        if (syncQueued) { syncQueued = false; scheduleSync(400); }
+      }
+    }
+
+    /** Fold posts created on other devices into the local feed. */
+    function mergeServerPosts(posts) {
+      if (!Array.isArray(posts) || !posts.length) return 0;
+      const known = new Set();
+      Object.keys(threads).forEach(cat => (threads[cat] || []).forEach(t => {
+        if (t && t._serverPostId) known.add(t._serverPostId);
+        if (t && t.id) known.add(t.id);
+      }));
+      let added = 0;
+      posts.forEach(p => {
+        if (!p || !p.id || known.has(p.id)) return;
+        const cat = threads[p.category] ? p.category : 'lounge';
+        if (!threads[cat]) return;
+        threads[cat].unshift({
+          id: 'srv_' + p.id,
+          _serverContent: true,
+          _serverPostId: p.id,
+          icon: CATEGORY_ICONS[cat] || 'fa-comments',
+          title: p.title || 'Untitled',
+          tags: [],
+          author: (p.author && p.author.handle) || 'creator',
+          views: String(p.views || 0),
+          time: timeAgoFromMs(p.createdAt),
+          comments: Number(p.replies) || 0,
+          likes: Number(p.likes) || 0,
+          lastReply: (p.author && p.author.handle) || 'creator',
+          memberOnly: false,
+          body: bodyToHtml(p.body || ''),
+          replies: [],
+          createdAt: Number(p.createdAt) || Date.now()
+        });
+        known.add(p.id);
+        added++;
+      });
+      return added;
+    }
+
     // ==================== MOBILE APP TAB BAR ====================
     function setActiveTab(tab) {
       document.querySelectorAll('.app-tabbar .tab-item').forEach(btn => {
@@ -6435,6 +6924,7 @@
 
     // ==================== INIT ====================
     (async function init() {
+      loadAccount();
       loadState();
       await loadPublishedPosts();
       adoptServerGrowthThreads();
@@ -6475,6 +6965,11 @@
       // Paint the activity card once identity + saved local posts are settled so
       // the POSTS/RESPONSES/KARMA/EARNED counters are right on first view.
       renderActivityCard();
+      renderAccountSheet();
+      if (isSignedIn()) {
+        applyAccountIdentity();
+        syncNow(false);
+      }
       // Grow the user's karma/revenue a little at a time while the app is open,
       // and repaint the post they are looking at.
       tickEngagement();
