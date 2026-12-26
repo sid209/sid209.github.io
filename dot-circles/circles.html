@@ -2272,6 +2272,7 @@
             <span id="guest-id-value">Guest ID</span>
             <button type="button" class="account-link" onclick="copyUserId()">Copy</button>
           </div>
+          <button type="button" class="account-danger" onclick="deleteGuestData()">Delete everything stored on this device</button>
         </div>
 
         <!-- signed in -->
@@ -2305,6 +2306,33 @@
   </div>
 
   <div class="app-message" id="app-message" role="status" aria-live="polite" hidden></div>
+
+  <!-- ========== REPORT CONTENT (UGC moderation) ========== -->
+  <div class="modal-overlay" id="report-modal" onclick="if(event.target===this) closeReportDialog()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-flag"></i> Report this post</h2>
+          <p>Reports go to the Dot Circles team for review.</p>
+        </div>
+        <button class="modal-close" onclick="closeReportDialog()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="report-reason">Why are you reporting it?</label>
+        <select class="field-input field-select" id="report-reason">
+          <option value="spam">Spam or misleading</option>
+          <option value="harassment">Harassment or hate</option>
+          <option value="sexual">Sexual or adult content</option>
+          <option value="violence">Violence or dangerous content</option>
+          <option value="illegal">Illegal goods or activity</option>
+          <option value="other">Something else</option>
+        </select>
+        <label class="field-label" for="report-notes">Details (optional)</label>
+        <textarea class="field-input field-textarea" id="report-notes" rows="3" placeholder="Anything else we should know"></textarea>
+        <button class="modal-submit" onclick="submitReport()"><i class="fas fa-flag"></i> Submit report</button>
+      </div>
+    </div>
+  </div>
   <!-- revenue popup removed -->
 
   <script src="remote-config.js"></script>
@@ -4254,6 +4282,10 @@
       const shareBtnHtml = `<button class="delete-btn" onclick="sharePost('${category}', '${id}')" title="Share this post"><i class="fas fa-share-nodes"></i> Share</button>`;
       const postAuthor = String(thread.author || '').trim();
       const postFollowing = !isAuthor && isFollowing(postAuthor);
+      // Content reporting is required for user-generated content on Play.
+      const reportBtnHtml = !isAuthor && !thread.pinned
+        ? `<button class="delete-btn" onclick="openReportDialog('${escapeHtml(category)}', '${escapeHtml(String(thread.id))}')" title="Report this post"><i class="fas fa-flag"></i> Report</button>`
+        : '';
       const followBtnHtml = !isAuthor && postAuthor
         ? `<button class="delete-btn follow-btn${postFollowing ? ' is-following' : ''}" data-follow-author="${escapeHtml(postAuthor)}" onclick="toggleFollow(this.dataset.followAuthor)" title="${(postFollowing ? 'Unfollow' : 'Follow')} @${escapeHtml(postAuthor)}"><i class="fas ${postFollowing ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${postFollowing ? 'Following' : 'Follow'}</span></button>`
         : '';
@@ -4270,6 +4302,7 @@
             ${shareBtnHtml}
             ${shareProfileBtnHtml}
             ${followBtnHtml}
+            ${reportBtnHtml}
             ${deleteBtnHtml}
           </div>
           <div class="post-meta-row">
@@ -6770,8 +6803,18 @@
       showToast('Signed out. This device keeps its local copy.');
     }
 
+    /** Guest: wipe everything this device stored, then start fresh. */
+    function deleteGuestData() {
+      if (!confirm('Delete all posts, replies, likes, follows and activity stored on this device? This cannot be undone.')) return;
+      try { localStorage.clear(); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+      closeAccountSheet();
+      location.reload();
+    }
+
     /** Deletes the account and every record it owns on the backend. */
     async function deleteAccount() {
+
       if (!isSignedIn()) return;
       if (!confirm('Delete your account and all its posts, replies, follows and activity on the server? This cannot be undone. Your device copy stays.')) return;
       try {
@@ -7195,7 +7238,41 @@
       try { sessionStorage.clear(); } catch (e) {}
       showToast('On-device account data cleared.');
     };
+
+    // ---------- Report dialog (UGC moderation) ----------
+    let reportTarget = null;
+
+    function openReportDialog(category, id) {
+      reportTarget = { category: category, id: id };
+      const notes = document.getElementById('report-notes');
+      if (notes) notes.value = '';
+      const modal = document.getElementById('report-modal');
+      if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeReportDialog() {
+      const modal = document.getElementById('report-modal');
+      if (modal) modal.classList.remove('active');
+      document.body.style.overflow = '';
+      reportTarget = null;
+    }
+
+    function submitReport() {
+      if (!reportTarget) return;
+      const reasonEl = document.getElementById('report-reason');
+      const notesEl = document.getElementById('report-notes');
+      const reason = (reasonEl ? reasonEl.value : 'other')
+        + ((notesEl && notesEl.value.trim()) ? ': ' + notesEl.value.trim().slice(0, 300) : '');
+      const target = reportTarget;
+      closeReportDialog();
+      window.reportContent(target.category, target.id, reason);
+    }
+
     window.reportContent = function (category, id, reason) {
+
       try {
         var reports = JSON.parse(localStorage.getItem('circles_reports_v1') || '[]');
         reports.push({ category: category, id: id, reason: reason || '', at: Date.now() });
