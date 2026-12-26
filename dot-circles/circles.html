@@ -448,6 +448,8 @@
     .account-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .account-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; }
     .account-btn.secondary { border-color: var(--border); background: var(--surface-2); color: var(--text-2); }
+    .account-guest-id { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .account-guest-id span { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
@@ -1718,7 +1720,7 @@
           </button>
           <div class="join-btn-mobile-menu" id="join-btn-mobile-menu">
           <div class="join-btn-mobile-menu-header">
-            <span class="join-btn-mobile-menu-avatar" onclick="event.stopPropagation(); showUserIdInfoMobile();"><i class="fas fa-user"></i></span>
+            <span class="join-btn-mobile-menu-avatar" onclick="event.stopPropagation(); closeJoinBtnMobileMenu(); openAccountSheet();"><i class="fas fa-user"></i></span>
             <div>
               <div class="join-btn-mobile-menu-name" id="join-btn-mobile-menu-name">Guest Viewer</div>
               <div class="join-btn-mobile-menu-email" id="join-btn-mobile-menu-email">Not signed in</div>
@@ -2260,6 +2262,10 @@
           </button>
           <p class="account-hint" id="google-hint"></p>
           <p class="account-hint">Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays.</p>
+          <div class="account-guest-id">
+            <span id="guest-id-value">Guest ID</span>
+            <button type="button" class="account-link" onclick="copyUserId()">Copy</button>
+          </div>
         </div>
 
         <!-- signed in -->
@@ -6564,6 +6570,8 @@
       signedIn.hidden = !isSignedIn();
 
       const hint = document.getElementById('google-hint');
+      const guestId = document.getElementById('guest-id-value');
+      if (guestId) guestId.textContent = hasIdentity() ? authorName() : 'dev_guest-viewer.circles';
       if (hint && !isSignedIn()) {
         const clientId = googleClientId();
         const native = !!(window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function');
