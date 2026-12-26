@@ -43,10 +43,9 @@
       --cat-journey: #e5484d;
       --cat-tools: #8e4ec6;
       --cat-coupons: #1e88e5;
-      --cat-testers: #0d9488;
+      --cat-testers_reviews: #0d9488;
       --cat-lounge: #ec4899;
       --cat-general: #64748b;
-      --cat-review: #f59e0b;
       --cat-hobbies: #84cc16;
       --cat-tech: #06b6d4;
       --cat-entertainment: #a855f7;
@@ -84,10 +83,9 @@
       --cat-journey: #ff6369;
       --cat-tools: #b07df0;
       --cat-coupons: #5aa9f5;
-      --cat-testers: #2dd4bf;
+      --cat-testers_reviews: #2dd4bf;
       --cat-lounge: #f472b6;
       --cat-general: #94a3b8;
-      --cat-review: #fbbf24;
       --cat-hobbies: #a3e635;
       --cat-tech: #22d3ee;
       --cat-entertainment: #c084fc;
@@ -324,7 +322,7 @@
 
     .avatar-dot.tools { background: var(--cat-tools); }
     .avatar-dot.coupons { background: var(--cat-coupons); }
-    .avatar-dot.testers { background: var(--cat-testers); }
+    .avatar-dot.testers_reviews { background: var(--cat-testers_reviews); }
     .avatar-dot.lounge { background: var(--cat-lounge); }
 
     /* Content grid */
@@ -476,10 +474,10 @@
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
     .category-tile.cat-tools { --cat-color: var(--cat-tools); }
     .category-tile.cat-coupons { --cat-color: var(--cat-coupons); }
-    .category-tile.cat-testers { --cat-color: var(--cat-testers); }
+    .category-tile.cat-testers_reviews { --cat-color: var(--cat-testers_reviews); }
     .category-tile.cat-lounge { --cat-color: var(--cat-lounge); }
     .category-tile.cat-general { --cat-color: var(--cat-general); }
-    .category-tile.cat-review { --cat-color: var(--cat-review); }
+    .category-tile.cat-testers_reviews { --cat-color: var(--cat-testers_reviews); }
     .category-tile.cat-hobbies { --cat-color: var(--cat-hobbies); }
     .category-tile.cat-tech { --cat-color: var(--cat-tech); }
     .category-tile.cat-entertainment { --cat-color: var(--cat-entertainment); }
@@ -491,7 +489,7 @@
 
     /* Additional categories (avatars, chips, icons) */
     .avatar-dot.general { background: var(--cat-general); }
-    .avatar-dot.review { background: var(--cat-review); }
+    .avatar-dot.testers_reviews { background: var(--cat-testers_reviews); }
     .avatar-dot.hobbies { background: var(--cat-hobbies); }
     .avatar-dot.tech { background: var(--cat-tech); }
     .avatar-dot.entertainment { background: var(--cat-entertainment); }
@@ -501,7 +499,7 @@
     .avatar-dot.qa { background: var(--cat-qa); }
 
     .cat-general .thread-avatar i { color: var(--cat-general); }
-    .cat-review .thread-avatar i { color: var(--cat-review); }
+    .cat-testers_reviews .thread-avatar i { color: var(--cat-testers_reviews); }
     .cat-hobbies .thread-avatar i { color: var(--cat-hobbies); }
     .cat-tech .thread-avatar i { color: var(--cat-tech); }
     .cat-entertainment .thread-avatar i { color: var(--cat-entertainment); }
@@ -511,7 +509,7 @@
     .cat-qa .thread-avatar i { color: var(--cat-qa); }
 
     .thread-cat.general { color: var(--cat-general); }
-    .thread-cat.review { color: var(--cat-review); }
+    .thread-cat.testers_reviews { color: var(--cat-testers_reviews); }
     .thread-cat.hobbies { color: var(--cat-hobbies); }
     .thread-cat.tech { color: var(--cat-tech); }
     .thread-cat.entertainment { color: var(--cat-entertainment); }
@@ -555,7 +553,7 @@
     .cat-journey .thread-avatar i { color: var(--cat-journey); }
     .cat-tools .thread-avatar i { color: var(--cat-tools); }
     .cat-coupons .thread-avatar i { color: var(--cat-coupons); }
-    .cat-testers .thread-avatar i { color: var(--cat-testers); }
+    .cat-testers_reviews .thread-avatar i { color: var(--cat-testers_reviews); }
     .cat-lounge .thread-avatar i { color: var(--cat-lounge); }
 
     .thread-info { min-width: 0; }
@@ -574,7 +572,7 @@
     .thread-cat.journey { color: var(--cat-journey); }
     .thread-cat.tools { color: var(--cat-tools); }
     .thread-cat.coupons { color: var(--cat-coupons); }
-    .thread-cat.testers { color: var(--cat-testers); }
+    .thread-cat.testers_reviews { color: var(--cat-testers_reviews); }
     .thread-cat.lounge { color: var(--cat-lounge); }
 
     .thread-stats {
@@ -2012,7 +2010,7 @@
             <nav class="desktop-nav" aria-label="Forum sections">
               <button type="button" class="desktop-nav-item active" data-nav="home" onclick="appTab('home')"><i class="fas fa-house"></i> Home</button>
               <button type="button" class="desktop-nav-item" data-nav="following" onclick="appTab('following')"><i class="fas fa-user-group"></i> Following</button>
-              <button type="button" class="desktop-nav-item" data-nav="review" onclick="appTab('review')"><i class="fas fa-star"></i> Review</button>
+              <button type="button" class="desktop-nav-item" data-nav="store" onclick="appTab('store')"><i class="fas fa-store"></i> Our Store</button>
               <button type="button" class="desktop-nav-item" data-nav="games" onclick="appTab('games')"><i class="fas fa-gamepad"></i> Arcade</button>
             </nav>
           <div class="stats-strip" aria-label="Forum stats">
@@ -2244,6 +2242,66 @@
       </div>
     </div>
 
+      <!-- ========== STORE VIEW ========== -->
+      <div id="store-view" class="content-area" style="display:none">
+        <div class="page-inner">
+          <div class="games-hero">
+            <div>
+              <h1 class="games-title"><i class="fas fa-store"></i> Our Store</h1>
+              <p class="games-sub">Everything Dot Circles is available as. Open the app, or use the web pages.</p>
+            </div>
+            <span class="games-count">4 items</span>
+          </div>
+
+          <div class="games-grid">
+            <a class="game-card" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener">
+              <div class="game-thumb thumb-ghost">
+                <span class="game-thumb-icon"><i class="fas fa-google-play"></i></span>
+              </div>
+              <div class="game-card-body">
+                <div class="game-card-top">
+                  <h2 class="game-card-title">Android app</h2>
+                </div>
+                <p class="game-card-desc">Install Dot Circles from Google Play on Android.</p>
+              </div>
+            </a>
+            <a class="game-card" href="get-app.html" target="_blank" rel="noopener">
+              <div class="game-thumb thumb-ghost">
+                <span class="game-thumb-icon"><i class="fas fa-mobile-screen"></i></span>
+              </div>
+              <div class="game-card-body">
+                <div class="game-card-top">
+                  <h2 class="game-card-title">Get the app</h2>
+                </div>
+                <p class="game-card-desc">Play Store link and QR code for the Android app.</p>
+              </div>
+            </a>
+            <a class="game-card" href="privacy.html" target="_blank" rel="noopener">
+              <div class="game-thumb thumb-ghost">
+                <span class="game-thumb-icon"><i class="fas fa-shield-halved"></i></span>
+              </div>
+              <div class="game-card-body">
+                <div class="game-card-top">
+                  <h2 class="game-card-title">Privacy</h2>
+                </div>
+                <p class="game-card-desc">How the app handles data.</p>
+              </div>
+            </a>
+            <a class="game-card" href="terms.html" target="_blank" rel="noopener">
+              <div class="game-thumb thumb-ghost">
+                <span class="game-thumb-icon"><i class="fas fa-file-contract"></i></span>
+              </div>
+              <div class="game-card-body">
+                <div class="game-card-top">
+                  <h2 class="game-card-title">Terms</h2>
+                </div>
+                <p class="game-card-desc">Terms of use for the community.</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
       <!-- ========== POST DETAIL VIEW ========== -->
       <div id="post-view" class="content-area" style="display:none">
         <div class="page-inner">
@@ -2273,8 +2331,8 @@
     <button class="tab-item" data-tab="following" onclick="appTab('following')">
       <i class="fas fa-user-group"></i><span>Following</span>
     </button>
-    <button class="tab-item" data-tab="review" onclick="appTab('review')">
-      <i class="fas fa-star"></i><span>Review</span>
+    <button class="tab-item" data-tab="store" onclick="appTab('store')">
+      <i class="fas fa-store"></i><span>Our Store</span>
     </button>
     <button class="tab-item" data-tab="games" onclick="appTab('games')">
       <i class="fas fa-gamepad"></i><span>Games</span>
@@ -2359,9 +2417,8 @@
           <option value="journey">Journeys</option>
           <option value="tools">Verified Tools &amp; Services</option>
           <option value="coupons">Coupons, Early Access &amp; Free Trials</option>
-          <option value="testers">Apps &amp; Game Testers</option>
+          <option value="testers_reviews">Testers &amp; Reviews</option>
           <option value="lounge">The Lounge</option>
-          <option value="review">Review</option>
           <option value="qa">Q&amp;A</option>
         </select>
 
@@ -3847,7 +3904,8 @@
           replies: []
         }
       ],
-      testers: [
+      testers_reviews: [
+
         {
           id: 'g1', icon: 'fa-gamepad',
           title: 'Beta testers wanted: a cozy puzzle game I built solo',
@@ -3869,8 +3927,28 @@
             <p><strong>What we are testing:</strong> onboarding clarity, reminder timing, and whether the streak screen feels motivating or stressful.</p>
             <p>Testers keep the pro features for a year. Reply and I will send the invite.</p>`,
           replies: []
+        },
+
+        {
+          id: 'r1', icon: 'fa-star',
+          title: 'Reviewed: the budget mechanical keyboard everyone recommends',
+          tags: [],
+          author: 'dev_pixelpioneer.circles', views: '2.4k', time: '3h ago',
+          comments: 31, likes: 67, lastReply: 'dev_maker-mike.circles', memberOnly: false,
+          body: `<p>Three weeks in: solid switches, decent keycaps, and a case that flexes more than I would like. Worth it at the price, with caveats.</p>`,
+          replies: []
+        },
+        {
+          id: 'r2', icon: 'fa-clipboard-check',
+          title: 'How I rate products without getting swayed by hype',
+          tags: [],
+          author: 'dev_bookworm.circles', views: '1.5k', time: '8h ago',
+          comments: 21, likes: 45, lastReply: 'dev_tea-time.circles', memberOnly: false,
+          body: `<p>My checklist: real usage time, a clear price-to-value ratio, and at least one thing I would change. Hype is not a feature.</p>`,
+          replies: []
         }
       ],
+
       lounge: [
         {
           id: 'l4', icon: 'fa-film',
@@ -3944,26 +4022,6 @@
           replies: []
         }
       ],
-      review: [
-        {
-          id: 'r1', icon: 'fa-star',
-          title: 'Reviewed: the budget mechanical keyboard everyone recommends',
-          tags: [],
-          author: 'dev_pixelpioneer.circles', views: '2.4k', time: '3h ago',
-          comments: 31, likes: 67, lastReply: 'dev_maker-mike.circles', memberOnly: false,
-          body: `<p>Three weeks in: solid switches, decent keycaps, and a case that flexes more than I would like. Worth it at the price, with caveats.</p>`,
-          replies: []
-        },
-        {
-          id: 'r2', icon: 'fa-clipboard-check',
-          title: 'How I rate products without getting swayed by hype',
-          tags: [],
-          author: 'dev_bookworm.circles', views: '1.5k', time: '8h ago',
-          comments: 21, likes: 45, lastReply: 'dev_tea-time.circles', memberOnly: false,
-          body: `<p>My checklist: real usage time, a clear price-to-value ratio, and at least one thing I would change. Hype is not a feature.</p>`,
-          replies: []
-        }
-      ],
       qa: [
         {
           id: 'qa-help', icon: 'fa-circle-question',
@@ -3996,10 +4054,9 @@
       journey: 'Journeys',
       tools: 'Verified Tools',
       coupons: 'Coupons & Trials',
-      testers: 'Testers',
+      testers_reviews: 'Testers & Reviews',
       lounge: 'Lounge',
       general: 'General',
-      review: 'Review',
       qa: 'Help Q&A',
       competitions: 'Competitions & Prizes',
       games: 'Games',
@@ -4009,10 +4066,9 @@
       journey: 'fa-seedling',
       tools: 'fa-screwdriver-wrench',
       coupons: 'fa-ticket',
-      testers: 'fa-gamepad',
+      testers_reviews: 'fa-layer-group',
       lounge: 'fa-comment-dots',
       general: 'fa-comments',
-      review: 'fa-star',
       qa: 'fa-circle-question',
       competitions: 'fa-trophy',
       games: 'fa-gamepad',
@@ -4268,7 +4324,7 @@
     function renderCategoryGrid() {
       const grid = document.getElementById('category-grid');
       if (!grid) return;
-      grid.innerHTML = ['general', 'journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa', 'competitions', 'games'].map(cat => {
+      grid.innerHTML = ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions', 'games'].map(cat => {
         const isGames = cat === 'games';
         const click = isGames ? 'showGamesView()' : `selectCategory('${cat}')`;
         const count = isGames ? '3 games' : `${categoryCounts[cat]} posts`;
@@ -4331,7 +4387,7 @@
 
     function collectThreads() {
       const all = [];
-      ['general', 'journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa'].forEach(cat => {
+      ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa'].forEach(cat => {
         threads[cat].forEach(t => {
           if (isTestPost(t)) return;
           if (isBlocked(t.author)) return; // blocked creators are hidden everywhere
@@ -4360,14 +4416,16 @@
       document.getElementById('post-view').style.display = 'none';
       document.getElementById('tools-view').style.display = 'none';
       document.getElementById('games-view').style.display = 'none';
+      document.getElementById('store-view').style.display = 'none';
       document.getElementById('forum-view').style.display = 'block';
       document.body.classList.remove('games-open');
+      document.body.classList.remove('store-open');
       currentPost = null;
       const tab = document.querySelector('.app-tabbar .tab-item.active');
       if (tab && ['games'].includes(tab.dataset.tab)) {
         setActiveTab('home');
       } else if (!tab) {
-        setActiveTab(feedMode === 'categories' && selectedCategory === 'review' ? 'review' : 'home');
+        setActiveTab('home');
       }
     }
 
@@ -5212,7 +5270,7 @@
     }
 
     function bumpRandomThread() {
-      const categories = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'competitions'];
+      const categories = ['journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'competitions'];
       const cat = categories[Math.floor(Math.random() * categories.length)];
       const me = hasIdentity() ? authorName().toLowerCase() : '';
       const list = (threads[cat] || []).filter(t => !me || (t.author || '').toLowerCase() !== me);
@@ -5235,9 +5293,9 @@
       }
     }
 
-    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers: 96, lounge: 330, general: 0, review: 74, qa: 58, competitions: 0 };
+    const categoryCounts = { journey: 132, tools: 87, coupons: 204, testers_reviews: 170, lounge: 330, general: 0, qa: 58, competitions: 0 };
     function incrementCategoryCount() {
-      const cats = ['journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa', 'competitions'];
+      const cats = ['journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions'];
       const cat = cats[Math.floor(Math.random() * cats.length)];
       categoryCounts[cat] += 1;
       renderCategoryGrid();
@@ -7099,8 +7157,22 @@
       document.getElementById('tools-view').style.display = 'none';
       document.getElementById('forum-view').style.display = 'none';
       document.getElementById('games-view').style.display = 'block';
+      document.getElementById('store-view').style.display = 'none';
       document.body.classList.add('games-open');
+      document.body.classList.remove('store-open');
       setActiveTab('games');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showStoreView() {
+      document.getElementById('post-view').style.display = 'none';
+      document.getElementById('tools-view').style.display = 'none';
+      document.getElementById('forum-view').style.display = 'none';
+      document.getElementById('games-view').style.display = 'none';
+      document.getElementById('store-view').style.display = 'block';
+      document.body.classList.add('store-open');
+      document.body.classList.remove('games-open');
+      setActiveTab('store');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -7783,12 +7855,9 @@
           setActiveTab('following');
           scrollTop();
           break;
-        case 'review':
-          // Open the forum filtered to the Review category.
-          ensureForumView();
-          resetFeedFilters();
-          selectCategory('review');
-          setActiveTab('review');
+        case 'store':
+          showStoreView();
+          setActiveTab('store');
           break;
         case 'games':
           showGamesView();
