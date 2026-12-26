@@ -307,12 +307,20 @@
     .page-title { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 14px; }
 
     .avatar-dot {
+
       width: 24px; height: 24px; border-radius: 50%;
       display: grid; place-items: center;
       font-size: 11px; font-weight: 600; color: #fff; flex: none;
     }
 
+    /* Auto-generated avatars */
+    .avatar-img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
+    .creator-avatar, .account-avatar, .followed-avatar, .user-avatar, .user-menu-avatar { overflow: hidden; }
+    /* The generated picture supplies its own background. */
+    .followed-avatar, .creator-avatar, .account-avatar { background: none; color: inherit; }
+
     .avatar-dot.journey { background: var(--cat-journey); }
+
     .avatar-dot.tools { background: var(--cat-tools); }
     .avatar-dot.coupons { background: var(--cat-coupons); }
     .avatar-dot.testers { background: var(--cat-testers); }
@@ -435,6 +443,7 @@
     /* Account sheet */
     .account-hero { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .account-avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 17px; flex: none; overflow: hidden; }
+
     .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .account-title { font-size: 14px; font-weight: 700; color: var(--text-1); }
     .account-note { font-size: 11.5px; color: var(--text-3); margin-top: 2px; line-height: 1.45; }
@@ -1763,7 +1772,7 @@
         </div>
         </div>
         <div class="user-badge" id="user-badge" onclick="openAccountSheet();">
-          <span class="user-avatar"><i class="fas fa-user"></i></span>
+          <span class="user-avatar" id="header-avatar"><i class="fas fa-user"></i></span>
         </div>
     </header>
 
@@ -2532,7 +2541,7 @@
         const safeCat = escapeHtml(cat);
         const safeId = escapeHtml(String(thread.id == null ? '' : thread.id));
         return `<div class="followed-row">
-          <span class="followed-avatar">${escapeHtml(initials(handle))}</span>
+          <span class="followed-avatar">${avatarImg(handle, 'avatar-img')}</span>
           <span class="followed-main" onclick="openPost('${safeCat}', '${safeId}')">
             <span class="followed-title">${escapeHtml(thread.title || 'Untitled')}</span>
             <span class="followed-meta">@${safeHandle} · ${escapeHtml(CAT_LABELS[cat] || cat)} · ${formatViews(thread.views)} views</span>
@@ -2594,7 +2603,7 @@
         .sort((a, b) => timeToMinutes(a.thread.time) - timeToMinutes(b.thread.time));
 
       const avatar = document.getElementById('creator-avatar');
-      if (avatar) avatar.textContent = initials(handle);
+      if (avatar) avatar.innerHTML = avatarImg(handle, 'avatar-img');
       const handleEl = document.getElementById('creator-handle');
       if (handleEl) handleEl.textContent = '@' + handle;
 
@@ -2621,7 +2630,7 @@
             const safeCat = escapeHtml(cat);
             const safeId = escapeHtml(String(thread.id == null ? '' : thread.id));
             return `<div class="followed-row">
-              <span class="followed-avatar">${escapeHtml(initials(thread.author))}</span>
+              <span class="followed-avatar">${avatarImg(thread.author, 'avatar-img')}</span>
               <span class="followed-main" onclick="closeCreatorModal(); openPost('${safeCat}', '${safeId}')">
                 <span class="followed-title">${escapeHtml(thread.title || 'Untitled')}</span>
                 <span class="followed-meta">${escapeHtml(CAT_LABELS[cat] || cat)} · ${formatViews(thread.views)} views · ${formatKarma(calculateKarma(thread))} karma</span>
@@ -3778,6 +3787,83 @@
     function initials(name) {
       const clean = (name || '').replace(/[^a-z0-9]/gi, '');
       return clean ? clean.charAt(0).toUpperCase() : '·';
+    }
+
+    /* ---------------- Auto-generated profile pictures ----------------
+       Every account gets a deterministic "dot circle" avatar derived from its
+       handle: same handle -> same picture on every device, no upload needed.
+       Rendered as an inline SVG data URL so it works offline and in <img>. */
+    const AVATAR_PALETTE = [
+      ['#f54e00', '#ffb38a'], ['#e11d74', '#ff9ec7'], ['#7c3aed', '#c4b5fd'],
+      ['#0ea5e9', '#93e2ff'], ['#10b981', '#a7f3d0'], ['#f59e0b', '#fde68a'],
+      ['#ef4444', '#fca5a5'], ['#6366f1', '#c7d2fe'], ['#14b8a6', '#99f6e4']
+    ];
+    const avatarCache = new Map();
+
+    function hashHandle(handle) {
+      let h = 2166136261;
+      const s = normalizeAccount(handle) || 'guest';
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    /** Inline SVG (data URL) dot-circle avatar for a handle. */
+    function avatarDataUrl(handle) {
+      const key = normalizeAccount(handle) || 'guest';
+      if (avatarCache.has(key)) return avatarCache.get(key);
+      const h = hashHandle(key);
+      const [c1, c2] = AVATAR_PALETTE[h % AVATAR_PALETTE.length];
+
+      // 5x5 mirrored dot pattern (3 unique columns so it reads as a motif).
+      const cells = [];
+      const rnd = (n) => {
+        let x = (h ^ (n * 2654435761)) >>> 0;
+        x ^= x << 13; x >>>= 0;
+        x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+        return x;
+      };
+      for (let y = 0; y < 5; y++) {
+        for (let x = 0; x < 3; x++) {
+          const on = (rnd(y * 5 + x) % 100) < 55;
+          if (!on) continue;
+          cells.push([x, y]);
+          if (x < 2) cells.push([4 - x, y]);
+        }
+      }
+      const size = 64, cell = size / 5, r = cell * 0.36;
+      let dots = '';
+      for (const [cx, cy] of cells) {
+        dots += `<circle cx="${(cx * cell + cell / 2).toFixed(1)}" cy="${(cy * cell + cell / 2).toFixed(1)}" r="${r}" fill="${cy % 2 ? c2 : '#ffffff'}" fill-opacity="${cy % 2 ? 0.95 : 0.85}"/>`;
+      }
+      const ringCol = h % 3 === 0 ? '#ffffff' : c2;
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`
+        + `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">`
+        + `<stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`
+        + `<rect width="${size}" height="${size}" rx="32" fill="url(#g)"/>`
+        + `<circle cx="32" cy="32" r="27" fill="none" stroke="${ringCol}" stroke-opacity="0.35" stroke-width="2"/>`
+        + dots
+        + `</svg>`;
+      const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      avatarCache.set(key, url);
+      return url;
+    }
+
+    /** <img> tag for a handle's avatar, sized by CSS class on the caller. */
+    function avatarImg(handle, cls) {
+      return `<img class="${cls || ''}" src="${avatarDataUrl(handle)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer">`;
+    }
+
+    /** Google picture when it loads, otherwise the generated avatar. */
+    function avatarImgWithFallback(handle, picture, cls) {
+      const fallback = avatarDataUrl(handle);
+      if (!picture) return avatarImg(handle, cls);
+      const safe = escapeHtml(picture);
+      return `<img class="${cls || ''}" src="${safe}" alt="" aria-hidden="true" referrerpolicy="no-referrer" `
+        + `onerror="this.onerror=null;this.src='${fallback}'">`;
     }
 
     function timeToMinutes(stamp) {
@@ -5054,6 +5140,8 @@
     }
 
     function applyIdentityUI() {
+      const headerAvatar = document.getElementById('header-avatar');
+      if (headerAvatar) headerAvatar.innerHTML = avatarImg(authorName(), 'avatar-img');
       const name = authorName();
       const userName = document.querySelector('.user-badge .user-name');
       if (userName) userName.textContent = '@' + (hasIdentity() ? name : "dev_guest-viewer.circles");
@@ -6681,6 +6769,11 @@
 
     function renderAccountSheet() {
       renderBlockedList();
+      const headerAvatar = document.getElementById('header-avatar');
+      if (headerAvatar) {
+        const u = (isSignedIn() && account.user) || {};
+        headerAvatar.innerHTML = avatarImgWithFallback(u.handle || authorName(), u.picture, 'avatar-img');
+      }
       const signedOut = document.getElementById('account-signed-out');
       const signedIn = document.getElementById('account-signed-in');
       if (!signedOut || !signedIn) return;
@@ -6713,11 +6806,7 @@
       const handleEl = document.getElementById('account-handle');
       if (handleEl) handleEl.textContent = '@' + (u.handle || '');
       const avatar = document.getElementById('account-avatar');
-      if (avatar) {
-        avatar.innerHTML = u.picture
-          ? `<img src="${escapeHtml(u.picture)}" alt="" referrerpolicy="no-referrer">`
-          : '<i class="fas fa-user"></i>';
-      }
+      if (avatar) avatar.innerHTML = avatarImgWithFallback(u.handle || '', u.picture, 'avatar-img');
       const c = account.counts || {};
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v == null ? 0 : v); };
       set('account-posts', c.posts);
