@@ -3,45 +3,376 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dreamers and Doers</title>
+  <title>Dreamers and Doers — Dot Circles</title>
+  <meta name="description" content="Dreamers and Doers builds web apps, software, games and mobile apps. Our community home is Dot Circles — conversations, karma and rewards.">
+  <link rel="icon" href="dot-circles/play-qr.png">
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; background: #fff; color: #222; line-height: 1.6; margin: 0; }
-    .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
-    header { border-bottom: 1px solid #ddd; padding-bottom: 20px; margin-bottom: 40px; }
-    h1 { font-size: 28px; margin: 0 0 10px; color: #000; }
-    h2 { font-size: 20px; margin: 40px 0 15px; color: #000; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-    p { margin: 0 0 15px; color: #333; }
-    ul { margin: 0 0 20px 20px; padding: 0; }
-    li { margin-bottom: 10px; }
-    a { color: #05c; text-decoration: underline; }
-    a:hover { color: #038; }
-    footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 14px; color: #666; }
+    /* Same design tokens as the Dot Circles forum. */
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f5f5f5;
+      --surface-3: #ececec;
+      --border: #e7e7e7;
+      --border-strong: #d8d8d8;
+      --text: #161618;
+      --text-2: #5f5f64;
+      --text-3: #91919a;
+      --accent: #f54e00;
+      --accent-hover: #d94400;
+      --accent-soft: #fff1ea;
+      --accent-border: #ffd2bd;
+      --green: #1a7f37;
+      --green-soft: #e9f5ec;
+      --revenue: #22a95a;
+      --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
+      --shadow-md: 0 8px 24px rgba(16, 16, 20, 0.08);
+      --shadow-lg: 0 24px 60px rgba(16, 16, 20, 0.18);
+      --cat-journey: #e5484d;
+      --cat-tools: #8e4ec6;
+      --cat-coupons: #1e88e5;
+      --cat-testers: #0d9488;
+      --cat-lounge: #ec4899;
+      --cat-general: #64748b;
+      --cat-review: #f59e0b;
+      --cat-qa: #4f46e5;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0c0c0d;
+      --surface: #141416;
+      --surface-2: #1a1a1d;
+      --surface-3: #232327;
+      --border: #27272b;
+      --border-strong: #37373d;
+      --text: #f0f0f1;
+      --text-2: #a7a7ad;
+      --text-3: #8a8a93;
+      --accent: #ff6a2b;
+      --accent-hover: #ff8049;
+      --accent-soft: #2b1811;
+      --accent-border: #4a2a1a;
+      --green: #4ade80;
+      --green-soft: #142519;
+      --revenue: #5ee89a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --cat-journey: #ff6369;
+      --cat-tools: #b07df0;
+      --cat-coupons: #5aa9f5;
+      --cat-testers: #2dd4bf;
+      --cat-lounge: #f472b6;
+      --cat-general: #94a3b8;
+      --cat-review: #fbbf24;
+      --cat-qa: #818cf8;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font); font-size: 14px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+
+    /* ---------- top bar (mirrors the forum header) ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; gap: 12px;
+      height: 56px; padding: 0 20px;
+      background: var(--surface-translucent, rgba(255,255,255,.9));
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      backdrop-filter: saturate(180%) blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-mark {
+      width: 27px; height: 27px; border-radius: 50%;
+      background: var(--surface); border: 1.75px solid var(--text);
+      display: grid; place-items: center; position: relative; flex: none;
+    }
+    .brand-mark::after {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    }
+    .brand-mark .brand-dot {
+      position: absolute; width: 3.5px; height: 3.5px; border-radius: 50%;
+      background: var(--text); opacity: .5;
+    }
+    .brand-dot.d1 { top: 3px; left: 50%; transform: translateX(-50%); }
+    .brand-dot.d2 { bottom: 3px; right: 7px; }
+    .brand-dot.d3 { bottom: 3px; left: 7px; }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+    .topbar .spacer { flex: 1; }
+    .theme-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text-2); font-size: 14px;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+
+    /* ---------- hero ---------- */
+    .hero { margin-bottom: 26px; }
+    .hero h1 {
+      margin: 0 0 8px; font-size: 26px; font-weight: 750;
+      letter-spacing: -.03em; line-height: 1.2;
+    }
+    .hero p { margin: 0; color: var(--text-2); font-size: 14.5px; max-width: 620px; }
+
+    /* ---------- spotlight card ---------- */
+    .spotlight {
+      position: relative; display: block; margin-bottom: 26px;
+      padding: 22px 22px 20px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .spotlight::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--cat-journey), var(--cat-tools));
+    }
+    .spotlight:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+      color: inherit;
+    }
+    .spotlight-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .spotlight-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .spotlight-mark {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--surface); border: 2px solid var(--text);
+      display: grid; place-items: center; position: relative; flex: none;
+    }
+    .spotlight-mark::after {
+      content: ""; width: 13px; height: 13px; border-radius: 50%; background: var(--accent);
+    }
+    .spotlight-mark .brand-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--text); opacity: .5; }
+    .spotlight-mark .brand-dot.d1 { top: 6px; left: 50%; transform: translateX(-50%); }
+    .spotlight-mark .brand-dot.d2 { bottom: 6px; right: 12px; }
+    .spotlight-mark .brand-dot.d3 { bottom: 6px; left: 12px; }
+    .spotlight-title { font-size: 20px; font-weight: 750; letter-spacing: -.02em; color: var(--text); }
+    .spotlight-sub { font-size: 12.5px; color: var(--text-3); }
+    .spotlight-body { margin: 0 0 16px; color: var(--text-2); font-size: 14px; max-width: 600px; }
+    .spotlight-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 700; border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); color: var(--text); }
+    .spotlight-meta {
+      margin-left: auto; font-size: 12px; color: var(--text-3);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--revenue);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--revenue) 22%, transparent);
+    }
+
+    /* ---------- categories strip ---------- */
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 30px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-2); font-weight: 600;
+    }
+    .chip i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+    .chip.journey i { background: var(--cat-journey); }
+    .chip.tools i { background: var(--cat-tools); }
+    .chip.coupons i { background: var(--cat-coupons); }
+    .chip.testers i { background: var(--cat-testers); }
+    .chip.lounge i { background: var(--cat-lounge); }
+    .chip.review i { background: var(--cat-review); }
+    .chip.qa i { background: var(--cat-qa); }
+
+    /* ---------- sections ---------- */
+    h2.section {
+      font-size: 13px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+      color: var(--text-3); margin: 0 0 12px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 30px; }
+    .tile {
+      padding: 16px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .tile h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--text); }
+    .tile p { margin: 0; font-size: 13px; color: var(--text-2); }
+    .tile i { font-size: 15px; margin-bottom: 8px; display: block; color: var(--accent); }
+
+    .card {
+      padding: 18px 20px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card p { margin: 0 0 10px; color: var(--text-2); }
+    .card p:last-child { margin-bottom: 0; }
+
+    footer {
+      margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      font-size: 12.5px; color: var(--text-3);
+    }
+    footer .spacer { flex: 1; }
+    footer a { color: var(--text-2); font-weight: 600; }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 22px 16px 48px; }
+      .hero h1 { font-size: 22px; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .spotlight-meta { margin-left: 0; width: 100%; }
+    }
   </style>
+  <link rel="stylesheet" href="dot-circles/vendor/font-awesome/css/all.min.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Dreamers and Doers</h1>
-      <p>A development team building digital products.</p>
-    </header>
-    <main>
-      <h2>What We Do</h2>
-      <p>We are a group of developers who specialize in building:</p>
-      <ul>
-        <li><strong>Websites</strong> — Custom sites, web apps, and online platforms.</li>
-        <li><strong>Software</strong> — Desktop applications and business tools.</li>
-        <li><strong>Games</strong> — Interactive experiences and game development.</li>
-        <li><strong>Mobile Apps</strong> — Applications for iOS and Android devices.</li>
-      </ul>
-      <h2>About Us</h2>
-      <p>We believe in both creative ideas and the hard work it takes to bring them to life. We are a dedicated team building useful digital products.</p>
-      <h2>Community</h2>
-      <p>Visit the <a href="/forum/">225T forum</a> to explore discussions and community features.</p>
-      <h2>Contact Us</h2>
-      <p>If you have a project in mind or just want to say hello, please reach out to us.</p>
-      <p>Email: <a href="mailto:urtop5o@gmail.com">urtop5o@gmail.com</a></p>
-    </main>
-    <footer><p>&copy; 2026 Dreamers and Doers. All rights reserved.</p></footer>
-  </div>
+  <header class="topbar">
+    <span class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span>
+      </span>
+      <span class="brand-name">Dreamers and Doers</span>
+    </span>
+    <span class="spacer"></span>
+    <button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Toggle dark mode">
+      <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>We build digital products people actually use.</h1>
+      <p>Dreamers and Doers is a small team building websites, software, games and mobile apps.
+         Our community lives in Dot Circles — come say hello.</p>
+    </section>
+
+    <!-- ---------- Dot Circles spotlight ---------- -->
+    <a class="spotlight" href="dot-circles/circles.html" aria-label="Open the Dot Circles forum">
+      <span class="spotlight-tag"><i class="fas fa-star"></i> Our community</span>
+      <div class="spotlight-head">
+        <span class="spotlight-mark" aria-hidden="true">
+          <span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span>
+        </span>
+        <div>
+          <div class="spotlight-title">Dot Circles</div>
+          <div class="spotlight-sub">Conversations, karma and rewards</div>
+        </div>
+      </div>
+      <p class="spotlight-body">
+        A conversation platform where posts earn karma and revenue. Share journeys, tools, coupons and
+        reviews, follow the creators you like, and track your earnings — on the web or the Android app.
+      </p>
+      <div class="spotlight-actions">
+        <span class="btn btn-primary"><i class="fas fa-arrow-right-to-bracket"></i> Open Dot Circles</span>
+        <span class="btn btn-ghost"><i class="fas fa-mobile-screen-button"></i> Get the Android app</span>
+        <span class="spotlight-meta"><span class="live-dot"></span> Live forum</span>
+      </div>
+    </a>
+
+    <div class="chips" aria-label="Forum categories">
+      <span class="chip journey"><i></i> Journeys</span>
+      <span class="chip tools"><i></i> Verified Tools</span>
+      <span class="chip coupons"><i></i> Coupons &amp; Trials</span>
+      <span class="chip testers"><i></i> Testers</span>
+      <span class="chip general"><i></i> General</span>
+      <span class="chip lounge"><i></i> Lounge</span>
+      <span class="chip review"><i></i> Review</span>
+      <span class="chip qa"><i></i> Help Q&amp;A</span>
+    </div>
+
+    <h2 class="section">What we do</h2>
+    <div class="grid">
+      <div class="tile">
+        <i class="fas fa-globe"></i>
+        <h3>Websites</h3>
+        <p>Custom sites, web apps and online platforms.</p>
+      </div>
+      <div class="tile">
+        <i class="fas fa-desktop"></i>
+        <h3>Software</h3>
+        <p>Desktop applications and business tools.</p>
+      </div>
+      <div class="tile">
+        <i class="fas fa-gamepad"></i>
+        <h3>Games</h3>
+        <p>Interactive experiences and game development.</p>
+      </div>
+      <div class="tile">
+        <i class="fas fa-mobile-screen-button"></i>
+        <h3>Mobile apps</h3>
+        <p>Applications for iOS and Android devices.</p>
+      </div>
+    </div>
+
+    <h2 class="section">About us</h2>
+    <div class="card">
+      <p>We believe in both creative ideas and the hard work it takes to bring them to life.
+         We are a dedicated team building useful digital products.</p>
+    </div>
+
+    <h2 class="section">Contact</h2>
+    <div class="card">
+      <p>If you have a project in mind or just want to say hello, please reach out.</p>
+      <p><a href="mailto:urtop5o@gmail.com"><i class="fas fa-envelope"></i> urtop5o@gmail.com</a></p>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Dreamers and Doers. All rights reserved.</span>
+      <span class="spacer"></span>
+      <a href="dot-circles/circles.html">Dot Circles</a>
+      <a href="dot-circles/get-app.html">Android app</a>
+      <a href="dot-circles/privacy.html">Privacy</a>
+      <a href="dot-circles/terms.html">Terms</a>
+    </footer>
+  </main>
+
+  <script>
+    // Same theme behaviour and storage key as the forum.
+    const THEME_KEY = 'circles_theme';
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    function toggleTheme() {
+      const next = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+    (function () {
+      let theme = 'light';
+      try {
+        theme = localStorage.getItem(THEME_KEY)
+          || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      applyTheme(theme);
+    })();
+  </script>
 </body>
 </html>
