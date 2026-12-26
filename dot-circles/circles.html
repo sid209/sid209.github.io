@@ -450,6 +450,7 @@
     .account-btn.secondary { border-color: var(--border); background: var(--surface-2); color: var(--text-2); }
     .account-guest-id { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
     .account-guest-id span { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .account-danger { display: block; width: 100%; margin-top: 12px; padding: 8px; border: 0; background: none; color: #d93025; font-size: 11.5px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
@@ -2292,6 +2293,7 @@
             <button type="button" class="account-btn" onclick="syncNow(true)"><i class="fas fa-rotate"></i> Sync now</button>
             <button type="button" class="account-btn secondary" onclick="signOut()"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</button>
           </div>
+          <button type="button" class="account-danger" onclick="deleteAccount()">Delete my account and server data</button>
           <p class="account-hint" id="account-sync-status">Synced</p>
         </div>
       </div>
@@ -4356,6 +4358,10 @@
       }
       if (!confirm('Delete this post? This cannot be undone.')) return;
 
+      // Remember the server copy (if any) so sync can remove it too.
+      const removed = (threads[category] || []).find(t => t.id === threadId);
+      if (removed && removed._serverPostId) queueServerDelete(removed._serverPostId);
+
       // Remove the thread
       threads[category] = threads[category].filter(t => t.id !== threadId);
       categoryCounts[category] = Math.max(0, categoryCounts[category] - 1);
@@ -4366,6 +4372,7 @@
       saveState();
       renderForum();
       showForum();
+      scheduleSync(600);
       showToast('Post deleted.');
     }
 
@@ -6747,6 +6754,27 @@
       showToast('Signed out. This device keeps its local copy.');
     }
 
+    /** Deletes the account and every record it owns on the backend. */
+    async function deleteAccount() {
+      if (!isSignedIn()) return;
+      if (!confirm('Delete your account and all its posts, replies, follows and activity on the server? This cannot be undone. Your device copy stays.')) return;
+      try {
+        await apiRequest('/v1/me', { method: 'DELETE' });
+      } catch (e) {
+        showToast('Could not delete account: ' + (e.message || 'error'), true);
+        return;
+      }
+      try { if (window.AndroidAuth && typeof window.AndroidAuth.signOut === 'function') window.AndroidAuth.signOut(); } catch (e) {}
+      account = { token: '', user: null, counts: null };
+      saveAccount();
+      try { localStorage.removeItem('circles_suggested_username'); } catch (e) {}
+      displayName = '';
+      applyAndroidIdentity();
+      renderAccountSheet();
+      renderForum();
+      showToast('Account deleted. You are now a guest on this device.');
+    }
+
     // ---------- sync ----------
     function plainBody(html) {
       return String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -6794,6 +6822,7 @@
       });
 
       let activity = [];
+      let nextCursor = null;
       try {
         const cursor = Number(localStorage.getItem(DC_ACTIVITY_CURSOR_KEY) || 0) || 0;
         const fresh = userActivityLog.slice(cursor);
@@ -6803,10 +6832,26 @@
           detail: a.detail || {},
           ts: Date.parse(a.ts) || Date.now()
         }));
-        localStorage.setItem(DC_ACTIVITY_CURSOR_KEY, String(cursor + fresh.length));
+        // Only advance once the batch is actually on the server (see syncNow).
+        nextCursor = cursor + Math.min(fresh.length, 200);
       } catch (e) {}
 
-      return { posts, replies, likes: [], follows: followedAccounts.slice(), activity };
+      return {
+        posts,
+        replies,
+        likes: [],
+        follows: followedAccounts.slice(),
+        deletes: pendingDeletes.slice(),
+        activity,
+        __nextCursor: nextCursor
+      };
+    }
+
+    // Posts deleted locally whose server copy still needs removing.
+    let pendingDeletes = [];
+    function queueServerDelete(serverId) {
+      if (!serverId) return;
+      if (!pendingDeletes.includes(serverId)) pendingDeletes.push(serverId);
     }
 
     let syncInFlight = false;
@@ -6829,7 +6874,17 @@
       if (manual) setSyncStatus('Syncing…');
       try {
         const payload = collectLocalSyncPayload();
+        const nextCursor = payload.__nextCursor;
+        delete payload.__nextCursor;
         const data = await apiRequest('/v1/sync', { method: 'POST', body: payload });
+        // Activity is safely stored now; advance the cursor.
+        if (nextCursor != null) {
+          try { localStorage.setItem(DC_ACTIVITY_CURSOR_KEY, String(nextCursor)); } catch (e) {}
+        }
+        // Deletes that the server accepted are done.
+        if (payload.deletes && payload.deletes.length) {
+          pendingDeletes = pendingDeletes.filter(id => !payload.deletes.includes(id));
+        }
         if (data.user) account.user = data.user;
         if (Array.isArray(data.followingIds)) account.followingIds = data.followingIds;
         saveAccount();
@@ -6863,10 +6918,17 @@
       Object.keys(threads).forEach(cat => (threads[cat] || []).forEach(t => {
         if (t && t._serverPostId) known.add(t._serverPostId);
         if (t && t.id) known.add(t.id);
+        // Our own post already exists locally under its client id.
+        if (t && t._localUser && t.id) known.add(String(t.id));
       }));
+      const myHandle = normalizeAccount(authorName());
       let added = 0;
       posts.forEach(p => {
         if (!p || !p.id || known.has(p.id)) return;
+        const authorHandle = (p.author && p.author.handle) || '';
+        // Skip the server mirror of a post we already have locally.
+        if (p.clientId && known.has(String(p.clientId))) return;
+        if (normalizeAccount(authorHandle) === myHandle && p.clientId) return;
         const cat = threads[p.category] ? p.category : 'lounge';
         if (!threads[cat]) return;
         threads[cat].unshift({
@@ -7021,6 +7083,15 @@
         reports.push({ category: category, id: id, reason: reason || '', at: Date.now() });
         localStorage.setItem('circles_reports_v1', JSON.stringify(reports));
       } catch (e) {}
+      // Signed-in users also file the report with the backend for moderation.
+      if (isSignedIn()) {
+        apiRequest('/v1/reports', {
+          method: 'POST',
+          body: { id: String(id || ''), category: String(category || ''), reason: String(reason || '') }
+        }).then(() => showToast('Report sent for review.'))
+          .catch(() => showToast('Report saved on this device.'));
+        return;
+      }
       showToast('Report saved on this device.');
     };
   </script>
