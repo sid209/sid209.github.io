@@ -455,6 +455,12 @@
     .account-guest-id { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
     .account-guest-id span { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .account-danger { display: block; width: 100%; margin-top: 12px; padding: 8px; border: 0; background: none; color: #d93025; font-size: 11.5px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .account-blocked { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .account-blocked-head { font-size: 11.5px; font-weight: 700; color: var(--text-2); margin-bottom: 7px; }
+    .account-blocked-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .blocked-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: 11px; color: var(--text-2); }
+    .blocked-chip button { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 0 2px; font-size: 10px; }
+    .blocked-chip button:hover { color: #d93025; }
 
 
     .category-tile.cat-journey { --cat-color: var(--cat-journey); }
@@ -2275,6 +2281,12 @@
           <button type="button" class="account-danger" onclick="deleteGuestData()">Delete everything stored on this device</button>
         </div>
 
+        <!-- blocked creators (shown whether or not signed in) -->
+        <div id="account-blocked" class="account-blocked" hidden>
+          <div class="account-blocked-head">Blocked creators</div>
+          <div id="account-blocked-list" class="account-blocked-list"></div>
+        </div>
+
         <!-- signed in -->
         <div id="account-signed-in" hidden>
           <div class="account-hero">
@@ -2961,6 +2973,20 @@
         urlIndex++;
         return token;
       }
+
+      // Step 0: bare domains ("example.com", "shop.example.co.in/path") become
+      // https URLs. Skips anything already prefixed with a path, @mentions,
+      // file names and words with no dot-com-style suffix.
+      const TLDS = 'com|org|net|io|co|in|dev|app|ai|me|xyz|info|biz|store|shop|site|online|tech|gg|tv|us|uk|ca|au|de|fr|jp';
+      const bareDomainRe = new RegExp(
+        '(^|[^a-zA-Z0-9@._\\/-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:' + TLDS + '))'
+        + '((?::\\d{2,5})?(?:\\/[^\\s<>"\'()]*)?)?',
+        'gi'
+      );
+      html = html.replace(bareDomainRe, function(_, lead, host, tail) {
+        if (!host) return _;
+        return lead + storeUrl('https://' + host + (tail || ''));
+      });
 
       // Step 1: Store bare URLs as tokens
       html = html.replace(/(https?:\/\/[^\s<>"'\(\)]+)/g, function(match) {
@@ -3933,7 +3959,11 @@
     function collectThreads() {
       const all = [];
       ['general', 'journey', 'tools', 'coupons', 'testers', 'lounge', 'review', 'qa'].forEach(cat => {
-        threads[cat].forEach(t => { if (!isTestPost(t)) all.push({ cat, thread: t }); });
+        threads[cat].forEach(t => {
+          if (isTestPost(t)) return;
+          if (isBlocked(t.author)) return; // blocked creators are hidden everywhere
+          all.push({ cat, thread: t });
+        });
       });
       return all;
     }
@@ -4286,6 +4316,11 @@
       const reportBtnHtml = !isAuthor && !thread.pinned
         ? `<button class="delete-btn" onclick="openReportDialog('${escapeHtml(category)}', '${escapeHtml(String(thread.id))}')" title="Report this post"><i class="fas fa-flag"></i> Report</button>`
         : '';
+      const blockBtnHtml = !isAuthor && postAuthor
+        ? (isBlocked(postAuthor)
+            ? `<button class="delete-btn" onclick="toggleBlock('${escapeHtml(postAuthor)}')" title="Unblock @${escapeHtml(postAuthor)}"><i class="fas fa-user-check"></i> Unblock</button>`
+            : `<button class="delete-btn" onclick="toggleBlock('${escapeHtml(postAuthor)}')" title="Block @${escapeHtml(postAuthor)}"><i class="fas fa-user-slash"></i> Block</button>`)
+        : '';
       const followBtnHtml = !isAuthor && postAuthor
         ? `<button class="delete-btn follow-btn${postFollowing ? ' is-following' : ''}" data-follow-author="${escapeHtml(postAuthor)}" onclick="toggleFollow(this.dataset.followAuthor)" title="${(postFollowing ? 'Unfollow' : 'Follow')} @${escapeHtml(postAuthor)}"><i class="fas ${postFollowing ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${postFollowing ? 'Following' : 'Follow'}</span></button>`
         : '';
@@ -4303,6 +4338,7 @@
             ${shareProfileBtnHtml}
             ${followBtnHtml}
             ${reportBtnHtml}
+            ${blockBtnHtml}
             ${deleteBtnHtml}
           </div>
           <div class="post-meta-row">
@@ -6624,6 +6660,7 @@
     }
 
     function renderAccountSheet() {
+      renderBlockedList();
       const signedOut = document.getElementById('account-signed-out');
       const signedIn = document.getElementById('account-signed-in');
       if (!signedOut || !signedIn) return;
@@ -7271,7 +7308,60 @@
       window.reportContent(target.category, target.id, reason);
     }
 
+    // ==================== USER BLOCKING ====================
+    const DC_BLOCKED_KEY = 'dc_blocked_v1';
+
+    function blockedHandles() {
+      try { return JSON.parse(localStorage.getItem(DC_BLOCKED_KEY) || '[]') || []; } catch (e) { return []; }
+    }
+    function isBlocked(handle) {
+      const n = normalizeAccount(handle);
+      return !!n && blockedHandles().some(h => normalizeAccount(h) === n);
+    }
+    function toggleBlock(handle) {
+      const clean = cleanHandle(handle);
+      if (!clean) return;
+      const list = blockedHandles();
+      const idx = list.findIndex(h => normalizeAccount(h) === normalizeAccount(clean));
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast('Unblocked @' + clean + '.');
+      } else {
+        list.push(clean);
+        showToast('Blocked @' + clean + '. You will no longer see their posts.');
+      }
+      try { localStorage.setItem(DC_BLOCKED_KEY, JSON.stringify(list)); } catch (e) {}
+      logActivity(idx >= 0 ? 'user_unblocked' : 'user_blocked', { handle: clean, serverSide: isSignedIn() });
+      renderForum();
+      renderFollowingView();
+      if (currentCreator) renderCreatorProfile();
+      if (typeof currentPost !== 'undefined' && currentPost) {
+        const still = (threads[currentPost.category] || []).find(t => t.id === currentPost.id);
+        if (!still || isBlocked(still.author)) showForum();
+        else openPost(currentPost.category, currentPost.id);
+      }
+    }
+
+    /** Posts from blocked creators are hidden everywhere. */
+    function visibleOnFeed(cat, thread) {
+      return !!(thread && !isBlocked(thread.author));
+    }
+
+    function renderBlockedList() {
+      const wrap = document.getElementById('account-blocked');
+      const list = document.getElementById('account-blocked-list');
+      if (!wrap || !list) return;
+      const blocked = blockedHandles();
+      wrap.hidden = blocked.length === 0;
+      list.innerHTML = blocked.map(h => `
+        <span class="blocked-chip">@${escapeHtml(h)}
+          <button type="button" onclick="toggleBlock('${escapeHtml(h)}')" title="Unblock @${escapeHtml(h)}"><i class="fas fa-xmark"></i></button>
+        </span>`).join('');
+    }
+
     window.reportContent = function (category, id, reason) {
+
+
 
       try {
         var reports = JSON.parse(localStorage.getItem('circles_reports_v1') || '[]');
