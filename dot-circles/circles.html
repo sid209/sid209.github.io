@@ -1459,6 +1459,40 @@
     }
     .tab-item.tab-primary span { display: none; }
 
+    /* ====== DESKTOP APP BANNER ====== */
+    .app-banner { display: none; }
+    @media (min-width: 900px) {
+      html:not(.native-app) .app-banner:not([hidden]) {
+        display: flex; align-items: center; gap: 14px;
+        position: sticky; top: 0; z-index: 120;
+        padding: 10px 20px;
+        background: linear-gradient(90deg, #10131a, #1b2230);
+        color: #f2f4f8;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        font-size: 13px;
+      }
+      html:not(.native-app) body:has(.app-banner:not([hidden])) .topbar { top: 56px; }
+      html:not(.native-app) body:has(.app-banner:not([hidden])) .mobile-search { top: 112px; }
+    }
+    .app-banner-icon { width: 26px; height: 26px; flex: none; display: block; }
+    .app-banner-icon svg { width: 100%; height: 100%; }
+    .app-banner-text { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+    .app-banner-text strong { font-size: 13px; font-weight: 700; }
+    .app-banner-text span { font-size: 12px; color: rgba(242,244,248,.72); }
+    .app-banner-cta {
+      margin-left: auto; flex: none;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 14px; border-radius: 999px;
+      background: #3ddc84; color: #06210f;
+      font-size: 12.5px; font-weight: 800; text-decoration: none;
+    }
+    .app-banner-cta:hover { background: #57e596; }
+    .app-banner-close {
+      flex: none; border: 0; background: transparent; color: rgba(242,244,248,.6);
+      font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px;
+    }
+    .app-banner-close:hover { color: #fff; }
+
     /* ====== FOLLOW ACCOUNTS ====== */
     .thread-follow, .follow-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -1725,6 +1759,19 @@
   </script>
 </head>
 <body>
+  <!-- Desktop visitors only: the web app stays fully usable, with a nudge to
+       install the Android app. Hidden inside the native shell and on phones. -->
+  <div class="app-banner" id="app-banner" role="region" aria-label="Android app">
+    <span class="app-banner-icon" aria-hidden="true">
+      <svg viewBox="0 0 512 512" focusable="false"><path fill="#3ddc84" d="M256 96c-84 0-152 68-152 152v168h304V248c0-84-68-152-152-152zm-52 92a18 18 0 110 36 18 18 0 010-36zm104 0a18 18 0 110 36 18 18 0 010-36z"/></svg>
+    </span>
+    <span class="app-banner-text">
+      <strong>Dot Circles is on Android</strong>
+      <span>Notifications, offline support and the full experience in the app.</span>
+    </span>
+    <a class="app-banner-cta" href="get-app.html">Get the app <i class="fas fa-arrow-right"></i></a>
+    <button type="button" class="app-banner-close" onclick="dismissAppBanner()" aria-label="Dismiss">&times;</button>
+  </div>
   <div class="forum-wrapper" role="main">
     <header class="topbar">
       <div class="brand" onclick="resetFeedFilters(); showForum(); window.scrollTo({ top: 0, behavior: 'smooth' })">
@@ -7381,6 +7428,26 @@
       return added;
     }
 
+    // ==================== DESKTOP APP BANNER ====================
+    const APP_BANNER_KEY = 'dc_app_banner_dismissed_v1';
+
+    function initAppBanner() {
+      const el = document.getElementById('app-banner');
+      if (!el) return;
+      const isNative = document.documentElement.classList.contains('native-app')
+        || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
+      if (isNative) { el.hidden = true; return; }
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(APP_BANNER_KEY) === '1'; } catch (e) {}
+      el.hidden = dismissed;
+    }
+
+    function dismissAppBanner() {
+      const el = document.getElementById('app-banner');
+      if (el) el.hidden = true;
+      try { sessionStorage.setItem(APP_BANNER_KEY, '1'); } catch (e) {}
+    }
+
     // ==================== MOBILE APP TAB BAR ====================
     function setActiveTab(tab) {
       document.querySelectorAll('.app-tabbar .tab-item').forEach(btn => {
@@ -7427,6 +7494,8 @@
     (async function init() {
       loadAccount();
       loadState();
+      initAppBanner();
+
       await loadPublishedPosts();
       adoptServerGrowthThreads();
       loadToolsUsage();
