@@ -1917,7 +1917,25 @@
         overflow-y: auto; scrollbar-width: thin;
       }
     }
-  </style>
+  
+    /* ====== MOBILE CATEGORY DRAWER ====== */
+    .menu-btn { display: none; }
+    .nav-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 260px;
+      background: var(--surface); border-right: 1px solid var(--border);
+      transform: translateX(-100%); transition: transform 0.2s ease;
+      z-index: 300; padding: 16px; overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+    .nav-drawer.open { transform: translateX(0); }
+    .nav-drawer-head { font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--text-1); }
+    #drawer-categories button { display: block; width: 100%; text-align: left; padding: 9px 11px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+    #drawer-categories button:hover { background: var(--surface-2); color: var(--text); }
+    @media (max-width: 899px) {
+      .menu-btn { display: grid; }
+      .category-grid { display: none; }
+    }
+</style>
   <script>
     // Apply the local theme; this page works in app and browser contexts.
     (function () {
@@ -1953,6 +1971,9 @@
         <span class="brand-mark" aria-hidden="true"><span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span></span>
         <span class="brand-name">Dot Circles</span>
       </div>
+      <button class="icon-btn menu-btn" onclick="toggleNavDrawer()" aria-label="Menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
       <div class="search-wrap">
         <i class="fas fa-magnifying-glass"></i>
         <input type="search" id="search-input" placeholder="Search posts, people, communities" autocomplete="off" oninput="filterThreads(this.value)" aria-label="Search">
@@ -1996,6 +2017,11 @@
         </div>
     </header>
 
+    <aside class="nav-drawer" id="nav-drawer" aria-label="Categories">
+      <div class="nav-drawer-head">Categories</div>
+      <div id="drawer-categories"></div>
+    </aside>
+
     <div class="mobile-search">
       <i class="fas fa-magnifying-glass"></i>
       <input type="search" id="search-input-mobile" placeholder="Search Dot Circles" autocomplete="off" oninput="syncSearch(this.value)" aria-label="Search">
@@ -2010,7 +2036,7 @@
             <nav class="desktop-nav" aria-label="Forum sections">
               <button type="button" class="desktop-nav-item active" data-nav="home" onclick="appTab('home')"><i class="fas fa-house"></i> Home</button>
               <button type="button" class="desktop-nav-item" data-nav="following" onclick="appTab('following')"><i class="fas fa-user-group"></i> Following</button>
-              <button type="button" class="desktop-nav-item" data-nav="store" onclick="appTab('store')"><i class="fas fa-store"></i> Our Store</button>
+              <button type="button" class="desktop-nav-item" data-nav="tools" onclick="appTab('tools')"><i class="fas fa-tools"></i> Verified Tools</button>
               <button type="button" class="desktop-nav-item" data-nav="games" onclick="appTab('games')"><i class="fas fa-gamepad"></i> Arcade</button>
             </nav>
           <div class="stats-strip" aria-label="Forum stats">
@@ -2242,66 +2268,6 @@
       </div>
     </div>
 
-      <!-- ========== STORE VIEW ========== -->
-      <div id="store-view" class="content-area" style="display:none">
-        <div class="page-inner">
-          <div class="games-hero">
-            <div>
-              <h1 class="games-title"><i class="fas fa-store"></i> Our Store</h1>
-              <p class="games-sub">Everything Dot Circles is available as. Open the app, or use the web pages.</p>
-            </div>
-            <span class="games-count">4 items</span>
-          </div>
-
-          <div class="games-grid">
-            <a class="game-card" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener">
-              <div class="game-thumb thumb-ghost">
-                <span class="game-thumb-icon"><i class="fas fa-google-play"></i></span>
-              </div>
-              <div class="game-card-body">
-                <div class="game-card-top">
-                  <h2 class="game-card-title">Android app</h2>
-                </div>
-                <p class="game-card-desc">Install Dot Circles from Google Play on Android.</p>
-              </div>
-            </a>
-            <a class="game-card" href="get-app.html" target="_blank" rel="noopener">
-              <div class="game-thumb thumb-ghost">
-                <span class="game-thumb-icon"><i class="fas fa-mobile-screen"></i></span>
-              </div>
-              <div class="game-card-body">
-                <div class="game-card-top">
-                  <h2 class="game-card-title">Get the app</h2>
-                </div>
-                <p class="game-card-desc">Play Store link and QR code for the Android app.</p>
-              </div>
-            </a>
-            <a class="game-card" href="privacy.html" target="_blank" rel="noopener">
-              <div class="game-thumb thumb-ghost">
-                <span class="game-thumb-icon"><i class="fas fa-shield-halved"></i></span>
-              </div>
-              <div class="game-card-body">
-                <div class="game-card-top">
-                  <h2 class="game-card-title">Privacy</h2>
-                </div>
-                <p class="game-card-desc">How the app handles data.</p>
-              </div>
-            </a>
-            <a class="game-card" href="terms.html" target="_blank" rel="noopener">
-              <div class="game-thumb thumb-ghost">
-                <span class="game-thumb-icon"><i class="fas fa-file-contract"></i></span>
-              </div>
-              <div class="game-card-body">
-                <div class="game-card-top">
-                  <h2 class="game-card-title">Terms</h2>
-                </div>
-                <p class="game-card-desc">Terms of use for the community.</p>
-              </div>
-            </a>
-          </div>
-        </div>
-      </div>
-
       <!-- ========== POST DETAIL VIEW ========== -->
       <div id="post-view" class="content-area" style="display:none">
         <div class="page-inner">
@@ -2331,8 +2297,8 @@
     <button class="tab-item" data-tab="following" onclick="appTab('following')">
       <i class="fas fa-user-group"></i><span>Following</span>
     </button>
-    <button class="tab-item" data-tab="store" onclick="appTab('store')">
-      <i class="fas fa-store"></i><span>Our Store</span>
+    <button class="tab-item" data-tab="tools" onclick="appTab('tools')">
+      <i class="fas fa-tools"></i><span>Verified Tools</span>
     </button>
     <button class="tab-item" data-tab="games" onclick="appTab('games')">
       <i class="fas fa-gamepad"></i><span>Games</span>
@@ -4287,6 +4253,7 @@
 
     function renderForum() {
       renderCategoryGrid();
+      populateNavDrawer();
       renderFollowedCreators();
       renderTrendingNow();
       renderActivityCard();
@@ -4319,6 +4286,24 @@
           ? 'Showing latest ' + limit + ' of ' + rows.length
           : rows.length + (rows.length === 1 ? ' discussion' : ' discussions');
       }
+    }
+
+    function toggleNavDrawer() {
+      const drawer = document.getElementById('nav-drawer');
+      if (!drawer) return;
+      drawer.classList.toggle('open');
+      const btn = document.querySelector('.menu-btn');
+      if (btn) btn.setAttribute('aria-expanded', drawer.classList.contains('open') ? 'true' : 'false');
+    }
+
+    function populateNavDrawer() {
+      const box = document.getElementById('drawer-categories');
+      if (!box) return;
+      const cats = ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions', 'games'];
+      box.innerHTML = cats.map(cat => {
+        const click = cat === 'games' ? 'showGamesView()' : `selectCategory('${cat}')`;
+        return `<button type="button" onclick="${click}; toggleNavDrawer()">${CAT_LABELS[cat] || cat}</button>`;
+      }).join('');
     }
 
     function renderCategoryGrid() {
@@ -4416,10 +4401,8 @@
       document.getElementById('post-view').style.display = 'none';
       document.getElementById('tools-view').style.display = 'none';
       document.getElementById('games-view').style.display = 'none';
-      document.getElementById('store-view').style.display = 'none';
       document.getElementById('forum-view').style.display = 'block';
       document.body.classList.remove('games-open');
-      document.body.classList.remove('store-open');
       currentPost = null;
       const tab = document.querySelector('.app-tabbar .tab-item.active');
       if (tab && ['games'].includes(tab.dataset.tab)) {
@@ -7157,22 +7140,8 @@
       document.getElementById('tools-view').style.display = 'none';
       document.getElementById('forum-view').style.display = 'none';
       document.getElementById('games-view').style.display = 'block';
-      document.getElementById('store-view').style.display = 'none';
       document.body.classList.add('games-open');
-      document.body.classList.remove('store-open');
       setActiveTab('games');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showStoreView() {
-      document.getElementById('post-view').style.display = 'none';
-      document.getElementById('tools-view').style.display = 'none';
-      document.getElementById('forum-view').style.display = 'none';
-      document.getElementById('games-view').style.display = 'none';
-      document.getElementById('store-view').style.display = 'block';
-      document.body.classList.add('store-open');
-      document.body.classList.remove('games-open');
-      setActiveTab('store');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -7855,9 +7824,12 @@
           setActiveTab('following');
           scrollTop();
           break;
-        case 'store':
-          showStoreView();
-          setActiveTab('store');
+        case 'tools':
+          // Open the forum filtered to the Verified Tools category.
+          ensureForumView();
+          resetFeedFilters();
+          selectCategory('tools');
+          setActiveTab('tools');
           break;
         case 'games':
           showGamesView();
