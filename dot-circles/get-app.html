@@ -76,16 +76,46 @@
       text-decoration: none; font-weight: 500;
     }
     .back-link:hover { text-decoration: underline; }
-    .qr-placeholder {
-      width: 140px; height: 140px; border-radius: 12px; background: var(--surface-2);
-      border: 1px solid var(--border); display: grid; place-items: center;
-      margin: 0 auto 24px; color: var(--text-3); font-size: 12px;
+    .play-btn {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; max-width: 320px; margin: 0 auto 18px;
+      padding: 11px 20px; border-radius: 12px;
+      background: #000; color: #fff; text-decoration: none;
+      border: 1px solid #000; transition: transform .12s ease, box-shadow .12s ease;
     }
-    .qr-placeholder i { font-size: 36px; margin-bottom: 4px; }
+    .play-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0,0,0,.22); }
+    .play-ico { width: 28px; height: 28px; flex: none; }
+    .play-txt { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+    .play-txt small { font-size: 10px; letter-spacing: .06em; opacity: .82; text-transform: uppercase; }
+    .play-txt strong { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+    .qr-block {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      flex-wrap: wrap; margin: 6px auto 26px; padding: 14px 16px;
+      max-width: 420px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 14px;
+    }
+    .qr-img {
+      width: 132px; height: 132px; flex: none; background: #fff;
+      border-radius: 8px; padding: 6px; border: 1px solid var(--border);
+    }
+    .qr-caption { display: flex; flex-direction: column; gap: 3px; text-align: left; min-width: 150px; }
+    .qr-caption strong { font-size: 14px; }
+    .qr-caption span { font-size: 12px; color: var(--text-2); }
+    .qr-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--text-3); margin-top: 2px; }
+    .store-btn-web { background: var(--surface-2) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
+    .store-btn-web i { color: var(--accent); }
     .desktop-notice {
       margin-top: 24px; padding: 14px 18px; background: var(--surface-2);
       border-radius: 10px; font-size: 13px; color: var(--text-2);
       border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    /* Narrow windows: keep the card readable instead of overflowing. */
+    @media (max-width: 520px) {
+      body { padding: 14px; align-items: flex-start; }
+      .card { padding: 28px 20px; max-width: 100%; }
+      .qr-block { flex-direction: column; gap: 10px; }
+      .qr-caption { text-align: center; }
     }
   </style>
   <script>
@@ -107,11 +137,28 @@
       You're on the desktop web. Dot Circles is built for Android — download the app for the full experience, push notifications, offline support, and earn rewards.
     </p>
 
-    <!-- QR Code placeholder -->
-    <div class="qr-placeholder">
-      <div>
-        <i class="fas fa-qrcode"></i><br>
-        QR code coming soon
+    <!-- Google Play: direct link + scannable QR for phones -->
+    <a class="play-btn" id="play-store-link" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener"
+       aria-label="Get Dot Circles on Google Play">
+      <svg class="play-ico" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+        <path fill="#00d2ff" d="M47 16c-6 6-9 15-9 27v426c0 12 3 21 9 27l239-240L47 16z"/>
+        <path fill="#00e676" d="M47 16l239 240 62-62L79 8c-13-7-24-1-32 8z"/>
+        <path fill="#ff3d00" d="M286 256l-239 240c8 9 19 15 32 8l269-148-62-100z"/>
+        <path fill="#ffc400" d="M348 194l-62 62 62 62 79-44c20-11 20-31 0-42l-79-38z"/>
+      </svg>
+      <span class="play-txt">
+        <small>GET IT ON</small>
+        <strong>Google Play</strong>
+      </span>
+    </a>
+
+    <div class="qr-block">
+      <img class="qr-img" width="160" height="160" alt="QR code for the Dot Circles Google Play listing"
+           src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2045%2045%22%20width%3D%22160%22%20height%3D%22160%22%20role%3D%22img%22%20aria-label%3D%22QR%20code%20for%20the%20Dot%20Circles%20Play%20Store%20listing%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2245%22%20height%3D%2245%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM14%204h1v1h-1zM15%204h1v1h-1zM17%204h1v1h-1zM20%204h1v1h-1zM25%204h1v1h-1zM29%204h1v1h-1zM32%204h1v1h-1zM34%204h1v1h-1zM35%204h1v1h-1zM36%204h1v1h-1zM37%204h1v1h-1zM38%204h1v1h-1zM39%204h1v1h-1zM40%204h1v1h-1zM4%205h1v1h-1zM10%205h1v1h-1zM14%205h1v1h-1zM16%205h1v1h-1zM18%205h1v1h-1zM19%205h1v1h-1zM20%205h1v1h-1zM21%205h1v1h-1zM22%205h1v1h-1zM24%205h1v1h-1zM27%205h1v1h-1zM28%205h1v1h-1zM29%205h1v1h-1zM30%205h1v1h-1zM31%205h1v1h-1zM34%205h1v1h-1zM40%205h1v1h-1zM4%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM10%206h1v1h-1zM12%206h1v1h-1zM14%206h1v1h-1zM15%206h1v1h-1zM16%206h1v1h-1zM17%206h1v1h-1zM18%206h1v1h-1zM20%206h1v1h-1zM25%206h1v1h-1zM26%206h1v1h-1zM27%206h1v1h-1zM30%206h1v1h-1zM31%206h1v1h-1zM32%206h1v1h-1zM34%206h1v1h-1zM36%206h1v1h-1zM37%206h1v1h-1zM38%206h1v1h-1zM40%206h1v1h-1zM4%207h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM10%207h1v1h-1zM12%207h1v1h-1zM14%207h1v1h-1zM15%207h1v1h-1zM16%207h1v1h-1zM18%207h1v1h-1zM21%207h1v1h-1zM22%207h1v1h-1zM24%207h1v1h-1zM26%207h1v1h-1zM27%207h1v1h-1zM29%207h1v1h-1zM30%207h1v1h-1zM34%207h1v1h-1zM36%207h1v1h-1zM37%207h1v1h-1zM38%207h1v1h-1zM40%207h1v1h-1zM4%208h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM10%208h1v1h-1zM12%208h1v1h-1zM16%208h1v1h-1zM17%208h1v1h-1zM18%208h1v1h-1zM19%208h1v1h-1zM20%208h1v1h-1zM21%208h1v1h-1zM22%208h1v1h-1zM23%208h1v1h-1zM24%208h1v1h-1zM25%208h1v1h-1zM26%208h1v1h-1zM27%208h1v1h-1zM32%208h1v1h-1zM34%208h1v1h-1zM36%208h1v1h-1zM37%208h1v1h-1zM38%208h1v1h-1zM40%208h1v1h-1zM4%209h1v1h-1zM10%209h1v1h-1zM12%209h1v1h-1zM15%209h1v1h-1zM17%209h1v1h-1zM21%209h1v1h-1zM25%209h1v1h-1zM30%209h1v1h-1zM31%209h1v1h-1zM32%209h1v1h-1zM34%209h1v1h-1zM40%209h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM10%2010h1v1h-1zM12%2010h1v1h-1zM14%2010h1v1h-1zM16%2010h1v1h-1zM18%2010h1v1h-1zM20%2010h1v1h-1zM22%2010h1v1h-1zM24%2010h1v1h-1zM26%2010h1v1h-1zM28%2010h1v1h-1zM30%2010h1v1h-1zM32%2010h1v1h-1zM34%2010h1v1h-1zM35%2010h1v1h-1zM36%2010h1v1h-1zM37%2010h1v1h-1zM38%2010h1v1h-1zM39%2010h1v1h-1zM40%2010h1v1h-1zM12%2011h1v1h-1zM14%2011h1v1h-1zM19%2011h1v1h-1zM20%2011h1v1h-1zM21%2011h1v1h-1zM22%2011h1v1h-1zM25%2011h1v1h-1zM26%2011h1v1h-1zM27%2011h1v1h-1zM30%2011h1v1h-1zM32%2011h1v1h-1zM4%2012h1v1h-1zM6%2012h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM9%2012h1v1h-1zM10%2012h1v1h-1zM15%2012h1v1h-1zM17%2012h1v1h-1zM19%2012h1v1h-1zM20%2012h1v1h-1zM25%2012h1v1h-1zM27%2012h1v1h-1zM29%2012h1v1h-1zM30%2012h1v1h-1zM34%2012h1v1h-1zM35%2012h1v1h-1zM36%2012h1v1h-1zM37%2012h1v1h-1zM38%2012h1v1h-1zM4%2013h1v1h-1zM8%2013h1v1h-1zM9%2013h1v1h-1zM14%2013h1v1h-1zM15%2013h1v1h-1zM17%2013h1v1h-1zM18%2013h1v1h-1zM19%2013h1v1h-1zM21%2013h1v1h-1zM22%2013h1v1h-1zM24%2013h1v1h-1zM25%2013h1v1h-1zM26%2013h1v1h-1zM28%2013h1v1h-1zM30%2013h1v1h-1zM32%2013h1v1h-1zM35%2013h1v1h-1zM39%2013h1v1h-1zM5%2014h1v1h-1zM6%2014h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM9%2014h1v1h-1zM10%2014h1v1h-1zM12%2014h1v1h-1zM17%2014h1v1h-1zM18%2014h1v1h-1zM19%2014h1v1h-1zM20%2014h1v1h-1zM21%2014h1v1h-1zM23%2014h1v1h-1zM25%2014h1v1h-1zM26%2014h1v1h-1zM29%2014h1v1h-1zM30%2014h1v1h-1zM31%2014h1v1h-1zM32%2014h1v1h-1zM34%2014h1v1h-1zM37%2014h1v1h-1zM39%2014h1v1h-1zM40%2014h1v1h-1zM8%2015h1v1h-1zM9%2015h1v1h-1zM11%2015h1v1h-1zM12%2015h1v1h-1zM14%2015h1v1h-1zM15%2015h1v1h-1zM16%2015h1v1h-1zM19%2015h1v1h-1zM23%2015h1v1h-1zM24%2015h1v1h-1zM25%2015h1v1h-1zM28%2015h1v1h-1zM30%2015h1v1h-1zM34%2015h1v1h-1zM35%2015h1v1h-1zM37%2015h1v1h-1zM40%2015h1v1h-1zM5%2016h1v1h-1zM6%2016h1v1h-1zM7%2016h1v1h-1zM10%2016h1v1h-1zM11%2016h1v1h-1zM15%2016h1v1h-1zM18%2016h1v1h-1zM19%2016h1v1h-1zM20%2016h1v1h-1zM21%2016h1v1h-1zM23%2016h1v1h-1zM24%2016h1v1h-1zM26%2016h1v1h-1zM28%2016h1v1h-1zM29%2016h1v1h-1zM30%2016h1v1h-1zM31%2016h1v1h-1zM33%2016h1v1h-1zM34%2016h1v1h-1zM35%2016h1v1h-1zM36%2016h1v1h-1zM38%2016h1v1h-1zM39%2016h1v1h-1zM40%2016h1v1h-1zM4%2017h1v1h-1zM5%2017h1v1h-1zM6%2017h1v1h-1zM7%2017h1v1h-1zM9%2017h1v1h-1zM14%2017h1v1h-1zM15%2017h1v1h-1zM20%2017h1v1h-1zM22%2017h1v1h-1zM23%2017h1v1h-1zM24%2017h1v1h-1zM27%2017h1v1h-1zM28%2017h1v1h-1zM32%2017h1v1h-1zM35%2017h1v1h-1zM6%2018h1v1h-1zM8%2018h1v1h-1zM9%2018h1v1h-1zM10%2018h1v1h-1zM12%2018h1v1h-1zM13%2018h1v1h-1zM14%2018h1v1h-1zM15%2018h1v1h-1zM16%2018h1v1h-1zM17%2018h1v1h-1zM18%2018h1v1h-1zM19%2018h1v1h-1zM22%2018h1v1h-1zM26%2018h1v1h-1zM29%2018h1v1h-1zM31%2018h1v1h-1zM32%2018h1v1h-1zM33%2018h1v1h-1zM35%2018h1v1h-1zM36%2018h1v1h-1zM37%2018h1v1h-1zM39%2018h1v1h-1zM40%2018h1v1h-1zM5%2019h1v1h-1zM6%2019h1v1h-1zM11%2019h1v1h-1zM12%2019h1v1h-1zM13%2019h1v1h-1zM14%2019h1v1h-1zM15%2019h1v1h-1zM19%2019h1v1h-1zM20%2019h1v1h-1zM30%2019h1v1h-1zM32%2019h1v1h-1zM33%2019h1v1h-1zM35%2019h1v1h-1zM36%2019h1v1h-1zM39%2019h1v1h-1zM40%2019h1v1h-1zM4%2020h1v1h-1zM5%2020h1v1h-1zM7%2020h1v1h-1zM8%2020h1v1h-1zM10%2020h1v1h-1zM11%2020h1v1h-1zM13%2020h1v1h-1zM14%2020h1v1h-1zM17%2020h1v1h-1zM22%2020h1v1h-1zM24%2020h1v1h-1zM25%2020h1v1h-1zM26%2020h1v1h-1zM27%2020h1v1h-1zM28%2020h1v1h-1zM29%2020h1v1h-1zM31%2020h1v1h-1zM33%2020h1v1h-1zM34%2020h1v1h-1zM36%2020h1v1h-1zM38%2020h1v1h-1zM4%2021h1v1h-1zM5%2021h1v1h-1zM6%2021h1v1h-1zM7%2021h1v1h-1zM8%2021h1v1h-1zM13%2021h1v1h-1zM14%2021h1v1h-1zM15%2021h1v1h-1zM16%2021h1v1h-1zM17%2021h1v1h-1zM18%2021h1v1h-1zM19%2021h1v1h-1zM20%2021h1v1h-1zM29%2021h1v1h-1zM32%2021h1v1h-1zM33%2021h1v1h-1zM35%2021h1v1h-1zM38%2021h1v1h-1zM39%2021h1v1h-1zM5%2022h1v1h-1zM10%2022h1v1h-1zM11%2022h1v1h-1zM12%2022h1v1h-1zM13%2022h1v1h-1zM14%2022h1v1h-1zM15%2022h1v1h-1zM17%2022h1v1h-1zM24%2022h1v1h-1zM26%2022h1v1h-1zM27%2022h1v1h-1zM28%2022h1v1h-1zM30%2022h1v1h-1zM31%2022h1v1h-1zM33%2022h1v1h-1zM36%2022h1v1h-1zM39%2022h1v1h-1zM40%2022h1v1h-1zM8%2023h1v1h-1zM9%2023h1v1h-1zM11%2023h1v1h-1zM12%2023h1v1h-1zM13%2023h1v1h-1zM14%2023h1v1h-1zM15%2023h1v1h-1zM16%2023h1v1h-1zM18%2023h1v1h-1zM20%2023h1v1h-1zM22%2023h1v1h-1zM25%2023h1v1h-1zM26%2023h1v1h-1zM27%2023h1v1h-1zM34%2023h1v1h-1zM35%2023h1v1h-1zM36%2023h1v1h-1zM40%2023h1v1h-1zM4%2024h1v1h-1zM6%2024h1v1h-1zM9%2024h1v1h-1zM10%2024h1v1h-1zM11%2024h1v1h-1zM15%2024h1v1h-1zM16%2024h1v1h-1zM21%2024h1v1h-1zM24%2024h1v1h-1zM26%2024h1v1h-1zM27%2024h1v1h-1zM28%2024h1v1h-1zM29%2024h1v1h-1zM30%2024h1v1h-1zM31%2024h1v1h-1zM33%2024h1v1h-1zM34%2024h1v1h-1zM36%2024h1v1h-1zM37%2024h1v1h-1zM38%2024h1v1h-1zM4%2025h1v1h-1zM11%2025h1v1h-1zM12%2025h1v1h-1zM14%2025h1v1h-1zM17%2025h1v1h-1zM20%2025h1v1h-1zM21%2025h1v1h-1zM22%2025h1v1h-1zM23%2025h1v1h-1zM24%2025h1v1h-1zM25%2025h1v1h-1zM26%2025h1v1h-1zM27%2025h1v1h-1zM29%2025h1v1h-1zM32%2025h1v1h-1zM37%2025h1v1h-1zM7%2026h1v1h-1zM8%2026h1v1h-1zM9%2026h1v1h-1zM10%2026h1v1h-1zM13%2026h1v1h-1zM15%2026h1v1h-1zM16%2026h1v1h-1zM17%2026h1v1h-1zM19%2026h1v1h-1zM20%2026h1v1h-1zM21%2026h1v1h-1zM24%2026h1v1h-1zM25%2026h1v1h-1zM29%2026h1v1h-1zM30%2026h1v1h-1zM31%2026h1v1h-1zM33%2026h1v1h-1zM34%2026h1v1h-1zM35%2026h1v1h-1zM36%2026h1v1h-1zM37%2026h1v1h-1zM39%2026h1v1h-1zM40%2026h1v1h-1zM4%2027h1v1h-1zM8%2027h1v1h-1zM12%2027h1v1h-1zM14%2027h1v1h-1zM16%2027h1v1h-1zM17%2027h1v1h-1zM18%2027h1v1h-1zM19%2027h1v1h-1zM21%2027h1v1h-1zM22%2027h1v1h-1zM25%2027h1v1h-1zM26%2027h1v1h-1zM27%2027h1v1h-1zM32%2027h1v1h-1zM34%2027h1v1h-1zM35%2027h1v1h-1zM36%2027h1v1h-1zM39%2027h1v1h-1zM4%2028h1v1h-1zM5%2028h1v1h-1zM6%2028h1v1h-1zM10%2028h1v1h-1zM11%2028h1v1h-1zM12%2028h1v1h-1zM14%2028h1v1h-1zM15%2028h1v1h-1zM16%2028h1v1h-1zM17%2028h1v1h-1zM18%2028h1v1h-1zM20%2028h1v1h-1zM25%2028h1v1h-1zM27%2028h1v1h-1zM28%2028h1v1h-1zM29%2028h1v1h-1zM30%2028h1v1h-1zM32%2028h1v1h-1zM33%2028h1v1h-1zM34%2028h1v1h-1zM36%2028h1v1h-1zM38%2028h1v1h-1zM39%2028h1v1h-1zM4%2029h1v1h-1zM9%2029h1v1h-1zM12%2029h1v1h-1zM13%2029h1v1h-1zM14%2029h1v1h-1zM15%2029h1v1h-1zM16%2029h1v1h-1zM17%2029h1v1h-1zM19%2029h1v1h-1zM22%2029h1v1h-1zM24%2029h1v1h-1zM25%2029h1v1h-1zM26%2029h1v1h-1zM28%2029h1v1h-1zM32%2029h1v1h-1zM37%2029h1v1h-1zM4%2030h1v1h-1zM6%2030h1v1h-1zM8%2030h1v1h-1zM9%2030h1v1h-1zM10%2030h1v1h-1zM12%2030h1v1h-1zM15%2030h1v1h-1zM16%2030h1v1h-1zM17%2030h1v1h-1zM19%2030h1v1h-1zM20%2030h1v1h-1zM23%2030h1v1h-1zM28%2030h1v1h-1zM30%2030h1v1h-1zM31%2030h1v1h-1zM32%2030h1v1h-1zM34%2030h1v1h-1zM35%2030h1v1h-1zM38%2030h1v1h-1zM39%2030h1v1h-1zM40%2030h1v1h-1zM4%2031h1v1h-1zM11%2031h1v1h-1zM12%2031h1v1h-1zM15%2031h1v1h-1zM16%2031h1v1h-1zM19%2031h1v1h-1zM23%2031h1v1h-1zM24%2031h1v1h-1zM25%2031h1v1h-1zM28%2031h1v1h-1zM30%2031h1v1h-1zM31%2031h1v1h-1zM33%2031h1v1h-1zM34%2031h1v1h-1zM35%2031h1v1h-1zM36%2031h1v1h-1zM40%2031h1v1h-1zM4%2032h1v1h-1zM8%2032h1v1h-1zM9%2032h1v1h-1zM10%2032h1v1h-1zM16%2032h1v1h-1zM18%2032h1v1h-1zM19%2032h1v1h-1zM21%2032h1v1h-1zM23%2032h1v1h-1zM26%2032h1v1h-1zM28%2032h1v1h-1zM29%2032h1v1h-1zM32%2032h1v1h-1zM33%2032h1v1h-1zM34%2032h1v1h-1zM35%2032h1v1h-1zM36%2032h1v1h-1zM37%2032h1v1h-1zM38%2032h1v1h-1zM40%2032h1v1h-1zM12%2033h1v1h-1zM13%2033h1v1h-1zM15%2033h1v1h-1zM17%2033h1v1h-1zM18%2033h1v1h-1zM20%2033h1v1h-1zM23%2033h1v1h-1zM24%2033h1v1h-1zM27%2033h1v1h-1zM31%2033h1v1h-1zM32%2033h1v1h-1zM36%2033h1v1h-1zM37%2033h1v1h-1zM39%2033h1v1h-1zM4%2034h1v1h-1zM5%2034h1v1h-1zM6%2034h1v1h-1zM7%2034h1v1h-1zM8%2034h1v1h-1zM9%2034h1v1h-1zM10%2034h1v1h-1zM13%2034h1v1h-1zM15%2034h1v1h-1zM17%2034h1v1h-1zM18%2034h1v1h-1zM19%2034h1v1h-1zM20%2034h1v1h-1zM22%2034h1v1h-1zM24%2034h1v1h-1zM26%2034h1v1h-1zM32%2034h1v1h-1zM34%2034h1v1h-1zM36%2034h1v1h-1zM38%2034h1v1h-1zM40%2034h1v1h-1zM4%2035h1v1h-1zM10%2035h1v1h-1zM12%2035h1v1h-1zM14%2035h1v1h-1zM16%2035h1v1h-1zM17%2035h1v1h-1zM19%2035h1v1h-1zM23%2035h1v1h-1zM24%2035h1v1h-1zM27%2035h1v1h-1zM28%2035h1v1h-1zM30%2035h1v1h-1zM31%2035h1v1h-1zM32%2035h1v1h-1zM36%2035h1v1h-1zM37%2035h1v1h-1zM39%2035h1v1h-1zM4%2036h1v1h-1zM6%2036h1v1h-1zM7%2036h1v1h-1zM8%2036h1v1h-1zM10%2036h1v1h-1zM12%2036h1v1h-1zM19%2036h1v1h-1zM22%2036h1v1h-1zM23%2036h1v1h-1zM24%2036h1v1h-1zM25%2036h1v1h-1zM26%2036h1v1h-1zM29%2036h1v1h-1zM30%2036h1v1h-1zM31%2036h1v1h-1zM32%2036h1v1h-1zM33%2036h1v1h-1zM34%2036h1v1h-1zM35%2036h1v1h-1zM36%2036h1v1h-1zM38%2036h1v1h-1zM40%2036h1v1h-1zM4%2037h1v1h-1zM6%2037h1v1h-1zM7%2037h1v1h-1zM8%2037h1v1h-1zM10%2037h1v1h-1zM12%2037h1v1h-1zM14%2037h1v1h-1zM15%2037h1v1h-1zM17%2037h1v1h-1zM19%2037h1v1h-1zM20%2037h1v1h-1zM25%2037h1v1h-1zM27%2037h1v1h-1zM29%2037h1v1h-1zM30%2037h1v1h-1zM33%2037h1v1h-1zM34%2037h1v1h-1zM36%2037h1v1h-1zM38%2037h1v1h-1zM40%2037h1v1h-1zM4%2038h1v1h-1zM6%2038h1v1h-1zM7%2038h1v1h-1zM8%2038h1v1h-1zM10%2038h1v1h-1zM12%2038h1v1h-1zM13%2038h1v1h-1zM16%2038h1v1h-1zM18%2038h1v1h-1zM24%2038h1v1h-1zM25%2038h1v1h-1zM26%2038h1v1h-1zM28%2038h1v1h-1zM29%2038h1v1h-1zM30%2038h1v1h-1zM31%2038h1v1h-1zM32%2038h1v1h-1zM33%2038h1v1h-1zM38%2038h1v1h-1zM39%2038h1v1h-1zM40%2038h1v1h-1zM4%2039h1v1h-1zM10%2039h1v1h-1zM14%2039h1v1h-1zM16%2039h1v1h-1zM17%2039h1v1h-1zM20%2039h1v1h-1zM22%2039h1v1h-1zM25%2039h1v1h-1zM26%2039h1v1h-1zM28%2039h1v1h-1zM31%2039h1v1h-1zM32%2039h1v1h-1zM34%2039h1v1h-1zM36%2039h1v1h-1zM40%2039h1v1h-1zM4%2040h1v1h-1zM5%2040h1v1h-1zM6%2040h1v1h-1zM7%2040h1v1h-1zM8%2040h1v1h-1zM9%2040h1v1h-1zM10%2040h1v1h-1zM12%2040h1v1h-1zM13%2040h1v1h-1zM14%2040h1v1h-1zM16%2040h1v1h-1zM18%2040h1v1h-1zM21%2040h1v1h-1zM28%2040h1v1h-1zM29%2040h1v1h-1zM30%2040h1v1h-1zM33%2040h1v1h-1zM36%2040h1v1h-1zM37%2040h1v1h-1zM38%2040h1v1h-1zM39%2040h1v1h-1zM40%2040h1v1h-1z%22%20fill%3D%22%23000000%22%2F%3E%3C%2Fsvg%3E">
+      <div class="qr-caption">
+        <strong>Scan to install</strong>
+        <span>Open the Play Store listing on your Android phone.</span>
+        <code class="qr-url">com.dotcircles.app</code>
       </div>
     </div>
 
@@ -122,18 +169,18 @@
       <div class="feature"><i class="fas fa-gamepad"></i> Built-in games &amp; karma rewards</div>
     </div>
 
-    <a href="circles.html" class="store-btn" id="play-store-link">
-      <i class="fas fa-circle"></i> Open Dot Circles
+    <a href="circles.html" class="store-btn store-btn-web">
+      <i class="fas fa-globe"></i> Continue in the browser
     </a>
 
     <p class="note">
-      The app is free. No external download or account is required.
+      The app is free on Google Play. You can also keep using Dot Circles in your browser.
     </p>
 
     <a href="circles.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dot Circles</a>
 
     <div class="desktop-notice">
-      <i class="fas fa-info-circle"></i> Dot Circles is built for Android. Download the app to access the forum.
+      <i class="fas fa-info-circle"></i> Dot Circles is built for Android — install it from Google Play for notifications, offline support and the full experience.
     </div>
   </div>
 </body>
