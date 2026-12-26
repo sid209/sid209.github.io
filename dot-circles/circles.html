@@ -1493,6 +1493,18 @@
     }
     .app-banner-close:hover { color: #fff; }
 
+    /* ---------------- Desktop app gate (prompt) ---------------- */
+    .app-gate { max-width: 420px; }
+    .app-gate-text { margin: 0 0 16px; color: var(--text-2); }
+    .app-gate-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px 16px; border-radius: 12px;
+      background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
+      text-decoration: none;
+    }
+    .app-gate-cta:hover { background: var(--accent-hover); color: #fff; }
+    .app-gate-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-3); text-align: center; }
+
     /* ====== FOLLOW ACCOUNTS ====== */
     .thread-follow, .follow-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -2456,6 +2468,7 @@
     }
 
     function toggleFollow(name) {
+      if (isDesktopWeb()) { promptForApp('Following creators is available in the Android app.'); return; }
       const clean = String(name || '').trim().replace(/^@+/, '');
       const n = normalizeAccount(clean);
       if (!n || n === normalizeAccount(authorName())) return;
@@ -5073,7 +5086,76 @@
       return false;
     }
 
+    /* ---------------- Desktop is read-only ---------------- */
+    // Writing (posting, replying, signing up, liking, following) happens in the
+    // Android app. On a desktop browser the forum stays browse-only and every
+    // write action opens a prompt to install the app.
+    const MOBILE_APP_URL = 'get-app.html';
+    const WRITE_BLOCK_MIN_WIDTH = 900;
+
+    function isMobileShell() {
+      return document.documentElement.classList.contains('native-app')
+        || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
+    }
+
+    /** True when this is a wide browser window outside the app. */
+    function isDesktopWeb() {
+      if (isMobileShell()) return false;
+      try {
+        const touch = (navigator.maxTouchPoints || 0) > 0;
+        const narrow = window.matchMedia('(max-width: ' + (WRITE_BLOCK_MIN_WIDTH - 1) + 'px)').matches;
+        return !narrow && !touch;
+      } catch (e) {
+        return window.innerWidth >= WRITE_BLOCK_MIN_WIDTH;
+      }
+    }
+
+    let appPromptShown = false;
+
+    /** Explains that writing needs the app, with a link to the download page. */
+    function promptForApp(reason) {
+      const existing = document.getElementById('app-gate-modal');
+      if (existing) {
+        existing.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        return false;
+      }
+      const el = document.createElement('div');
+      el.className = 'modal-overlay active';
+      el.id = 'app-gate-modal';
+      el.innerHTML = `
+        <div class="modal app-gate">
+          <div class="modal-header">
+            <div>
+              <h2><i class="fas fa-mobile-screen-button"></i> Get the app to post</h2>
+              <p>${escapeHtml(reason || 'Posting, replying and signing up happen in the Android app.')}</p>
+            </div>
+            <button class="modal-close" onclick="closeAppGate()"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="modal-body">
+            <p class="app-gate-text">You can read everything on the web. To post, reply or create an account,
+              install Dot Circles for Android — it's free.</p>
+            <a class="app-gate-cta" href="${MOBILE_APP_URL}">
+              <i class="fas fa-arrow-right"></i> Get the Android app
+            </a>
+            <p class="app-gate-note">On a phone right now? Open this page on your phone to continue.</p>
+          </div>
+        </div>`;
+      el.addEventListener('click', ev => { if (ev.target === el) closeAppGate(); });
+      document.body.appendChild(el);
+      document.body.style.overflow = 'hidden';
+      appPromptShown = true;
+      return false;
+    }
+
+    function closeAppGate() {
+      const el = document.getElementById('app-gate-modal');
+      if (el) el.remove();
+      document.body.style.overflow = '';
+    }
+
     function requireIdentity() {
+      if (isDesktopWeb()) return promptForApp('Signing up and posting are available in the Android app.');
       // Username picking removed: identity is auto-generated + fixed.
       if (!hasIdentity()) { applyAndroidIdentity(); }
       return hasIdentity();
@@ -7055,11 +7137,16 @@
     async function signInWithGoogle() {
       const btn = document.getElementById('google-signin-btn');
       const clientId = googleClientId();
+      if (btn) { btn.disabled = true; }
+      if (isDesktopWeb()) {
+        if (btn) { btn.disabled = false; }
+        return promptForApp('Creating an account happens in the Android app.');
+      }
       if (!clientId) {
         showToast('Google sign-in is not configured yet.', true);
+        if (btn) { btn.disabled = false; }
         return;
       }
-      if (btn) { btn.disabled = true; }
       try {
         let result;
         if (window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function') {
@@ -7616,6 +7703,7 @@
       return !!n && blockedHandles().some(h => normalizeAccount(h) === n);
     }
     function toggleBlock(handle) {
+      // Blocking is a local safety action, so it stays available on desktop.
       const clean = cleanHandle(handle);
       if (!clean) return;
       const list = blockedHandles();
