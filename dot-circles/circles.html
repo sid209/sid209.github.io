@@ -1681,19 +1681,12 @@
       .tools-section { padding: 14px 12px; overflow-x: auto; }
     }
 
-    /* Bottom banner: keep the tab bar and content clear of the ad. */
-    .has-bottom-ad .app-tabbar { bottom: calc(var(--ad-h) + env(safe-area-inset-bottom)); }
-    .has-bottom-ad .content-area { padding-bottom: calc(var(--ad-h) + 40px); }
 
     /* In the native Android shell the host window already reserves space for
        the visible system bars, so CSS env() safe-area insets would double-count. */
     .native-app .app-tabbar { bottom: 0; padding-bottom: 6px; }
-    /* --ad-h is the bottom banner height pushed in by the host shell. Every
-       fixed bottom element sits above it; the banner never covers content. */
-    .has-bottom-ad .app-tabbar,
-    .native-app.has-bottom-ad .app-tabbar { bottom: var(--ad-h); }
-    .has-bottom-ad .compose-fab,
-    .has-bottom-ad .mobile-compose-fab { margin-bottom: var(--ad-h); }
+    /* The bottom banner lives below the WebView in the native layout, so --ad-h
+       stays 0 here; the page never shifts its own chrome for the ad. */
     .native-app .compose-fab { bottom: calc(78px + var(--ad-h)); }
     .native-app .content-area { padding-bottom: calc(96px + var(--ad-h)); }
     .native-app #post-view .content-area { padding-bottom: calc(96px + var(--ad-h)); }
