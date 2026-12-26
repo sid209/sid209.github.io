@@ -427,6 +427,10 @@
     .share-item.share-reddit i { color: #FF4500; }
     .share-item.share-copy i { color: var(--accent); }
     .share-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-3); text-align: center; }
+    .post-like-row { justify-content: flex-start; }
+    .post-like-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .post-like-btn.liked { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .post-like-btn:disabled { opacity: 0.6; cursor: default; }
 
     /* Account sheet */
     .account-hero { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -4161,6 +4165,9 @@
       const thread = threads[category].find(t => t.id === id);
       if (!thread) return;
 
+      // Count a real view on backend posts (once per post per device session).
+      if (thread._serverPostId) countServerView(thread);
+
       const repliesHtml = thread.replies.map(r => renderReply(r)).join('');
 
       let bodyHtml, replyFormHtml, repliesHeaderHtml;
@@ -4218,6 +4225,11 @@
             <div class="earnings-row">
               <span><i class="fas fa-heart"></i> Likes (<span id="post-likes-count">${thread.likes}</span>)</span>
               <span>+<span id="post-likes-karma">${likesKarma.toLocaleString('en-US')}</span></span>
+            </div>
+            <div class="earnings-row post-like-row">
+              <button type="button" class="post-like-btn${isLiked(category, thread) ? ' liked' : ''}" id="post-like-btn" onclick="togglePostLike('${category}', '${id}')">
+                <i class="fas fa-heart"></i> <span>${isLiked(category, thread) ? 'Liked' : 'Like this post'}</span>
+              </button>
             </div>
             <div class="earnings-row">
               <span><i class="fas fa-comment"></i> Replies (<span id="post-comments-count">${thread.comments}</span>)</span>
@@ -4358,9 +4370,17 @@
       }
       if (!confirm('Delete this post? This cannot be undone.')) return;
 
+      // Only the author may delete; never queue a server delete for someone else's post.
+      const target = (threads[category] || []).find(t => t.id === threadId);
+      if (!target) return;
+      const isMine = target._localUser === true || (target.author || '').toLowerCase() === authorName().toLowerCase();
+      if (!isMine) {
+        showToast("You can only delete your own posts.", true);
+        return;
+      }
+
       // Remember the server copy (if any) so sync can remove it too.
-      const removed = (threads[category] || []).find(t => t.id === threadId);
-      if (removed && removed._serverPostId) queueServerDelete(removed._serverPostId);
+      if (target._serverPostId) queueServerDelete(target._serverPostId);
 
       // Remove the thread
       threads[category] = threads[category].filter(t => t.id !== threadId);
@@ -4625,6 +4645,9 @@
           if (!thread || thread._localUser || isTestPost(thread)) return;
           if (thread.pinned) return;
           if (!isServerContent(cat, thread)) return;
+          // Posts from the Dot Circles backend show their real counts; the
+          // numbers are not invented locally.
+          if (thread._serverPostId) return;
           if (me && (thread.author || '').toLowerCase() === me) return;
           const growth = ensureServerGrowth(cat, thread);
           growth.dv = (Number(growth.dv) || 0) + 1 + Math.floor(Math.random() * 3);
@@ -5593,13 +5616,6 @@
         ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
         showToast('User ID copied: ' + name);
       });
-    }
-
-    function closeUserMenu() {
-      const badge = document.getElementById('user-badge');
-      const menu = document.getElementById('user-menu');
-      if (badge) badge.classList.remove('open');
-      if (menu) menu.classList.remove('open');
     }
 
     // Close user menu and search suggestions when clicking outside
@@ -6847,11 +6863,112 @@
       };
     }
 
-    // Posts deleted locally whose server copy still needs removing.
-    let pendingDeletes = [];
+    // Posts deleted locally whose server copy still needs removing (persisted so
+    // a restart does not lose the pending delete).
+    const DC_DELETES_KEY = 'dc_pending_deletes_v1';
+    let pendingDeletes = (function () {
+      try { return JSON.parse(localStorage.getItem(DC_DELETES_KEY) || '[]') || []; } catch (e) { return []; }
+    })();
+    function persistDeletes() {
+      try { localStorage.setItem(DC_DELETES_KEY, JSON.stringify(pendingDeletes)); } catch (e) {}
+    }
     function queueServerDelete(serverId) {
       if (!serverId) return;
-      if (!pendingDeletes.includes(serverId)) pendingDeletes.push(serverId);
+      if (!pendingDeletes.includes(serverId)) { pendingDeletes.push(serverId); persistDeletes(); }
+    }
+
+    // ---- Likes ----
+    const DC_LIKES_KEY = 'dc_likes_v1';
+
+    function likedMap() {
+      try { return JSON.parse(localStorage.getItem(DC_LIKES_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveLikedMap(map) {
+      try { localStorage.setItem(DC_LIKES_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    // ---- Views ----
+    const DC_VIEWED_KEY = 'dc_viewed_v1';
+    function viewedSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(DC_VIEWED_KEY) || '[]') || []); } catch (e) { return new Set(); }
+    }
+    function countServerView(thread) {
+      const id = thread && thread._serverPostId;
+      if (!id) return;
+      const seen = viewedSet();
+      if (seen.has(id)) return;
+      seen.add(id);
+      try { localStorage.setItem(DC_VIEWED_KEY, JSON.stringify(Array.from(seen).slice(-500))); } catch (e) {}
+      thread.views = String((Number(thread.views) || 0) + 1);
+      apiRequest('/v1/posts/' + encodeURIComponent(id) + '/view', { method: 'POST', auth: false })
+        .then(res => {
+          if (res && typeof res.views === 'number') thread.views = String(res.views);
+        }).catch(() => {});
+    }
+    /** Server id for a like, or "" when the post only exists on this device. */
+    function likeTargetRef(thread) {
+      if (!thread) return '';
+      if (thread._serverPostId) return thread._serverPostId;
+      if (thread._serverContent) return '';
+      return String(thread.id || '');
+    }
+    function isLiked(category, thread) {
+      const ref = likeTargetRef(thread);
+      if (!ref) return false;
+      return !!likedMap()[ref];
+    }
+
+    function togglePostLike(category, threadId) {
+      if (!requireIdentity()) return;
+      const found = findThreadById(threadId);
+      if (!found) return;
+      const { thread } = found;
+      if ((thread.author || '').toLowerCase() === authorName().toLowerCase()) {
+        showToast("You can't like your own post.", true);
+        return;
+      }
+      const ref = likeTargetRef(thread);
+      const map = likedMap();
+      const nowLiked = !map[ref];
+
+      // Optimistic UI.
+      if (nowLiked) { map[ref] = Date.now(); thread.likes = (Number(thread.likes) || 0) + 1; }
+      else {
+        delete map[ref];
+        thread.likes = Math.max(0, (Number(thread.likes) || 0) - 1);
+      }
+      saveLikedMap(map);
+      if (nowLiked) userActions.likes += 1;
+      saveState();
+
+      if (nowLiked) {
+        notifyPostEngagement('likes', category, thread, 1, thread.likes);
+        logActivity('like', { postId: threadId, category: category, serverId: thread._serverPostId || null });
+      }
+
+      if (currentPost && currentPost.id === threadId) {
+        const btn = document.getElementById('post-like-btn');
+        if (btn) {
+          btn.classList.toggle('liked', nowLiked);
+          const label = btn.querySelector('span');
+          if (label) label.textContent = nowLiked ? 'Liked' : 'Like this post';
+        }
+        refreshPostStats();
+      }
+      refreshThreadBadges();
+
+      // Push to the backend for posts that live there.
+      if (isSignedIn() && ref) {
+        apiRequest('/v1/posts/' + encodeURIComponent(ref.replace(/^srv_/, '')) + '/like', {
+          method: nowLiked ? 'POST' : 'DELETE'
+        }).then(res => {
+          if (res && typeof res.likes === 'number' && thread._serverContent) {
+            thread.likes = res.likes;
+            refreshPostStats();
+            refreshThreadBadges();
+          }
+        }).catch(() => {});
+      }
     }
 
     let syncInFlight = false;
@@ -6884,6 +7001,7 @@
         // Deletes that the server accepted are done.
         if (payload.deletes && payload.deletes.length) {
           pendingDeletes = pendingDeletes.filter(id => !payload.deletes.includes(id));
+          persistDeletes();
         }
         if (data.user) account.user = data.user;
         if (Array.isArray(data.followingIds)) account.followingIds = data.followingIds;
