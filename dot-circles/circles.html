@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     :root {
       --bg: #fafafa;
@@ -1535,6 +1536,8 @@
     .following-section-title { font-size: 11.5px; font-weight: 700; color: var(--text-3); margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
     .suggested-accounts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
     .following-empty { padding: 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-size: 12.5px; margin: 0 0 18px; }
+    body.following-open .forum-side,
+    body.following-open .forum-rail,
     body.following-open .stats-strip,
     body.following-open #activity-card,
     body.following-open #pinned-post,
@@ -1754,6 +1757,168 @@
       from { transform: translateY(24px); opacity: 0.6; }
       to { transform: none; opacity: 1; }
     }
+
+    /* ====== DESKTOP FORUM LAYOUT (>= 900px browsers only) ======
+       The side and rail wrappers collapse to `display: contents` on phones so
+       the mobile / Android layout order is exactly what it was before. */
+    .forum-side, .forum-rail { display: contents; }
+    .desktop-nav, .desktop-latest { display: none; }
+
+    @media (min-width: 900px) {
+      html:not(.native-app) body { --desk-chrome: 58px; }
+      html:not(.native-app) body:has(.app-banner:not([hidden])) { --desk-chrome: 114px; }
+
+      html:not(.native-app) #forum-view > .page-inner {
+        display: grid;
+        grid-template-columns: 232px minmax(0, 1fr);
+        grid-template-areas: "side main" "rail rail";
+        gap: 22px 24px;
+        align-items: start;
+        max-width: 1320px;
+      }
+      html:not(.native-app) #forum-view > .page-inner > .forum-side {
+        grid-area: side; min-width: 0;
+        display: flex; flex-direction: column; gap: 14px;
+      }
+      html:not(.native-app) #forum-view > .page-inner > .content-grid {
+        grid-area: main; display: block; min-width: 0;
+      }
+      html:not(.native-app) #forum-view > .page-inner > .forum-rail {
+        grid-area: rail; min-width: 0;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px; align-items: start;
+      }
+
+      /* Top bar spans the same width as the content below it */
+      html:not(.native-app) .topbar {
+        padding-left: max(20px, calc((100vw - 1320px) / 2));
+        padding-right: max(20px, calc((100vw - 1320px) / 2));
+        gap: 18px;
+      }
+      html:not(.native-app) .search-wrap { max-width: 640px; }
+      html:not(.native-app) .search-wrap input { height: 38px; font-size: 13.5px; }
+      html:not(.native-app) .compose-btn,
+      html:not(.native-app) .join-btn { height: 36px; padding: 0 14px; font-size: 13px; }
+
+      /* Left column: section nav, live stats, activity, payout rules */
+      html:not(.native-app) .desktop-nav {
+        display: flex; flex-direction: column; gap: 2px;
+        margin: 0; padding: 8px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      }
+      html:not(.native-app) .desktop-nav-item {
+        display: flex; align-items: center; gap: 10px;
+        width: 100%; padding: 9px 11px; border-radius: 9px;
+        font-size: 13.5px; font-weight: 600; color: var(--text-2);
+        text-align: left; transition: background 0.12s, color 0.12s;
+      }
+      html:not(.native-app) .desktop-nav-item i { width: 18px; text-align: center; font-size: 13px; }
+      html:not(.native-app) .desktop-nav-item:hover { background: var(--surface-2); color: var(--text); }
+      html:not(.native-app) .desktop-nav-item.active { background: var(--accent-soft); color: var(--accent); }
+
+      html:not(.native-app) #forum-view .stats-strip {
+        flex-direction: column; align-items: stretch; gap: 8px;
+        margin: 0; padding: 12px 14px;
+      }
+      html:not(.native-app) #forum-view .stats-strip .stat-row { justify-content: space-between; }
+      html:not(.native-app) #forum-view .stats-strip .last-activity {
+        margin: 0; padding-top: 8px; border-top: 1px solid var(--border);
+      }
+
+      html:not(.native-app) #forum-view .activity-card { margin: 0; padding: 14px; }
+      html:not(.native-app) #forum-view .activity-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; margin: 12px 0; }
+      html:not(.native-app) #forum-view .activity-stat strong { font-size: 15px; }
+      html:not(.native-app) #forum-view .activity-cta { height: 36px; }
+
+      html:not(.native-app) #forum-view .pinned-post { margin: 0; padding: 13px 14px; }
+      html:not(.native-app) #forum-view .pinned-rules { gap: 5px; padding-left: 16px; }
+      html:not(.native-app) #forum-view .pinned-rules li { font-size: 12px; }
+
+      /* Right rail cards */
+      html:not(.native-app) #forum-view .followed-creators,
+      html:not(.native-app) #forum-view .trending-now,
+      html:not(.native-app) #forum-view .earning-members {
+        margin: 0; padding: 13px 15px;
+        background: var(--surface);
+      }
+      html:not(.native-app) #forum-view .followed-title { font-size: 13px; }
+      html:not(.native-app) #forum-view .followed-meta { font-size: 11.5px; }
+
+      /* Category directory: compact chips instead of phone-sized tiles */
+      html:not(.native-app) #forum-view .category-grid {
+        grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+        gap: 10px; max-width: none; margin-bottom: 20px;
+      }
+      html:not(.native-app) #forum-view .category-tile {
+        aspect-ratio: auto;
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        column-gap: 10px; row-gap: 1px;
+        align-items: center; justify-items: start;
+        padding: 10px 12px; border-radius: 12px; text-align: left;
+      }
+      html:not(.native-app) #forum-view .category-tile-icon {
+        grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 9px; font-size: 14px;
+      }
+      html:not(.native-app) #forum-view .category-tile-name { font-size: 12.5px; }
+      html:not(.native-app) #forum-view .category-tile-count { font-size: 11px; }
+
+      /* Latest discussions + feed lists as cards */
+      html:not(.native-app) #forum-view .desktop-latest { display: block; }
+      html:not(.native-app) #forum-view .desktop-latest[hidden] { display: none; }
+      html:not(.native-app) .desktop-section-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+        margin: 0 2px 10px;
+      }
+      html:not(.native-app) .desktop-section-head h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+      html:not(.native-app) .desktop-section-head span { font-size: 11.5px; color: var(--text-3); }
+
+      html:not(.native-app) #forum-view .thread-list {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      html:not(.native-app) #forum-view .thread-list:empty { display: none; }
+      html:not(.native-app) #forum-view .thread-item {
+        padding: 13px 16px;
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 4px 12px;
+      }
+      html:not(.native-app) #forum-view .thread-item:first-child { border-top: 0; }
+      html:not(.native-app) #forum-view .thread-avatar { width: 36px; height: 36px; font-size: 13px; }
+      html:not(.native-app) #forum-view .thread-title a { font-size: 14.5px; }
+      html:not(.native-app) #forum-view .last-post { grid-column: 2; }
+
+      html:not(.native-app) #forum-view .category-feed-head { padding: 0 2px 10px; }
+      html:not(.native-app) #forum-view .category-feed-head h2 { font-size: 15px; }
+
+      /* Post, games and tools views: comfortable desktop reading widths */
+      html:not(.native-app) #post-view > .page-inner { max-width: 880px; }
+      html:not(.native-app) #post-view .back-bar { padding-bottom: 14px; }
+      html:not(.native-app) #games-view > .page-inner,
+      html:not(.native-app) #tools-view > .page-inner { max-width: 1040px; }
+
+      /* Following view reads as one centered page, like the phone layout */
+      html:not(.native-app) body.following-open #forum-view > .page-inner { display: block; max-width: 820px; }
+      html:not(.native-app) body.following-open #forum-view .forum-side,
+      html:not(.native-app) body.following-open #forum-view .forum-rail { display: none; }
+    }
+
+    @media (min-width: 1140px) {
+      html:not(.native-app) #forum-view > .page-inner {
+        grid-template-columns: 234px minmax(0, 1fr) 300px;
+        grid-template-areas: "side main rail";
+        gap: 24px;
+      }
+      html:not(.native-app) #forum-view > .page-inner > .forum-rail {
+        display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+        position: sticky; top: calc(var(--desk-chrome, 58px) + 18px);
+        max-height: calc(100vh - var(--desk-chrome, 58px) - 36px);
+        overflow-y: auto; scrollbar-width: thin;
+      }
+    }
   </style>
   <script>
     // Apply the local theme; this page works in app and browser contexts.
@@ -1843,6 +2008,13 @@
       <!-- ========== MAIN VIEW ========== -->
       <div id="forum-view" class="content-area">
         <div class="page-inner">
+          <aside class="forum-side" aria-label="Your activity">
+            <nav class="desktop-nav" aria-label="Forum sections">
+              <button type="button" class="desktop-nav-item active" data-nav="home" onclick="appTab('home')"><i class="fas fa-house"></i> Home</button>
+              <button type="button" class="desktop-nav-item" data-nav="following" onclick="appTab('following')"><i class="fas fa-user-group"></i> Following</button>
+              <button type="button" class="desktop-nav-item" data-nav="review" onclick="appTab('review')"><i class="fas fa-star"></i> Review</button>
+              <button type="button" class="desktop-nav-item" data-nav="games" onclick="appTab('games')"><i class="fas fa-gamepad"></i> Arcade</button>
+            </nav>
           <div class="stats-strip" aria-label="Forum stats">
             <div class="stat-row"><span>Online now</span><strong id="stat-online">189</strong><span class="live-dot" title="Live"></span></div>
             <div class="last-activity" id="last-activity">
@@ -1891,8 +2063,9 @@
               <li><strong>Posting limit</strong> = 1 ad-free post per day; every extra post requires watching a short rewarded ad. Interactions are unlimited.</li>
             </ul>
           </div>
+          </aside>
 
-
+          <aside class="forum-rail" aria-label="Community highlights">
           <section id="followed-creators" class="followed-creators" aria-label="Your followed creators' posts">
             <div class="followed-head">
               <h3><i class="fas fa-user-group"></i> Your Followed Creator's Posts</h3>
@@ -1927,10 +2100,19 @@
               <span class="earning-amount">$120.00</span>
             </div>
           </section>
+          </aside>
 
           <div class="content-grid">
             <section class="feed-col">
               <div id="category-grid" class="category-grid"></div>
+
+              <section id="desktop-latest" class="desktop-latest" hidden>
+                <div class="desktop-section-head">
+                  <h2>Latest discussions</h2>
+                  <span id="desktop-latest-count"></span>
+                </div>
+                <div class="thread-list" id="desktop-latest-threads"></div>
+              </section>
 
 
               <div id="category-feed" class="category-feed" hidden>
@@ -4052,10 +4234,35 @@
       renderFollowedCreators();
       renderTrendingNow();
       renderActivityCard();
+      renderDesktopLatest();
       if (feedMode === 'following') renderFollowingView();
       else if (feedMode !== 'categories') renderFlat(feedMode);
       else if (selectedCategory) renderCategoryThreads(selectedCategory);
       if (searchTerm) filterThreads(searchTerm);
+    }
+
+    // Desktop browsers get a "Latest discussions" list under the category row
+    // on the home view. It is hidden (and not shown) on phones / in the app.
+    function renderDesktopLatest() {
+      const wrap = document.getElementById('desktop-latest');
+      const list = document.getElementById('desktop-latest-threads');
+      const countEl = document.getElementById('desktop-latest-count');
+      if (!wrap || !list) return;
+      const show = feedMode === 'categories' && !selectedCategory && !searchTerm;
+      wrap.hidden = !show;
+      if (!show) return;
+      const all = collectThreads();
+      const pinned = all.filter(x => x.thread.pinned);
+      const rest = all.filter(x => !x.thread.pinned)
+        .sort((a, b) => timeToMinutes(a.thread.time) - timeToMinutes(b.thread.time));
+      const rows = [...pinned, ...rest];
+      const limit = 30;
+      list.innerHTML = rows.slice(0, limit).map(x => renderThreadItem(x.thread, x.cat, true)).join('');
+      if (countEl) {
+        countEl.textContent = rows.length > limit
+          ? 'Showing latest ' + limit + ' of ' + rows.length
+          : rows.length + (rows.length === 1 ? ' discussion' : ' discussions');
+      }
     }
 
     function renderCategoryGrid() {
@@ -4106,6 +4313,7 @@
       if (grid) grid.hidden = true;
       const empty = document.getElementById('empty-state');
       if (empty) empty.hidden = true;
+      renderDesktopLatest();
       scrollToAnchor(document.getElementById('category-feed'));
     }
 
@@ -4118,6 +4326,7 @@
       if (feed) feed.hidden = true;
       const empty = document.getElementById('empty-state');
       if (empty) empty.hidden = true;
+      renderDesktopLatest();
     }
 
     function collectThreads() {
@@ -4252,12 +4461,17 @@
       if (following) following.hidden = mode !== 'following';
       document.body.classList.toggle('following-open', mode === 'following' && !searchTerm);
       if (mode === 'following') renderFollowingView();
+      renderDesktopLatest();
     }
 
     // Height of the bars pinned to the top of the viewport (header, mobile
     // search) so anchored scrolls do not hide content underneath them.
     function stickyStackHeight() {
       let offset = 0;
+      const banner = document.getElementById('app-banner');
+      if (banner && getComputedStyle(banner).display !== 'none') {
+        offset += banner.getBoundingClientRect().height;
+      }
       const topbar = document.querySelector('.topbar');
       if (topbar) offset += topbar.getBoundingClientRect().height;
 
@@ -4296,6 +4510,7 @@
       const title = document.getElementById('category-feed-title');
       const list = document.getElementById('category-threads');
       document.body.classList.toggle('following-open', feedMode === 'following' && !searchTerm);
+      renderDesktopLatest();
 
       if (!searchTerm) {
         if (feedMode === 'following') {
@@ -4355,6 +4570,7 @@
       if (feed) feed.hidden = true;
       const empty = document.getElementById('empty-state');
       if (empty) empty.hidden = true;
+      renderDesktopLatest();
     }
 
     function renderReply(reply) {
@@ -7539,6 +7755,9 @@
     function setActiveTab(tab) {
       document.querySelectorAll('.app-tabbar .tab-item').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.desktop-nav .desktop-nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === tab);
       });
     }
 
