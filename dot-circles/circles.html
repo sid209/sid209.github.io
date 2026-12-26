@@ -1611,6 +1611,11 @@
       }
       .search-suggestion-item:last-child { border-bottom: none; }
       .search-suggestion-item:hover { background: var(--surface-2); }
+      .search-suggestion-group { padding: 7px 12px 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); background: var(--surface); }
+      .account-result-avatar { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: none; display: block; }
+      .account-result-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+      .account-result .search-suggestion-text { flex: none; font-weight: 650; }
+      .account-result-text .search-suggestion-category { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .search-suggestion-icon { font-size: 14px; color: var(--accent); width: 20px; text-align: center; }
       .search-suggestion-text { flex: 1; font-size: 14px; }
       .search-suggestion-category { font-size: 11px; color: var(--text-3); text-transform: uppercase; }
@@ -6465,12 +6470,17 @@
 
     function showSearchSuggestions(query) {
       const suggestionsEl = document.getElementById('search-suggestions-mobile');
-      if (!suggestionsEl) return;
-      
       const q = (query || '').trim().toLowerCase();
+      if (!suggestionsEl) {
+        refreshAccountResults(query);
+        return;
+      }
+
       if (!q) {
         suggestionsEl.classList.remove('open');
         suggestionsEl.innerHTML = '';
+        accountSearchResults = [];
+        refreshAccountResults('');
         return;
       }
 
@@ -6479,22 +6489,138 @@
         return hay.includes(q);
       }).slice(0, 8);
 
-      if (matches.length === 0) {
-        suggestionsEl.innerHTML = '<div class="search-suggestions-empty">No results for "<span style="font-weight:600">' + escapeHtml(query) + '</span>"</div>';
-        suggestionsEl.classList.add('open');
+      const postsHtml = matches.length
+        ? matches.map(({ cat, thread }) => `
+          <button class="search-suggestion-item" onclick="selectSearchSuggestion('${escapeHtml(cat)}', '${escapeHtml(thread.id)}')" type="button">
+            <i class="fas ${thread.icon || 'fa-comments'} search-suggestion-icon"></i>
+            <div>
+              <div class="search-suggestion-text">${escapeHtml(thread.title)}</div>
+              <span class="search-suggestion-category">${CAT_LABELS[cat] || cat}</span>
+            </div>
+          </button>
+        `).join('')
+        : '';
+
+      paintSuggestions(postsHtml, !matches.length);
+      suggestionsEl.classList.add('open');
+      // People are listed above the posts.
+      refreshAccountResults(query);
+    }
+
+    /** Rebuilds the dropdown: account block first, then the post list. */
+    function paintSuggestions(postsHtml, noPostsYet) {
+      const el = document.getElementById('search-suggestions-mobile');
+      if (!el) return;
+      let html = '';
+      if (accountSearchResults.length) {
+        html += '<div class="search-suggestion-group">Accounts</div>'
+          + accountSearchResults.map(accountResultRow).join('');
+      }
+      if (postsHtml) {
+        html += '<div class="search-suggestion-group">Posts</div>' + postsHtml;
+      }
+      if (!html && noPostsYet) {
+        const q = escapeHtml(searchBoxValue().trim());
+        html += '<div class="search-suggestions-empty">No accounts or posts for "'
+          + '<span style="font-weight:600">' + q + '</span>"</div>';
+      }
+      el.innerHTML = html;
+      if (html) el.classList.add('open');
+    }
+
+    /* ---------------- Account search (registered Dot Circles accounts) ---------------- */
+    let accountSearchResults = [];
+    let accountSearchTimer = null;
+    let accountSearchSeq = 0;
+    const ACCOUNT_SEARCH_MIN = 2;
+
+    function searchBoxValue() {
+      const mob = document.getElementById('search-input-mobile');
+      if (mob && document.activeElement === mob) return mob.value;
+      const desk = document.getElementById('search-input');
+      if (desk && desk.value) return desk.value;
+      return (mob && mob.value) || (desk && desk.value) || '';
+    }
+
+    /** Creators already present in the local feed (works offline / as a guest). */
+    function localAccountMatches(q) {
+      const out = new Map();
+      const me = normalizeAccount(authorName());
+      Object.keys(threads).forEach(cat => (threads[cat] || []).forEach(t => {
+        const handle = String((t && t.author) || '').trim();
+        const n = normalizeAccount(handle);
+        if (!n || n === me || !n.includes(q)) return;
+        const prev = out.get(n);
+        out.set(n, { handle: handle, name: handle, picture: null, posts: (prev ? prev.posts : 0) + 1, local: true });
+      }));
+      return Array.from(out.values()).sort((a, b) => b.posts - a.posts).slice(0, 6);
+    }
+
+    function refreshAccountResults(query) {
+      clearTimeout(accountSearchTimer);
+      const q = normalizeAccount(query);
+      const seq = ++accountSearchSeq;
+
+      if (q.length < ACCOUNT_SEARCH_MIN) {
+        accountSearchResults = [];
+        renderAccountResults();
         return;
       }
 
-      suggestionsEl.innerHTML = matches.map(({ cat, thread }) => `
-        <button class="search-suggestion-item" onclick="selectSearchSuggestion('${escapeHtml(cat)}', '${escapeHtml(thread.id)}')" type="button">
-          <i class="fas ${thread.icon || 'fa-comments'} search-suggestion-icon"></i>
-          <div>
-            <div class="search-suggestion-text">${escapeHtml(thread.title)}</div>
-            <span class="search-suggestion-category">${CAT_LABELS[cat] || cat}</span>
-          </div>
-        </button>
-      `).join('');
-      suggestionsEl.classList.add('open');
+      accountSearchResults = localAccountMatches(q);
+      renderAccountResults();
+
+      accountSearchTimer = setTimeout(async () => {
+        try {
+          const data = await apiRequest('/v1/users?q=' + encodeURIComponent(q) + '&limit=8', { auth: false });
+          if (seq !== accountSearchSeq) return;
+          const me = normalizeAccount(authorName());
+          const remote = (data.users || []).filter(u => normalizeAccount(u.handle) !== me);
+          const seen = new Set(remote.map(u => normalizeAccount(u.handle)));
+          const extras = accountSearchResults.filter(u => u.local && !seen.has(normalizeAccount(u.handle)));
+          accountSearchResults = remote.concat(extras).slice(0, 8);
+          renderAccountResults();
+        } catch (e) {
+          // Offline: the local matches already on screen stay.
+        }
+      }, 220);
+    }
+
+    function accountResultRow(u) {
+      const safe = escapeHtml(u.handle);
+      const label = escapeHtml(u.name && u.name !== u.handle ? u.name : '@' + u.handle);
+      const posts = Number(u.posts) || 0;
+      return `<button class="search-suggestion-item account-result" onclick="selectAccountResult('${safe}')" type="button">
+        <span class="account-result-avatar">${avatarImg(u.handle, 'avatar-img')}</span>
+        <div class="account-result-text">
+          <div class="search-suggestion-text">${label}</div>
+          <span class="search-suggestion-category">@${safe} &middot; ${posts === 1 ? '1 post' : posts + ' posts'}</span>
+        </div>
+      </button>`;
+    }
+
+    function renderAccountResults() {
+      const el = document.getElementById('search-suggestions-mobile');
+      if (!el) return;
+      const q = normalizeAccount(searchBoxValue());
+      if (q.length < ACCOUNT_SEARCH_MIN) accountSearchResults = [];
+
+      // Keep the post rows currently rendered, then repaint the groups.
+      const posts = Array.from(el.querySelectorAll('.search-suggestion-item:not(.account-result)'))
+        .map(b => b.outerHTML).join('');
+      paintSuggestions(posts, !posts);
+    }
+
+    function selectAccountResult(handle) {
+      const mob = document.getElementById('search-input-mobile');
+      const desk = document.getElementById('search-input');
+      if (mob) mob.value = '';
+      if (desk) desk.value = '';
+      const el = document.getElementById('search-suggestions-mobile');
+      if (el) { el.classList.remove('open'); el.innerHTML = ''; }
+      accountSearchResults = [];
+      if (typeof filterThreads === 'function') filterThreads('');
+      openCreatorProfile(handle);
     }
 
     function selectSearchSuggestion(cat, id) {
