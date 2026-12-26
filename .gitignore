@@ -34,3 +34,6 @@ screenshot-issue.png
 
 # Scratch UI dumps
 uishare.xml
+
+# Wrangler local cache
+backend/.wrangler/
