@@ -1,0 +1,83 @@
+{
+  "threads": {
+    "journey": [],
+    "music": [
+      {
+        "id": "u3",
+        "icon": "fa-comment",
+        "title": "Eminem is just bad now",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "views": "129.59439220950483",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "memberOnly": false,
+        "body": "I used to love em songs but now i think the songs are not only bad I think Eminem has lost his ear for good music",
+        "ai": {
+          "summary": "New music post by dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": [],
+        "bonusKarma": 50,
+        "karma": 180
+      }
+    ],
+    "tech": [],
+    "lounge": [],
+    "movies": [
+      {
+        "id": "u1796130292170",
+        "icon": "fa-comment",
+        "title": "Give some horror movies recommend.",
+        "tags": [
+          {
+            "label": "NEW",
+            "cls": "new"
+          }
+        ],
+        "author": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "views": "55.04616892687734",
+        "time": "just now",
+        "comments": 0,
+        "likes": 0,
+        "lastReply": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+        "memberOnly": false,
+        "body": "<p>Give some horror movies recommends for 2026</p>",
+        "bonusKarma": 0,
+        "karma": 55,
+        "activities": [],
+        "approved": true,
+        "requiresApproval": false,
+        "ai": {
+          "summary": "New movies post by dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles.",
+          "reply": "",
+          "flagged": "no"
+        },
+        "replies": []
+      }
+    ],
+    "testers": []
+  },
+  "earningMembers": [
+    {
+      "name": "dev_38f2725e-e362-4690-bc30-ec736100064c.circles",
+      "dailyEarning": 142.5
+    },
+    {
+      "name": "dev_bf07c222-cfc9-490e-bdfb-000c9f6e9bf3.circles",
+      "dailyEarning": 131.25
+    },
+    {
+      "name": "dev_836623cc-cb72-4129-8457-32da8195e771.circles",
+      "dailyEarning": 120
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "users": {
+    "dev_d69397d9-2355-407d-8638-47c754e28f6e.circles": {
+      "username": "dev_d69397d9-2355-407d-8638-47c754e28f6e.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-11-29T11:19:08.800342",
+      "lastActive": "2026-11-29T05:49:10.545Z",
+      "postsCount": 0
+    },
+    "dev_ef1152e6-130d-4083-bfa5-91d9b1302807.circles": {
+      "username": "dev_ef1152e6-130d-4083-bfa5-91d9b1302807.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-11-29T12:57:53.920784",
+      "lastActive": "2026-11-29T07:27:56.789Z",
+      "postsCount": 0
+    },
+    "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles": {
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "karma": 234.64,
+      "revenue": 5.16,
+      "karmaToday": 0,
+      "revenueToday": 5.16,
+      "createdAt": "2026-11-29T23:37:06.162Z",
+      "lastActive": "2026-12-07T12:01:37.918Z",
+      "postsCount": 2
+    },
+    "dev_90ccd731-87e5-4092-8503-e13ef8e237ec.circles": {
+      "username": "dev_90ccd731-87e5-4092-8503-e13ef8e237ec.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-11-30T07:45:17.756998",
+      "lastActive": "2026-11-30T02:15:19.014Z",
+      "postsCount": 0
+    },
+    "dev_297e984a-c01a-42ce-8bcf-e98f8f02981b.circles": {
+      "username": "dev_297e984a-c01a-42ce-8bcf-e98f8f02981b.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-11-30T08:16:51.526072",
+      "lastActive": "2026-11-30T02:46:54.830Z",
+      "postsCount": 0
+    },
+    "dev_9e41cdee-38f6-44b0-a09d-f6ff01e0d3f8.circles": {
+      "username": "dev_9e41cdee-38f6-44b0-a09d-f6ff01e0d3f8.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-11-30T22:13:08.468",
+      "lastActive": "2026-12-01T06:13:13.484Z",
+      "postsCount": 0
+    },
+    "dev_e5e58d1b-2dce-4394-8c3f-1b85f4e51605.circles": {
+      "username": "dev_e5e58d1b-2dce-4394-8c3f-1b85f4e51605.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-11-30T22:39:19.974",
+      "lastActive": "2026-12-01T06:39:22.981Z",
+      "postsCount": 0
+    },
+    "dev_39e83adb-4268-46c3-b403-9951ac528b15.circles": {
+      "username": "dev_39e83adb-4268-46c3-b403-9951ac528b15.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-12-01T14:28:58.092936",
+      "lastActive": "2026-12-03T12:02:39.757Z",
+      "postsCount": 0
+    },
+    "dev_4886f0e3-a41b-4d95-8f63-94a2540ccf74.circles": {
+      "username": "dev_4886f0e3-a41b-4d95-8f63-94a2540ccf74.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-12-01T07:58:02.707",
+      "lastActive": "2026-12-01T15:58:06.054Z",
+      "postsCount": 0
+    },
+    "dev_bac6b221-3e19-4cdb-a29f-fa27508a555b.circles": {
+      "username": "dev_bac6b221-3e19-4cdb-a29f-fa27508a555b.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-12-01T07:58:23.169",
+      "lastActive": "2026-12-01T15:58:25.490Z",
+      "postsCount": 0
+    },
+    "dev_e0cc68dc-5126-4b2f-89c5-2a062e4a1c4a.circles": {
+      "username": "dev_e0cc68dc-5126-4b2f-89c5-2a062e4a1c4a.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-12-01T08:28:00.925",
+      "lastActive": "2026-12-01T16:28:04.329Z",
+      "postsCount": 0
+    },
+    "dev_e35070ea-4df1-40ec-902e-2698f0e99ef9.circles": {
+      "username": "dev_e35070ea-4df1-40ec-902e-2698f0e99ef9.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-12-01T08:34:18.338",
+      "lastActive": "2026-12-01T16:34:25.338Z",
+      "postsCount": 0
+    },
+    "dev_67eab289-51e4-4015-b852-e74bb7694f44.circles": {
+      "username": "dev_67eab289-51e4-4015-b852-e74bb7694f44.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-12-02T07:41:22.900",
+      "lastActive": "2026-12-01T18:41:25.379Z",
+      "postsCount": 0
+    },
+    "dev_f0804e99-940a-40a6-9691-9542ac161932.circles": {
+      "username": "dev_f0804e99-940a-40a6-9691-9542ac161932.circles",
+      "karma": 0,
+      "revenue": 0,
+      "karmaToday": 0,
+      "revenueToday": 0,
+      "createdAt": "2026-12-04T12:48:54.612712",
+      "lastActive": "2026-12-05T14:48:03.078Z",
+      "postsCount": 0
+    }
+  },
+  "activities": [
+    {
+      "id": "u2",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post_deleted",
+      "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-29T11:31:54.446033"
+    },
+    {
+      "id": "u3",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post_deleted",
+      "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-29T23:42:58.757789"
+    },
+    {
+      "id": "u4",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post_deleted",
+      "details": "{\"id\":\"u2\",\"category\":\"journey\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T12:19:21.754241"
+    },
+    {
+      "id": "u5",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "reply_posted",
+      "details": "{\"postId\":\"karma-booster\",\"category\":\"testers\",\"self\":false}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T14:09:07.314337"
+    },
+    {
+      "id": "u6",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "booster_claimed",
+      "details": "{\"reward\":50}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T14:09:07.327494"
+    },
+    {
+      "id": "u7",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post_shared",
+      "details": "{\"id\":\"karma-booster\",\"category\":\"testers\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T14:24:57.703702"
+    },
+    {
+      "id": "u8",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "report",
+      "details": "{}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T23:12:02.952529"
+    },
+    {
+      "id": "u1",
+      "username": "dev_9e41cdee-38f6-44b0-a09d-f6ff01e0d3f8.circles",
+      "type": "user_created",
+      "details": "{}",
+      "karmaDelta": 0,
+      "createdAt": "2026-11-30T22:13:08.507"
+    },
+    {
+      "id": "a12",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post",
+      "details": "Post: Give some horror movies recommend.",
+      "karmaDelta": 0,
+      "createdAt": "2026-12-04T02:35:06.659Z"
+    },
+    {
+      "id": "a13",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post",
+      "details": "Approved: Give some horror movies recommend.",
+      "karmaDelta": 0,
+      "createdAt": "2026-12-04T05:50:36.643Z"
+    },
+    {
+      "id": "a14",
+      "username": "dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles",
+      "type": "post",
+      "details": "Approved: Give some horror movies recommend.",
+      "karmaDelta": 0,
+      "createdAt": "2026-12-04T05:50:44.357Z"
+    },
+    {
+      "id": "u9",
+      "username": "dev_f0804e99-940a-40a6-9691-9542ac161932.circles",
+      "type": "account_recovered",
+      "details": "{\"username\":\"dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-12-05T08:20:37.088477"
+    },
+    {
+      "id": "u10",
+      "username": "dev_f0804e99-940a-40a6-9691-9542ac161932.circles",
+      "type": "account_recovered",
+      "details": "{\"username\":\"dev_d8c5d30c-5e06-4a91-a0cd-4842c97c6f7c.circles\"}",
+      "karmaDelta": 0,
+      "createdAt": "2026-12-05T12:37:14.005022"
+    }
+  ]
+}
