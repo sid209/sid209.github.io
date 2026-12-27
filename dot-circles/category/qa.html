@@ -2059,7 +2059,7 @@
               <span class="pinned-title">Karma, Revenue &amp; Payout Information</span>
             </div>
             <ul class="pinned-rules">
-              <li><strong>Karma</strong> = Views + Likes + Engagement + the time they spend on the Dot Circles forum (reputation). <strong>Revenue</strong> will be calculated from that, and the revenue data is sent to the server for the users.</li>
+              <li><strong>Karma</strong> = Views + Likes + Engagement + the time they spend on the Dot Circles forum (reputation). <strong>Revenue</strong> will be calculated from that.</li>
               <li><strong>Posting limit</strong> = 1 ad-free post per day; every extra post requires watching a short rewarded ad. Interactions are unlimited.</li>
             </ul>
           </div>
@@ -4271,7 +4271,7 @@
       if (!grid) return;
       grid.innerHTML = ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions', 'games'].map(cat => {
         const isGames = cat === 'games';
-        const click = isGames ? 'showGamesView()' : `window.location.href='category/${cat}.html'`;
+        const click = isGames ? 'showGamesView()' : `selectCategory('${cat}')`;
         const count = isGames ? '3 games' : `${categoryCounts[cat]} posts`;
         return `
         <button class="category-tile cat-${cat}${selectedCategory === cat ? ' active' : ''}" onclick="${click}">
