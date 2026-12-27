@@ -1918,23 +1918,6 @@
       }
     }
   
-    /* ====== MOBILE CATEGORY DRAWER ====== */
-    .menu-btn { display: none; }
-    .nav-drawer {
-      position: fixed; top: 0; right: 0; left: auto; bottom: 0; width: 260px;
-      background: var(--surface); border-left: 1px solid var(--border);
-      transform: translateX(100%); transition: transform 0.2s ease;
-      z-index: 300; padding: 16px; overflow-y: auto;
-      box-shadow: var(--shadow-md);
-    }
-    .nav-drawer.open { transform: translateX(0); }
-    .nav-drawer-head { font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--text-1); }
-    #drawer-categories button { display: block; width: 100%; text-align: left; padding: 9px 11px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-2); }
-    #drawer-categories button:hover { background: var(--surface-2); color: var(--text); }
-    @media (max-width: 899px) {
-      .menu-btn { display: grid; }
-      .category-grid { display: none; }
-    }
 </style>
   <script>
     // Apply the local theme; this page works in app and browser contexts.
@@ -1967,13 +1950,10 @@
   </div>
   <div class="forum-wrapper" role="main">
     <header class="topbar">
-      <div class="brand" onclick="brandClick()">
+      <div class="brand" onclick="resetFeedFilters(); showForum(); window.scrollTo({ top: 0, behavior: 'smooth' })">
         <span class="brand-mark" aria-hidden="true"><span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span></span>
         <span class="brand-name">Dot Circles</span>
       </div>
-      <button class="icon-btn menu-btn" onclick="toggleNavDrawer()" aria-label="Menu" aria-expanded="false">
-        <i class="fas fa-bars"></i>
-      </button>
       <div class="search-wrap">
         <i class="fas fa-magnifying-glass"></i>
         <input type="search" id="search-input" placeholder="Search posts, people, communities" autocomplete="off" oninput="filterThreads(this.value)" aria-label="Search">
@@ -2017,10 +1997,6 @@
         </div>
     </header>
 
-    <aside class="nav-drawer" id="nav-drawer" aria-label="Categories">
-      <div class="nav-drawer-head">Categories</div>
-      <div id="drawer-categories"></div>
-    </aside>
 
     <div class="mobile-search">
       <i class="fas fa-magnifying-glass"></i>
@@ -4253,7 +4229,6 @@
 
     function renderForum() {
       renderCategoryGrid();
-      populateNavDrawer();
       renderFollowedCreators();
       renderTrendingNow();
       renderActivityCard();
@@ -4288,33 +4263,8 @@
       }
     }
 
-    function toggleNavDrawer() {
-      const drawer = document.getElementById('nav-drawer');
-      if (!drawer) return;
-      drawer.classList.toggle('open');
-      const btn = document.querySelector('.menu-btn');
-      if (btn) btn.setAttribute('aria-expanded', drawer.classList.contains('open') ? 'true' : 'false');
-    }
 
-    function brandClick() {
-      if (window.matchMedia('(max-width: 899px)').matches) {
-        toggleNavDrawer();
-        return;
-      }
-      resetFeedFilters();
-      showForum();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
 
-    function populateNavDrawer() {
-      const box = document.getElementById('drawer-categories');
-      if (!box) return;
-      const cats = ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions', 'games'];
-      box.innerHTML = cats.map(cat => {
-        const click = cat === 'games' ? 'showGamesView()' : `selectCategory('${cat}')`;
-        return `<button type="button" onclick="${click}; toggleNavDrawer()">${CAT_LABELS[cat] || cat}</button>`;
-      }).join('');
-    }
 
     function renderCategoryGrid() {
       const grid = document.getElementById('category-grid');
