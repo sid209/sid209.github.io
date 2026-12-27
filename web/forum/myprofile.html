@@ -2368,7 +2368,29 @@
         <input type="text" class="field-input" id="compose-title" placeholder="Give your conversation a title" maxlength="120" autocomplete="off">
 
         <label class="field-label" for="compose-body">What's on your mind?</label>
-        <textarea class="field-input field-textarea" id="compose-body" placeholder="Write your post... Leave a blank line to start a new paragraph."></textarea>
+        <style>
+        .rich-editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .rich-editor-btn { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-1); cursor: pointer; font-size: 12px; }
+        .rich-editor-btn:hover { background: var(--accent-soft); }
+        .rich-editor { min-height: 180px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; outline: none; cursor: text; line-height: 1.5; }
+        .rich-editor:focus { border-color: var(--accent); }
+        .rich-editor h1 { font-size: 1.5em; margin: 0.6em 0 0.3em; }
+        .rich-editor h2 { font-size: 1.25em; margin: 0.6em 0 0.3em; }
+        .rich-editor h3 { font-size: 1.1em; margin: 0.6em 0 0.3em; }
+        .rich-editor img { max-width: 100%; height: auto; }
+        .rich-editor blockquote { border-left: 3px solid var(--accent); margin: 0.5em 0; padding: 0.2em 0.8em; color: var(--text-3); }
+        </style>
+        <div class="rich-editor-toolbar">
+          <button type="button" class="rich-editor-btn" onclick="richExec('bold')" title="Bold (Ctrl+B)">B</button>
+          <button type="button" class="rich-editor-btn" onclick="richExec('italic')" title="Italic (Ctrl+I)">I</button>
+          <button type="button" class="rich-editor-btn" onclick="richExec('underline')" title="Underline (Ctrl+U)">U</button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h1')" title="Heading 1">H1</button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h2')" title="Heading 2">H2</button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h3')" title="Heading 3">H3</button>
+          <button type="button" class="rich-editor-btn" onclick="richInsertImage()" title="Insert image">🖼</button>
+          <button type="button" class="rich-editor-btn" onclick="richInsertLink()" title="Insert link">🔗</button>
+        </div>
+        <div id="compose-body" class="rich-editor" contenteditable="true" data-placeholder="What's on your mind? Add headings, images, links..."></div>
 
         <p class="compose-limit" id="compose-limit">1 free post left today</p>
         <div class="compose-reward-box" id="compose-reward-box" hidden>
@@ -6241,6 +6263,53 @@
         .join(''));
     }
 
+    function richEditorEl() {
+      const el = document.getElementById('compose-body');
+      return (el && el.isContentEditable) ? el : null;
+    }
+    function richEditorHtml() {
+      const ed = richEditorEl();
+      if (!ed) return '';
+      const html = ed.innerHTML.trim();
+      if (!html) return '';
+      if (!/<[a-z]/i.test(html)) {
+        return bodyToHtml(ed.textContent.trim());
+      }
+      return html;
+    }
+    function richExec(cmd) {
+      const ed = richEditorEl();
+      if (!ed || !ed.focus) return;
+      ed.focus();
+      try { document.execCommand(cmd, false, null); } catch (e) {}
+    }
+    function richHeading(tag) {
+      const ed = richEditorEl();
+      if (!ed || !ed.focus) return;
+      ed.focus();
+      try { document.execCommand('formatBlock', false, tag); } catch (e) {}
+    }
+    function richInsertImage() {
+      const url = prompt('Image URL:', 'https://');
+      if (!url) return;
+      const ed = richEditorEl();
+      if (!ed) return;
+      ed.focus();
+      document.execCommand('insertHTML', false, '<img src="' + url.replace(/"/g, '&quot;') + '" alt="" style="max-width:100%;">');
+    }
+    function richInsertLink() {
+      const url = prompt('Link URL:', 'https://');
+      if (!url) return;
+      const ed = richEditorEl();
+      if (!ed) return;
+      ed.focus();
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        try { document.execCommand('createLink', false, url); } catch (e) {}
+      } else {
+        try { document.execCommand('insertHTML', false, '<a href="' + url + '" target="_blank">' + url + '</a>'); } catch (e) {}
+      }
+    }
     function submitCompose() {
       if (!requireIdentity()) return;
       if (postsLeftToday() <= 0) {
@@ -6250,14 +6319,15 @@
       const circleEl = document.getElementById('compose-circle');
       const titleEl  = document.getElementById('compose-title');
       const bodyEl   = document.getElementById('compose-body');
+      const bodyIsRich = !!(bodyEl && bodyEl.isContentEditable);
 
       const circle = circleEl.value;
       const title  = titleEl.value.trim();
-      const body   = bodyEl.value.trim();
+      const body   = bodyIsRich ? richEditorHtml() : bodyEl.value.trim();
 
       let ok = true;
       if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(() => titleEl.style.borderColor = '', 800); ok = false; }
-      if (!body)  { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
+      if (bodyIsRich ? !bodyEl.textContent.trim() : !body)  { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
       if (!ok) { showToast('Add a title and some content to post', true); return; }
 
       const iconMap = CATEGORY_ICONS;
@@ -6274,7 +6344,7 @@
         likes: 0,
         lastReply: authorName(),
         memberOnly: false,
-        body: bodyToHtml(body),
+        body: bodyIsRich ? body : bodyToHtml(body),
         replies: [],
         createdAt: Date.now(),
         karma: 0,
@@ -6292,7 +6362,7 @@
       updateStatDisplay('posts', liveStats.posts);
 
       titleEl.value = '';
-      bodyEl.value = '';
+      if (bodyIsRich) { bodyEl.innerHTML = ''; } else { bodyEl.value = ''; }
 
       closeComposeModal();
       renderForum();
