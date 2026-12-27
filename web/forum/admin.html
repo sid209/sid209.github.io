@@ -69,6 +69,7 @@
   .badge.open { background: rgba(245,158,11,.16); color: var(--amber); }
   .badge.actioned { background: rgba(34,197,94,.14); color: var(--green); }
   .badge.dismissed { background: rgba(163,169,182,.14); color: var(--text-2); }
+  .badge.under_review { background: rgba(245,158,11,.16); color: var(--amber); }
   .reason { font-weight: 600; }
   .meta { font-size: 12px; color: var(--text-3); font-family: var(--mono); }
   .post-title { font-weight: 650; margin: 8px 0 4px; }
@@ -140,6 +141,9 @@
 
     <div id="reports"></div>
     <div id="empty" class="empty hidden">Nothing here.</div>
+    <h2 style="margin:22px 0 10px;font-size:14px;">Pending approval</h2>
+    <div id="pending"></div>
+    <div id="pending-empty" class="empty hidden">Nothing pending.</div>
     <p id="load-error" class="error hidden"></p>
   </section>
 </main>
@@ -220,6 +224,7 @@
       const data = await api('/v1/admin/reports?status=' + encodeURIComponent(status) + '&limit=100');
       showConsole();
       render(data.reports || []);
+      loadPending();
     } catch (e) {
       if (e.status === 401) {
         signOutAdmin();
@@ -282,6 +287,48 @@
     try {
       await api('/v1/admin/reports/' + encodeURIComponent(id), { method: 'POST', body: { action } });
       toast(action === 'remove-post' ? 'Post removed' : action === 'dismiss' ? 'Report dismissed' : 'Report reopened');
+      refresh();
+    } catch (e) {
+      toast('Action failed: ' + e.message, true);
+    }
+  }
+
+  async function loadPending() {
+    try {
+      const data = await api('/v1/admin/pending');
+      const items = (data.posts || []).concat(data.replies || []);
+      $('pending').innerHTML = items.map(item => {
+        const label = item.kind === 'post'
+          ? `<div class="post-title">${esc(item.title || '(untitled)')}</div>`
+          : `<div class="post-title">Reply on post ${esc((item.postId || '').slice(0, 8))}</div>`;
+        const body = item.kind === 'post'
+          ? `<div class="post-body">${esc((item.body || '').slice(0, 400))}</div>`
+          : `<div class="post-body">${esc((item.text || '').slice(0, 400))}</div>`;
+        const meta = `<span class="meta">${esc(item.kind === 'post' ? (item.category || '?') : 'reply')}</span>
+           <span class="meta">by @${esc(item.author ? item.author.handle : 'unknown')}</span>
+           <span class="meta">${esc(ago(item.createdAt))}</span>`;
+        const actions = `
+          <button class="btn-primary btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','approve-simple')">Approve (simple)</button>
+          <button class="btn-ghost btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','approve-monetization')">Approve for monetization</button>
+          <button class="btn-danger btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','reject')">Reject</button>`;
+        return `<article class="report">
+          <div class="report-head">
+            <span class="badge under_review">under_review</span>
+            ${meta}
+          </div>
+          ${label}
+          ${body}
+          <div class="actions">${actions}</div>
+        </article>`;
+      }).join('');
+      $('pending-empty').classList.toggle('hidden', items.length > 0);
+    } catch (e) {}
+  }
+
+  async function actPending(id, kind, action) {
+    try {
+      await api('/v1/admin/' + (kind === 'post' ? 'posts' : 'replies') + '/' + encodeURIComponent(id) + '/action', { method: 'POST', body: { action } });
+      toast('Updated');
       refresh();
     } catch (e) {
       toast('Action failed: ' + e.message, true);

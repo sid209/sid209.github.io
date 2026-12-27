@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS posts (
   created_at    INTEGER NOT NULL,
   updated_at    INTEGER NOT NULL,
   deleted_at    INTEGER,
-  views         INTEGER NOT NULL DEFAULT 0
+  views         INTEGER NOT NULL DEFAULT 0,
+  status        TEXT NOT NULL DEFAULT 'approved',
+  approval_mode TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_posts_user_client ON posts(user_id, client_id) WHERE client_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_posts_created ON posts(deleted_at, created_at DESC);
@@ -43,7 +45,9 @@ CREATE TABLE IF NOT EXISTS replies (
   user_id       TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   client_id     TEXT,
   text          TEXT NOT NULL,
-  created_at    INTEGER NOT NULL
+  created_at    INTEGER NOT NULL,
+  status        TEXT NOT NULL DEFAULT 'approved',
+  approval_mode TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_replies_user_client ON replies(user_id, client_id) WHERE client_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_replies_post ON replies(post_id, created_at);

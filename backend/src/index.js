@@ -253,7 +253,7 @@ function publicUser(u) {
 
 async function feedPosts(env, { limit = 30, before = 0, authorId = null } = {}) {
   const params = [];
-  let where = 'p.deleted_at IS NULL';
+  let where = "p.deleted_at IS NULL AND p.status = 'approved'";
   if (before) {
     where += ' AND p.created_at < ?';
     params.push(before);
@@ -266,7 +266,7 @@ async function feedPosts(env, { limit = 30, before = 0, authorId = null } = {}) 
     `SELECT p.id, p.client_id, p.category, p.title, p.body, p.created_at, p.views,
             u.id AS author_id, u.handle AS author, u.name AS author_name, u.picture AS author_picture,
             (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likes,
-            (SELECT COUNT(*) FROM replies r WHERE r.post_id = p.id) AS replies
+            (SELECT COUNT(*) FROM replies r WHERE r.post_id = p.id AND r.status = 'approved') AS replies
        FROM posts p JOIN users u ON u.id = p.user_id
       WHERE ${where}
       ORDER BY p.created_at DESC
@@ -296,6 +296,67 @@ async function enforceRateLimit(env, userId, action, maxPerWindow = 20, windowMs
     + 'ON CONFLICT(key) DO UPDATE SET count = count + 1, window_start = excluded.window_start'
   ).bind(key, now, count).run();
   if (count > maxPerWindow) throw new Error('rate_limited');
+}
+
+
+/* ---------------- admin: post/reply approval ---------------- */
+
+async function handleAdminPending(request, env) {
+  const postRows = await env.DB.prepare(
+    `SELECT p.id, p.category, p.title, p.body, p.created_at,
+            u.id AS author_id, u.handle AS author, u.name AS author_name
+       FROM posts p JOIN users u ON u.id = p.user_id
+      WHERE p.status = 'under_review' AND p.deleted_at IS NULL
+      ORDER BY p.created_at DESC`
+  ).all();
+  const replyRows = await env.DB.prepare(
+    `SELECT r.id, r.text, r.created_at, r.post_id,
+            u.id AS author_id, u.handle AS author, u.name AS author_name
+       FROM replies r JOIN users u ON u.id = r.user_id
+      WHERE r.status = 'under_review'
+      ORDER BY r.created_at DESC`
+  ).all();
+  return json({
+    posts: (postRows.results || []).map(r => ({
+      kind: 'post', id: r.id, category: r.category, title: r.title, body: r.body,
+      createdAt: r.created_at,
+      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author }
+    })),
+    replies: (replyRows.results || []).map(r => ({
+      kind: 'reply', id: r.id, text: r.text, createdAt: r.created_at, postId: r.post_id,
+      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author }
+    }))
+  });
+}
+
+async function handleAdminItemAction(request, env, id, kind) {
+  const body = await readJson(request);
+  const action = String(body.action || '');
+  const table = kind === 'post' ? 'posts' : 'replies';
+  const row = await env.DB.prepare(`SELECT id FROM ${table} WHERE id = ? AND status = 'under_review'`).bind(id).first();
+  if (!row) return json({ error: 'not_pending' }, 404);
+  if (action === 'approve-simple') {
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = NULL WHERE id = ?').bind('approved', id).run();
+    if (kind === 'post') {
+      await env.DB.prepare("UPDATE replies SET status = 'approved' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+    }
+    return json({ ok: true, id, status: 'approved', approvalMode: null });
+  }
+  if (action === 'approve-monetization') {
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('approved', 'monetization', id).run();
+    if (kind === 'post') {
+      await env.DB.prepare("UPDATE replies SET status = 'approved', approval_mode = 'monetization' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+    }
+    return json({ ok: true, id, status: 'approved', approvalMode: 'monetization' });
+  }
+  if (action === 'reject') {
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ? WHERE id = ?').bind('rejected', id).run();
+    if (kind === 'post') {
+      await env.DB.prepare("UPDATE replies SET status = 'rejected' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+    }
+    return json({ ok: true, id, status: 'rejected' });
+  }
+  return json({ error: 'unknown_action' }, 400);
 }
 
 /* ---------------- route handlers ---------------- */
@@ -334,8 +395,8 @@ async function handleMe(request, env) {
   if (!me) return json({ error: 'unauthorized' }, 401);
   const counts = await env.DB.prepare(
     `SELECT
-       (SELECT COUNT(*) FROM posts WHERE user_id = ? AND deleted_at IS NULL) AS posts,
-       (SELECT COUNT(*) FROM replies WHERE user_id = ?) AS replies,
+       (SELECT COUNT(*) FROM posts WHERE user_id = ? AND deleted_at IS NULL AND status = 'approved') AS posts,
+       (SELECT COUNT(*) FROM replies WHERE user_id = ? AND status = 'approved') AS replies,
        (SELECT COUNT(*) FROM follows WHERE follower_id = ?) AS following,
        (SELECT COUNT(*) FROM follows WHERE creator_id = ?) AS followers`
   ).bind(me.id, me.id, me.id, me.id).first();
@@ -372,7 +433,7 @@ async function handleUserSearch(request, env, url) {
   const prefix = `${q}%`;
   const rows = await env.DB.prepare(
     `SELECT u.handle, u.name, u.picture,
-            (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.id AND p.deleted_at IS NULL) AS posts
+            (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.id AND p.deleted_at IS NULL AND p.status = 'approved') AS posts
        FROM users u
       WHERE u.handle LIKE ? OR LOWER(COALESCE(u.name, '')) LIKE ?
       ORDER BY (u.handle = ?) DESC, (u.handle LIKE ?) DESC, posts DESC, u.handle ASC
@@ -420,9 +481,9 @@ async function handleCreatePost(request, env) {
   }
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    'INSERT INTO posts (id, user_id, client_id, category, title, body, created_at, updated_at, views) VALUES (?,?,?,?,?,?,?,?,0)'
-  ).bind(id, me.id, clientId, category, title, text, now, now).run();
-  return json({ id, createdAt: now });
+    'INSERT INTO posts (id, user_id, client_id, category, title, body, created_at, updated_at, views, status, approval_mode) VALUES (?,?,?,?,?,?,?,?,0,?,?)'
+  ).bind(id, me.id, clientId, category, title, text, now, now, 'under_review', null).run();
+  return json({ id, createdAt: now, status: 'under_review' });
 }
 
 async function handleDeletePost(request, env, id) {
@@ -436,17 +497,19 @@ async function handleDeletePost(request, env, id) {
 }
 
 async function handleView(request, env, postId) {
-  const row = await env.DB.prepare('UPDATE posts SET views = views + 1 WHERE id = ? AND deleted_at IS NULL RETURNING views')
+  const row = await env.DB.prepare("UPDATE posts SET views = views + 1 WHERE id = ? AND deleted_at IS NULL AND status = 'approved' RETURNING views")
     .bind(postId).first();
   return json({ views: row ? row.views : 0 });
 }
 
 async function handleReplies(request, env, url, postId) {
   if (request.method === 'GET') {
+    const post = await env.DB.prepare('SELECT id FROM posts WHERE id = ? AND status = ?').bind(postId, 'approved').first();
+    if (!post) return json({ replies: [] });
     const rows = await env.DB.prepare(
       `SELECT r.id, r.text, r.created_at, u.id AS author_id, u.handle AS author, u.name AS author_name
          FROM replies r JOIN users u ON u.id = r.user_id
-        WHERE r.post_id = ? ORDER BY r.created_at ASC LIMIT 500`
+        WHERE r.post_id = ? AND r.status = 'approved' ORDER BY r.created_at ASC LIMIT 500`
     ).bind(postId).all();
     return json({
       replies: (rows.results || []).map(r => ({
@@ -460,7 +523,7 @@ async function handleReplies(request, env, url, postId) {
   const body = await readJson(request);
   const text = String(body.text || '').trim().slice(0, 4000);
   if (!text) return json({ error: 'text_required' }, 400);
-  const post = await env.DB.prepare('SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL').bind(postId).first();
+  const post = await env.DB.prepare('SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL AND status = ?').bind(postId, 'approved').first();
   if (!post) return json({ error: 'not_found' }, 404);
   const clientId = body.clientId ? String(body.clientId).slice(0, 80) : null;
   if (clientId) {
@@ -469,9 +532,9 @@ async function handleReplies(request, env, url, postId) {
   }
   const id = crypto.randomUUID();
   const now = nowMs();
-  await env.DB.prepare('INSERT INTO replies (id, post_id, user_id, client_id, text, created_at) VALUES (?,?,?,?,?,?)')
-    .bind(id, postId, me.id, clientId, text, now).run();
-  return json({ id, createdAt: now });
+  await env.DB.prepare('INSERT INTO replies (id, post_id, user_id, client_id, text, created_at, status, approval_mode) VALUES (?,?,?,?,?,?,?,?)')
+    .bind(id, postId, me.id, clientId, text, now, 'under_review', null).run();
+  return json({ id, createdAt: now, status: 'under_review' });
 }
 
 async function handleLike(request, env, postId) {
@@ -654,10 +717,12 @@ async function handleSync(request, env) {
     if (!clientId) continue;
     const dup = await env.DB.prepare('SELECT id FROM posts WHERE user_id = ? AND client_id = ?').bind(me.id, clientId).first();
     if (dup) continue;
+    const pStatus = p.status === 'under_review' ? 'under_review' : 'approved';
+    const pMode = p.approval_mode || null;
     await env.DB.prepare(
-      'INSERT INTO posts (id, user_id, client_id, category, title, body, created_at, updated_at, views) VALUES (?,?,?,?,?,?,?,?,0)'
+      'INSERT INTO posts (id, user_id, client_id, category, title, body, created_at, updated_at, views, status, approval_mode) VALUES (?,?,?,?,?,?,?,?,0,?,?)'
     ).bind(crypto.randomUUID(), me.id, clientId, cleanHandle(p.category) || 'lounge', title, text,
-      Number(p.createdAt) || now, Number(p.createdAt) || now).run();
+      Number(p.createdAt) || now, Number(p.createdAt) || now, pStatus, pMode).run();
     results.posts++;
   }
 
@@ -682,8 +747,10 @@ async function handleSync(request, env) {
       const dup = await env.DB.prepare('SELECT id FROM replies WHERE user_id = ? AND client_id = ?').bind(me.id, clientId).first();
       if (dup) continue;
     }
-    await env.DB.prepare('INSERT INTO replies (id, post_id, user_id, client_id, text, created_at) VALUES (?,?,?,?,?,?)')
-      .bind(crypto.randomUUID(), post.id, me.id, clientId, text, Number(r.createdAt) || now).run();
+    const rStatus = r.status === 'under_review' ? 'under_review' : 'approved';
+    const rMode = r.approval_mode || null;
+    await env.DB.prepare('INSERT INTO replies (id, post_id, user_id, client_id, text, created_at, status, approval_mode) VALUES (?,?,?,?,?,?,?,?)')
+      .bind(crypto.randomUUID(), post.id, me.id, clientId, text, Number(r.createdAt) || now, rStatus, rMode).run();
     results.replies++;
   }
 
@@ -814,6 +881,11 @@ export default {
         if (adminReport && method === 'POST') {
           return send(await handleAdminReportAction(request, env, decodeURIComponent(adminReport[1])));
         }
+        if (path === '/v1/admin/pending' && method === 'GET') return send(await handleAdminPending(request, env));
+        const adminPostAction = /^\/v1\/admin\/posts\/([^/]+)\/action$/.exec(path);
+        if (adminPostAction && method === 'POST') return send(await handleAdminItemAction(request, env, decodeURIComponent(adminPostAction[1]), 'post'));
+        const adminReplyAction = /^\/v1\/admin\/replies\/([^/]+)\/action$/.exec(path);
+        if (adminReplyAction && method === 'POST') return send(await handleAdminItemAction(request, env, decodeURIComponent(adminReplyAction[1]), 'reply'));
         return send(json({ error: 'not_found' }, 404));
       }
 
