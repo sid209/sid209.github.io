@@ -1637,6 +1637,7 @@
         padding: 8px 12px;
         background: var(--bg);
       }
+      body.post-open .mobile-search { display: none; }
       .mobile-search > i { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-3); pointer-events: none; }
       .mobile-search input {
         width: 100%; height: 38px; padding: 0 12px 0 34px;
@@ -2362,6 +2363,7 @@
           <option value="testers_reviews">Testers &amp; Reviews</option>
           <option value="lounge">The Lounge</option>
           <option value="qa">Q&amp;A</option>
+          <option value="competitions">Competitions &amp; Prizes</option>
         </select>
 
         <label class="field-label" for="compose-title">Title</label>
@@ -2414,7 +2416,7 @@
       <div class="modal-header">
         <div>
           <h2><i class="fas fa-envelope"></i> Contact Us</h2>
-          <p>Have questions, feedback or need help? We'd love to hear from you.</p>
+          <p>Have questions, feedback or need help? Notes are saved on this device only — nothing is sent to a server.</p>
         </div>
         <button class="modal-close" onclick="closeContactModal()"><i class="fas fa-times"></i></button>
       </div>
@@ -2607,7 +2609,7 @@
       <div class="modal-header">
         <div>
           <h2><i class="fas fa-flag"></i> Report this post</h2>
-          <p>Reports go to the Dot Circles team for review.</p>
+          <p>Reports are saved on this device; when you are signed in, they are also sent to the Dot Circles team for review.</p>
         </div>
         <button class="modal-close" onclick="closeReportDialog()"><i class="fas fa-times"></i></button>
       </div>
@@ -3092,6 +3094,7 @@
     // ==================== TOOLS VIEW ====================
     function showToolsView() {
       document.getElementById('post-view').style.display = 'none';
+      document.body.classList.remove('post-open');
       document.getElementById('forum-view').style.display = 'none';
       document.getElementById('games-view').style.display = 'none';
       document.body.classList.remove('games-open');
@@ -4294,7 +4297,8 @@
       grid.innerHTML = ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions', 'games'].map(cat => {
         const isGames = cat === 'games';
         const click = isGames ? 'showGamesView()' : `selectCategory('${cat}')`;
-        const count = isGames ? '3 games' : `${categoryCounts[cat]} posts`;
+        const postCount = (threads[cat] || []).filter(t => !isTestPost(t)).length;
+      const count = isGames ? '3 games' : `${postCount} post${postCount === 1 ? '' : 's'}`;
         return `
         <button class="category-tile cat-${cat}${selectedCategory === cat ? ' active' : ''}" onclick="${click}">
           <span class="category-tile-icon"><i class="fas ${CATEGORY_ICONS[cat]}"></i></span>
@@ -4354,7 +4358,7 @@
 
     function collectThreads() {
       const all = [];
-      ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa'].forEach(cat => {
+      ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions'].forEach(cat => {
         threads[cat].forEach(t => {
           if (isTestPost(t)) return;
           if (isBlocked(t.author)) return; // blocked creators are hidden everywhere
@@ -4381,6 +4385,7 @@
 
     function ensureForumView() {
       document.getElementById('post-view').style.display = 'none';
+      document.body.classList.remove('post-open');
       document.getElementById('tools-view').style.display = 'none';
       document.getElementById('games-view').style.display = 'none';
       document.getElementById('forum-view').style.display = 'block';
@@ -4768,6 +4773,7 @@
       document.getElementById('games-view').style.display = 'none';
       document.body.classList.remove('games-open');
       document.getElementById('post-view').style.display = 'block';
+      document.body.classList.add('post-open');
       currentPost = { category, id };
       if (window.innerWidth <= 768 && history.state && history.state.dcView === 'post') {
         // already recorded
@@ -4780,6 +4786,7 @@
 
     function showForum() {
       ensureForumView();
+      document.body.classList.remove('post-open');
       if (!toolsSearchRunning) resetToolReport();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -6016,7 +6023,16 @@
         rewardBox.hidden = left > 0;
         if (left <= 0) {
           const status = document.getElementById('compose-reward-status');
-          if (status && !rewardedPostClaimInProgress) status.textContent = '';
+          const rewardBtn = document.getElementById('compose-reward-btn');
+          const desc = rewardBox.querySelector('p');
+          const hasAds = !!(window.AndroidAds && typeof window.AndroidAds.showRewardedInterstitial === 'function');
+          if (rewardBtn) rewardBtn.hidden = !hasAds;
+          if (desc) desc.textContent = hasAds
+            ? 'Free post used. Every additional post requires watching a short rewarded interstitial ad to unlock 1 post. Reward: unlock 1 in-app post only — no cash, money, or transferable reward. No unlock if you skip or close the ad early.'
+            : 'Free post used. On the website you get 1 free post per day; it resets at midnight. Watch a rewarded ad for extra posts in the Android app.';
+          if (status) status.textContent = hasAds
+            ? (rewardedPostClaimInProgress ? status.textContent : '')
+            : 'Extra posts via rewarded ads are available in the Android app.';
         }
       }
       const submitBtn = document.querySelector('#compose-modal .modal-submit');
@@ -6028,6 +6044,10 @@
     let rewardedPostClaimInProgress = false;
 
     async function claimRewardedExtraPost() {
+      if (!(window.AndroidAds && typeof window.AndroidAds.showRewardedInterstitial === 'function')) {
+        showToast('Extra posts via rewarded ads are available in the Android app. Your 1 free web post resets at midnight.', true);
+        return;
+      }
       if (rewardedPostClaimInProgress || postsLeftToday() > 0) return;
       rewardedPostClaimInProgress = true;
       const btn = document.getElementById('compose-reward-btn');
@@ -7167,6 +7187,7 @@
 
     function showGamesView() {
       document.getElementById('post-view').style.display = 'none';
+      document.body.classList.remove('post-open');
       document.getElementById('tools-view').style.display = 'none';
       document.getElementById('forum-view').style.display = 'none';
       document.getElementById('games-view').style.display = 'block';
