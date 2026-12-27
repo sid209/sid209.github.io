@@ -4271,7 +4271,7 @@
       if (!grid) return;
       grid.innerHTML = ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions', 'games'].map(cat => {
         const isGames = cat === 'games';
-        const click = isGames ? 'showGamesView()' : `selectCategory('${cat}')`;
+        const click = isGames ? 'showGamesView()' : `window.location.href='category/${cat}.html'`;
         const count = isGames ? '3 games' : `${categoryCounts[cat]} posts`;
         return `
         <button class="category-tile cat-${cat}${selectedCategory === cat ? ' active' : ''}" onclick="${click}">
