@@ -10,8 +10,8 @@ android {
         applicationId "com.dotcircles.app"
         minSdk 24
         targetSdk 36
-        versionCode 23
-        versionName "1.12.0"
+        versionCode 24
+        versionName "1.13.0"
 
         // AdMob IDs default to Google's test IDs for development. For a production
         // release, replace them (for example with -PADMOB_APP_ID=ca-app-pub-...).

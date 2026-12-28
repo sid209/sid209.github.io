@@ -4332,20 +4332,6 @@
       try { applyPublishedData(JSON.parse(jsonString)); } catch (e) {}
     };
 
-    // The Home view already has the activity card's New post button; the floating
-    // compose button is only shown inside a category feed or a post view.
-    function syncComposeFab() {
-      const fab = document.querySelector('.compose-fab');
-      if (!fab) return;
-      const forum = document.getElementById('forum-view');
-      const feed = document.getElementById('category-feed');
-      const post = document.getElementById('post-view');
-      const onForum = forum && forum.style.display !== 'none';
-      const inFeed = onForum && feed && !feed.hidden;
-      const inPost = post && post.style.display === 'block';
-      fab.style.display = (inFeed || inPost) ? '' : 'none';
-    }
-
     function renderForum() {
       renderCategoryGrid();
       renderFollowedCreators();
@@ -4356,7 +4342,6 @@
       else if (feedMode !== 'categories') renderFlat(feedMode);
       else if (selectedCategory) renderCategoryThreads(selectedCategory);
       if (searchTerm) filterThreads(searchTerm);
-      syncComposeFab();
     }
 
     // Desktop browsers get a "Latest discussions" list under the category row
@@ -4436,7 +4421,6 @@
       const empty = document.getElementById('empty-state');
       if (empty) empty.hidden = true;
       renderDesktopLatest();
-      syncComposeFab();
       scrollToAnchor(document.getElementById('category-feed'));
     }
 
@@ -4493,7 +4477,6 @@
       } else if (!tab) {
         setActiveTab('home');
       }
-      if (typeof syncComposeFab === 'function') syncComposeFab();
     }
 
     function suggestedAccounts() {
