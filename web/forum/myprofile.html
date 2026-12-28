@@ -2,158 +2,242 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <title>My Profile - Dot Circles</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <style>
-    :root { --bg:#f6f7f9; --surface-1:#ffffff; --surface-2:#f1f2f4; --border:#e4e6ea; --text-1:#161618; --text-2:#3f4146; --text-3:#7a7d84; --accent:#f54e00; --accent-soft:#fff1ea; }
-    [data-theme="dark"] { --bg:#0f0f11; --surface-1:#18181b; --surface-2:#212124; --border:#2c2c31; --text-1:#f4f4f5; --text-2:#c7c8cc; --text-3:#8d9097; --accent:#ff6b2c; --accent-soft:#2a1a12; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text-1); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    .app-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:var(--surface-1); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:5; }
-    .app-header h1 { font-size:16px; margin:0; }
-    .back-button, .profile-button { border:1px solid var(--border); background:var(--surface-2); color:var(--text-1); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; }
-    .main-content { max-width:760px; margin:0 auto; padding:16px; }
-    .posts-section, .payout-section { margin-bottom:24px; }
-    .posts-section h2, .payout-section h2 { font-size:15px; margin:0 0 10px; }
-    .post-item { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; }
-    .post-meta { display:flex; gap:10px; font-size:12px; color:var(--text-3); margin-bottom:6px; }
-    .post-author { font-weight:600; color:var(--text-1); }
-    .post-title { font-size:15px; margin:0 0 6px; }
-    .post-content { font-size:14px; line-height:1.5; color:var(--text-2); }
-    .post-content img { max-width:100%; height:auto; border-radius:8px; }
-    .payout-info { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:14px; font-size:14px; color:var(--text-2); }
-    .app-footer { text-align:center; font-size:12px; color:var(--text-3); padding:20px 16px; }
-    .footer-links { display:flex; gap:14px; justify-content:center; margin-top:6px; }
-    .footer-link { color:var(--accent); text-decoration:none; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <title>My Profile — Dot Circles</title>
+  <meta name="description" content="Your posts, karma and payout details on Dot Circles.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23f54e00'/%3E">
+  <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css">
+  <link rel="stylesheet" href="css/forums.css">
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="header-left">
-        <button class="back-button" onclick="goBack()">
-          <i class="fas fa-arrow-left"></i> Back
-        </button>
+  <div class="forum-wrapper" role="main">
+    <header class="topbar">
+      <button class="back-btn" onclick="goBack()" aria-label="Back">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span></span>
+        <span class="brand-name">My Profile</span>
       </div>
-      <div class="header-center">
-        <h1>My Profile</h1>
-      </div>
-      <div class="header-right">
-        <button class="profile-button" onclick="window.location.href='circles.html'">
-          <i class="fas fa-comments"></i> Forum
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon"></i>
         </button>
       </div>
     </header>
-    
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Your Posts Section -->
-      <section class="posts-section">
-        <h2>Your Posts</h2>
-        <div class="posts-list" id="my-posts-list">
-          <p class="loading-state">Loading your posts...</p>
-        </div>
-      </section>
-      
-      <!-- Payout Info Section -->
-      <section class="payout-section">
-        <h2>My Payout Info</h2>
-        <div class="payout-info" id="payout-info">
-          <p class="info-loading">Loading payout info...</p>
-        </div>
-      </section>
-    </main>
-    
-    <!-- Footer -->
-    <footer class="app-footer">
-      <div class="footer-content">
-        <p>Dot Circles • Conversations, karma and rewards</p>
-        <div class="footer-links">
-          <a href="javascript:history.back()" class="footer-link">Back to Forum</a>
-          <a href="circles.html" class="footer-link">Main Forum</a>
-        </div>
-      </div>
-    </footer>
-  </div>
-  
-  <!-- Scripts -->
-  <script>
-    function timeAgo(ts) {
-      var diff = Date.now() - Number(ts || 0);
-      if (!isFinite(diff) || diff < 0) return 'just now';
-      var d = Math.floor(diff / 86400000);
-      var h = Math.floor((diff % 86400000) / 3600000);
-      var m = Math.floor((diff % 3600000) / 60000);
-      if (d > 0) return d + ' day' + (d > 1 ? 's' : '') + ' ago';
-      if (h > 0) return h + ' hour' + (h > 1 ? 's' : '') + ' ago';
-      if (m > 0) return m + ' minute' + (m > 1 ? 's' : '') + ' ago';
-      return 'just now';
-    }
 
+    <div id="profile-view" class="content-area">
+      <div class="page-inner">
+        <div class="profile-hero">
+          <div class="profile-avatar" id="profile-avatar"><i class="fas fa-user"></i></div>
+          <div class="profile-id">
+            <h1 class="profile-handle" id="profile-handle">@guest</h1>
+            <p class="profile-sub" id="profile-sub">Set a username to start posting and earning.</p>
+          </div>
+          <button class="compose-btn" onclick="renameProfile()"><i class="fas fa-user-edit"></i> <span>Change</span></button>
+        </div>
+
+        <div class="activity-card">
+          <div class="activity-head">
+            <span class="activity-title"><i class="fas fa-user-astronaut"></i> Your activity</span>
+            <span class="activity-streak">Reputation</span>
+          </div>
+          <div class="activity-stats">
+            <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
+            <div class="activity-stat"><strong id="my-responses">0</strong><span>responses</span></div>
+            <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
+            <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
+          </div>
+          <div class="payout-progress" aria-label="Payout progress">
+            <div class="payout-track"><span id="payout-fill"></span></div>
+            <span class="payout-label" id="payout-text">$0.00 of $80 payout</span>
+          </div>
+        </div>
+
+        <section>
+          <h2 class="page-title">Your posts</h2>
+          <div class="thread-list" id="my-posts-list"></div>
+        </section>
+
+        <section>
+          <h2 class="page-title">My payout info</h2>
+          <div class="payout-info" id="payout-info"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <nav class="app-tabbar" aria-label="App navigation">
+    <button class="tab-item" data-tab="home" onclick="window.location.href='circles.html'">
+      <i class="fas fa-house"></i><span>Home</span>
+    </button>
+    <button class="tab-item" data-tab="post" onclick="window.location.href='circles.html#post'">
+      <i class="fas fa-plus"></i><span>Post</span>
+    </button>
+    <button class="tab-item" data-tab="games" onclick="window.location.href='circles.html#games'">
+      <i class="fas fa-gamepad"></i><span>Games</span>
+    </button>
+    <button class="tab-item active" data-tab="profile" onclick="window.location.href='myprofile.html'">
+      <i class="fas fa-user"></i><span>You</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toast-text">Success</span></div>
+
+  <script>
+    var KARMA_WEIGHTS = { views: 1, likes: 5, replies: 10 };
+    var REVENUE_PER_KARMA = 22 / 1000;
+    var PAYOUT_TARGET = 80;
+    var IDENTITY_KEY = 'dotcircles_identity_name';
+    var THEME_KEY = 'dotcircles_theme';
+    var CAT_LABELS = {
+      general: 'General', journey: 'Journeys', tools: 'Verified Tools', coupons: 'Coupons & Trials',
+      testers_reviews: 'Testers & Reviews', lounge: 'Lounge', qa: 'Q & A', competitions: 'Competitions', games: 'Games'
+    };
+    var CATEGORY_ICONS = {
+      general: 'fa-comments', journey: 'fa-seedling', tools: 'fa-screwdriver-wrench', coupons: 'fa-ticket',
+      testers_reviews: 'fa-clipboard-check', lounge: 'fa-mug-hot', qa: 'fa-circle-question',
+      competitions: 'fa-trophy', games: 'fa-dice'
+    };
+
+    function $(id) { return document.getElementById(id); }
     function esc(v) {
       return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
     }
-
-    function identityName() {
-      try { return (localStorage.getItem('dotcircles_identity_name') || '').trim(); } catch (e) { return ''; }
+    function loadJson(key, fallback) {
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function identity() { try { return (localStorage.getItem(IDENTITY_KEY) || '').trim(); } catch (e) { return ''; } }
+    function parseCount(v) {
+      if (typeof v === 'number') return v;
+      var s = String(v == null ? 0 : v).trim().toLowerCase();
+      if (s.slice(-1) === 'k') return parseFloat(s) * 1000;
+      if (s.slice(-1) === 'm') return parseFloat(s) * 1000000;
+      return parseFloat(s) || 0;
+    }
+    function formatViews(v) {
+      var n = parseCount(v);
+      if (n >= 1000) return (n >= 10000 ? Math.round(n / 1000) : (n / 1000).toFixed(1)) + 'k';
+      return Math.round(n).toLocaleString('en-US');
+    }
+    function formatKarma(n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : Math.round(n).toLocaleString('en-US'); }
+    function formatRevenue(n) { return (n > 0 && n < 0.01 ? '$' + n.toFixed(3) : '$' + n.toFixed(2)); }
+    function timeAgo(ts) {
+      var diff = Date.now() - Number(ts || 0);
+      if (!isFinite(diff) || diff < 0) return 'just now';
+      var d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000);
+      if (d > 0) return d + ' day' + (d > 1 ? 's' : '') + ' ago';
+      if (h > 0) return h + ' hour' + (h > 1 ? 's' : '') + ' ago';
+      if (m > 0) return m + ' minute' + (m > 1 ? 's' : '') + ' ago';
+      return 'just now';
+    }
+    function karmaOf(p) {
+      return Math.round(parseCount(p.views) * KARMA_WEIGHTS.views +
+        (Number(p.likes) || 0) * KARMA_WEIGHTS.likes +
+        (Number(p.comments) || 0) * KARMA_WEIGHTS.replies);
     }
 
-    function loadMyPosts() {
-      var list = document.getElementById('my-posts-list');
-      var posts = [];
-      try { posts = JSON.parse(localStorage.getItem('my_local_posts') || '[]'); } catch (e) { posts = []; }
-      if (!Array.isArray(posts) || posts.length === 0) {
-        list.innerHTML = '<div class="payout-info">No posts yet. Use "New post" on the forum to start a conversation.</div>';
+    var toastTimer = null;
+    function showToast(msg) {
+      var t = $('toast');
+      if (!t) return;
+      $('toast-text').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3000);
+    }
+
+    function myPosts() {
+      var all = loadJson('my_local_posts', []);
+      if (!Array.isArray(all)) return [];
+      var me = identity().toLowerCase();
+      return me ? all.filter(function (p) { return String(p.author || '').toLowerCase() === me; }) : all;
+    }
+
+    function renderHeader() {
+      var name = identity();
+      $('profile-handle').textContent = '@' + (name || 'guest');
+      $('profile-sub').textContent = name
+        ? 'Posts, responses and karma earned on Dot Circles.'
+        : 'Set a username to start posting and earning.';
+      $('profile-avatar').innerHTML = name
+        ? '<span>' + esc(name.charAt(0).toUpperCase()) + '</span>'
+        : '<i class="fas fa-user"></i>';
+    }
+
+    function renderStats() {
+      var mine = myPosts();
+      var karma = mine.reduce(function (s, p) { return s + karmaOf(p); }, 0);
+      var replies = mine.reduce(function (s, p) { return s + (Number(p.comments) || 0); }, 0);
+      var earned = karma * REVENUE_PER_KARMA;
+      $('my-posts').textContent = mine.length;
+      $('my-responses').textContent = replies;
+      $('my-karma').textContent = formatKarma(karma);
+      $('my-revenue').textContent = formatRevenue(earned);
+      $('payout-fill').style.width = Math.min(99, earned / PAYOUT_TARGET * 100).toFixed(1) + '%';
+      $('payout-text').textContent = formatRevenue(earned) + ' of $' + PAYOUT_TARGET + ' payout';
+    }
+
+    function renderPosts() {
+      var list = $('my-posts-list');
+      var mine = myPosts();
+      if (!mine.length) {
+        list.innerHTML = '<div class="empty-state">No posts yet. Tap <a class="footer-link" href="circles.html">New post</a> on the forum to start a conversation.</div>';
         return;
       }
-      var me = identityName();
-      if (me) {
-        posts = posts.filter(function (p) { return String(p.author || '').toLowerCase() === me.toLowerCase(); });
-      }
-      if (!posts.length) {
-        list.innerHTML = '<div class="payout-info">No posts yet for this account.</div>';
-        return;
-      }
-      list.innerHTML = posts.map(function (post) {
-        return '<div class="post-item">' +
-          '<div class="post-meta">' +
-            '<span class="post-author">' + esc(post.author || 'Guest') + '</span>' +
-            '<span class="post-date">' + esc(String(post.category || 'general').replace('_', ' ')) + ' \u00b7 ' + timeAgo(post.createdAt) + '</span>' +
+      list.innerHTML = mine.map(function (p) {
+        var cat = CAT_LABELS[p.category] ? p.category : 'general';
+        var css = cat === 'testers_reviews' ? 'testers' : cat;
+        var pinned = false;
+        return '<div class="thread-item" onclick="window.location.href=\'circles.html\'">' +
+          '<div class="thread-avatar"><i class="fas ' + CATEGORY_ICONS[cat] + '"></i></div>' +
+          '<div class="thread-info">' +
+            '<div class="thread-title"><a href="javascript:void(0)">' + esc(p.title || 'Untitled') + '</a></div>' +
+            '<div class="thread-meta">' +
+              '<span class="thread-cat ' + css + '">' + CAT_LABELS[cat] + '</span>' +
+              '<span><i class="fas fa-eye"></i> ' + formatViews(p.views) + ' views</span>' +
+              '<span><i class="fas fa-clock"></i> ' + timeAgo(p.createdAt) + '</span>' +
+            '</div>' +
           '</div>' +
-          '<h3 class="post-title">' + esc(post.title || 'Untitled') + '</h3>' +
-          '<div class="post-content">' + (post.body || '') + '</div>' +
+          '<div class="thread-stats">' +
+            '<span><i class="fas fa-comment"></i> ' + (Number(p.comments) || 0) + '</span>' +
+            '<span class="earnings-badge"><i class="fas fa-star"></i> ' + formatKarma(karmaOf(p)) + '</span>' +
+            '<span class="revenue-badge"><i class="fas fa-dollar-sign"></i> ' + formatRevenue(karmaOf(p) * REVENUE_PER_KARMA) + '</span>' +
+          '</div>' +
         '</div>';
       }).join('');
     }
 
-    function loadPayoutInfo() {
-      var el = document.getElementById('payout-info');
-      var name = identityName().toLowerCase() || 'guest';
-      var raw = null;
-      try { raw = localStorage.getItem('circles_payout_info_v1_' + name); } catch (e) {}
+    function renderPayout() {
+      var el = $('payout-info');
+      var name = identity().toLowerCase() || 'guest';
+      var raw = loadJson('circles_payout_info_v1_' + name, null);
       if (!raw) {
-        el.innerHTML = '<p>No payout info saved on this device yet.</p>' +
-          '<p style="margin-top:8px;"><a class="footer-link" href="circles.html">Add payout info from the forum</a></p>';
+        el.innerHTML = '<p>No payout info saved yet.</p>' +
+          '<p style="margin-top:8px"><a class="footer-link" href="circles.html">Add payout info from the forum</a></p>';
         return;
       }
-      try {
-        var info = JSON.parse(raw);
-        el.innerHTML =
-          (info.email ? '<p><strong>Email:</strong> ' + esc(info.email) + '</p>' : '') +
-          (info.method ? '<p><strong>Method:</strong> ' + esc(info.method) + '</p>' : '') +
-          (info.details ? '<p><strong>Details:</strong> ' + esc(info.details) + '</p>' : '') +
-          (info.notes ? '<p><strong>Notes:</strong> ' + esc(info.notes) + '</p>' : '');
-      } catch (e) {
-        el.innerHTML = '<p>Payout info could not be read.</p>';
-      }
+      el.innerHTML =
+        (raw.email ? '<p><strong>Email:</strong> ' + esc(raw.email) + '</p>' : '') +
+        (raw.method ? '<p><strong>Method:</strong> ' + esc(raw.method) + '</p>' : '') +
+        (raw.details ? '<p><strong>Details:</strong> ' + esc(raw.details) + '</p>' : '') +
+        (raw.notes ? '<p><strong>Notes:</strong> ' + esc(raw.notes) + '</p>' : '');
+    }
+
+    function renderAll() { renderHeader(); renderStats(); renderPosts(); renderPayout(); }
+
+    function renameProfile() {
+      var next = prompt('Choose a username:', identity() || '');
+      if (next == null) return;
+      var clean = next.trim().slice(0, 20);
+      if (!clean) return;
+      try { localStorage.setItem(IDENTITY_KEY, clean); } catch (e) {}
+      renderAll();
+      showToast('Saved @' + clean + '.');
     }
 
     function goBack() {
@@ -161,9 +245,21 @@
       else window.location.href = 'circles.html';
     }
 
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+      $('theme-btn').innerHTML = theme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    }
+    function toggleTheme() {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
-      loadMyPosts();
-      loadPayoutInfo();
+      var saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+      applyTheme(saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      renderAll();
     });
   </script>
 </body>

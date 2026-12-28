@@ -2,344 +2,180 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <meta name="description" content="Dot Circles is a conversation platform where posts earn karma and revenue. Share journeys, tools, coupons and more.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
   <title>Dot Circles · converse — a conversation platform</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23f54e00'/%3E%3C/svg%3E">
-  <style>
-    :root {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-2: #f5f5f5;
-      --border: #e7e7e7;
-      --border-strong: #d8d8d8;
-      --text: #161618;
-      --text-2: #5f5f64;
-      --text-3: #91919a;
-      --accent: #f54e00;
-      --accent-hover: #d94400;
-      --accent-soft: #fff1ea;
-      --accent-border: #ffd2bd;
-      --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
-    }
-    [data-theme="dark"] {
-      --bg: #0c0c0d;
-      --surface: #141416;
-      --surface-2: #1a1a1d;
-      --border: #27272b;
-      --border-strong: #37373d;
-      --text: #f0f0f1;
-      --text-2: #a7a7ad;
-      --text-3: #8a8a93;
-      --accent: #ff6a2b;
-      --accent-hover: #ff8049;
-      --accent-soft: #2b1811;
-      --accent-border: #4a2a1a;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    button { font: inherit; color: inherit; }
-
-    /* ====== HEADER ====== */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 56px;
-      padding: 0 14px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .icon-btn {
-      flex: none;
-      width: 36px;
-      height: 36px;
-      display: grid;
-      place-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text-2);
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
-    }
-    .icon-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
-    .icon-btn svg { width: 16px; height: 16px; display: block; }
-    .brand {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-mark {
-      flex: none;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1.75px solid var(--text);
-      display: grid;
-      place-items: center;
-    }
-    .brand-mark::after {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    .brand-name {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    /* Left-side hamburger menu (category drawer) */
-    .hamburger-toggle {
-      flex: none;
-      width: 36px;
-      height: 36px;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .hamburger-toggle span {
-      display: block;
-      width: 16px;
-      height: 2px;
-      background: var(--text-2);
-      border-radius: 1px;
-    }
-    .hamburger-menu {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 260px;
-      height: 100vh;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      z-index: 100;
-      transform: translateX(-260px);
-      transition: transform 0.3s ease;
-      display: flex;
-      flex-direction: column;
-    }
-    .hamburger-menu.active {
-      transform: translateX(0);
-    }
-    .hamburger-menu .close-menu {
-      display: none;
-      margin: 8px 12px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--text-2);
-      cursor: pointer;
-      font-size: 16px;
-    }
-    .hamburger-menu.active .close-menu {
-      display: inline-block;
-    }
-    .hamburger-menu .menu-item {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .hamburger-menu .menu-item:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* ====== CONTENT ====== */
-    .main-content {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 14px 14px 32px;
-    }
-
-    .section-title {
-      margin: 4px 2px 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-2);
-    }
-    .posts-list { display: flex; flex-direction: column; gap: 10px; }
-    .loading-state {
-      margin: 0;
-      padding: 24px 12px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-3);
-    }
-
-    .empty-state {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px 18px;
-      text-align: center;
-      box-shadow: var(--shadow-sm);
-    }
-    .empty-state-icon {
-      width: 46px;
-      height: 46px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .empty-state-icon svg { width: 20px; height: 20px; display: block; }
-    .empty-state h3 {
-      margin: 0 0 6px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .empty-state p {
-      margin: 0 auto 16px;
-      max-width: 320px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--text-2);
-    }
-    .primary-cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 40px;
-      padding: 0 18px;
-      background: var(--accent);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 650;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .primary-cta:hover { background: var(--accent-hover); }
-    .secondary-link {
-      display: block;
-      margin-top: 10px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-2);
-      text-decoration: none;
-    }
-    .secondary-link:hover { color: var(--accent); }
-
-    .post-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-    .post-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-    .post-author { color: var(--accent); font-weight: 650; font-size: 12.5px; }
-    .post-date { color: var(--text-3); font-size: 11px; }
-    .post-content { color: var(--text); font-size: 13px; line-height: 1.5; word-break: break-word; }
-    .post-content p { margin: 0; }
-
-    .app-footer {
-      padding: 16px 14px 26px;
-      text-align: center;
-    }
-    .app-footer p {
-      margin: 0;
-      font-size: 11.5px;
-      color: var(--text-3);
-    }
-  </style>
+  <meta name="description" content="Dot Circles is a conversation platform where posts earn karma and revenue. Share journeys, tools, coupons and more.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23f54e00'/%3E">
+  <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css">
+  <link rel="stylesheet" href="css/forums.css">
 </head>
 <body>
-  <div class="hamburger-menu" id="hamburger-menu" aria-hidden="true">
-    <div class="menu">
-      <div class="menu-item" onclick="selectCategory('general')">General</div>
-      <div class="menu-item" onclick="selectCategory('journey')">Journey</div>
-      <div class="menu-item" onclick="selectCategory('tools')">Tools</div>
-      <div class="menu-item" onclick="selectCategory('coupons')">Coupons &amp; Trials</div>
-      <div class="menu-item" onclick="selectCategory('testers_reviews')">Testers &amp; Reviews</div>
-      <div class="menu-item" onclick="selectCategory('lounge')">Lounge</div>
-      <div class="menu-item" onclick="selectCategory('qa')">Q&amp;A</div>
-      <div class="menu-item" onclick="selectCategory('competitions')">Competitions &amp; Prizes</div>
-    </div>
-    <button class="close-menu" onclick="closeMenu()">&times;</button>
-  </div>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="app-header">
-      <button type="button" class="icon-btn back-button" onclick="goBack()" aria-label="Go back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <h1 class="brand-name" style="cursor:pointer" onclick="toggleHamburger(this)">Dot Circles</h1>
+  <div class="forum-wrapper" role="main">
+    <!-- ============================== TOP BAR ============================== -->
+    <header class="topbar">
+      <div class="brand" onclick="clearCategorySelection(); showView('forum-view')">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span></span>
+        <span class="brand-name">Dot Circles</span>
       </div>
-      <button type="button" class="icon-btn hamburger-toggle" onclick="toggleHamburger(this)" aria-label="Open menu" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-    <!-- Compose Button -->
-    <button class="compose-btn" onclick="openComposeModal()" aria-label="Start a new conversation">
-      <i class="fas fa-pen-to-square"></i> New post
-    </button>
-
-
+      <div class="search-wrap">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="search" id="search-input" placeholder="Search posts, people, communities" autocomplete="off" oninput="filterThreads(this.value)" aria-label="Search">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn games-topbar-btn" onclick="showGamesView()" aria-label="Arcade" title="Arcade">
+          <i class="fas fa-gamepad"></i>
+        </button>
+        <button class="compose-btn" onclick="openComposeModal()">
+          <i class="fas fa-pen"></i> <span>Post</span>
+        </button>
+        <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button class="user-badge" id="user-badge" onclick="openIdentityPrompt()" title="Account">
+          <span class="user-avatar"><i class="fas fa-user"></i></span>
+          <span class="user-name">@guest</span>
+        </button>
+      </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Posts section -->
-      <section class="posts-section" aria-labelledby="posts-heading">
-        <h2 class="section-title" id="posts-heading">Featured Posts</h2>
-        <div class="posts-list" id="posts-list">
-          <p class="loading-state">Loading posts...</p>
-        </div>
-      </section>
-    </main>
+    <div class="mobile-search">
+      <i class="fas fa-magnifying-glass"></i>
+      <input type="search" id="search-input-mobile" placeholder="Search Dot Circles" autocomplete="off" oninput="syncSearch(this.value)" aria-label="Search">
+    </div>
 
-    
-  <!-- ========== COMPOSE MODAL ========== -->
+    <!-- ============================== FORUM ============================== -->
+    <div id="forum-view" class="content-area">
+      <div class="page-inner">
+        <div class="stats-strip" aria-label="Forum stats">
+          <div class="stat-row"><span>Members</span><strong id="stat-members">28,451</strong></div>
+          <div class="stat-row"><span>Posts</span><strong id="stat-posts">0</strong></div>
+          <div class="stat-row"><span>Online now</span><strong id="stat-online">189</strong><span class="live-dot" title="Live"></span></div>
+          <div class="last-activity"><i class="fas fa-bolt"></i> <span>Activity: just now</span></div>
+        </div>
+
+        <div class="activity-card" id="activity-card">
+          <div class="activity-head">
+            <span class="activity-title"><i class="fas fa-user-astronaut"></i> Your activity</span>
+            <span class="activity-streak">Reputation</span>
+          </div>
+          <div class="activity-stats">
+            <div class="activity-stat"><strong id="my-posts">0</strong><span>posts</span></div>
+            <div class="activity-stat"><strong id="my-responses">0</strong><span>responses</span></div>
+            <div class="activity-stat"><strong id="my-karma">0</strong><span>karma</span></div>
+            <div class="activity-stat activity-revenue"><strong id="my-revenue">$0</strong><span>earned</span></div>
+          </div>
+          <div class="payout-progress" aria-label="Payout progress">
+            <div class="payout-track"><span id="payout-fill"></span></div>
+            <span class="payout-label" id="payout-text">$0.00 of $80 payout</span>
+          </div>
+          <div class="activity-actions">
+            <button class="activity-cta" onclick="openComposeModal()"><i class="fas fa-pen"></i> New post</button>
+            <button class="activity-link" onclick="showMyPosts()">My posts</button>
+            <a class="activity-link" href="myprofile.html"><i class="fas fa-user"></i> My profile</a>
+          </div>
+        </div>
+
+        <div class="pinned-post">
+          <div class="pinned-head">
+            <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+            <span class="pinned-title">Karma &amp; Revenue Information</span>
+          </div>
+          <ul class="pinned-rules">
+            <li><strong>Karma</strong> = Views + Likes + Engagement + the time you spend on the Dot Circles forum (Reputation). <strong>Revenue</strong> will be calculated from that.</li>
+            <li><strong>Payout</strong> is $80 minimum.</li>
+            <li><strong>Posting limit</strong> = 1 free post per day; every extra post requires watching a rewarded ad. Interactions are unlimited.</li>
+          </ul>
+        </div>
+
+        <section>
+          <div id="category-grid" class="category-grid" aria-label="Circles"></div>
+          <div id="category-feed" class="category-feed" hidden>
+            <div class="category-feed-head">
+              <h2 id="category-feed-title"></h2>
+              <button class="category-feed-clear" onclick="clearCategorySelection()">All circles</button>
+            </div>
+            <div class="thread-list" id="category-threads"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================== POST VIEW ============================== -->
+    <div id="post-view" class="content-area" style="display:none">
+      <div class="page-inner">
+        <div class="back-bar">
+          <button class="back-btn" onclick="showView('forum-view')">
+            <i class="fas fa-arrow-left"></i> Back to feed
+          </button>
+          <button class="compose-btn" onclick="openComposeModal()">
+            <i class="fas fa-pen"></i> <span>Post</span>
+          </button>
+        </div>
+        <div class="post-container" id="post-container"></div>
+      </div>
+    </div>
+
+    <!-- ============================== GAMES ============================== -->
+    <div id="games-view" class="content-area" style="display:none">
+      <div class="page-inner">
+        <div class="back-bar">
+          <button class="back-btn" onclick="showView('forum-view')"><i class="fas fa-arrow-left"></i> Back to feed</button>
+        </div>
+        <div class="games-hero">
+          <h1 class="games-title"><i class="fas fa-gamepad"></i> Arcade</h1>
+          <p class="games-sub">Three hand-built browser games. Tap a card to play — no downloads, no sign-ups.</p>
+        </div>
+        <div class="games-grid">
+          <article class="game-card">
+            <div class="game-thumb"><i class="fas fa-ghost"></i></div>
+            <div class="game-card-body">
+              <h2 class="game-card-title">Night Jump</h2>
+              <p class="game-card-desc">Guide a lonely ghost up an endless night sky and chase your best height.</p>
+              <a class="game-play-btn" href="games/night-jump.html"><i class="fas fa-play"></i> Play</a>
+            </div>
+          </article>
+          <article class="game-card">
+            <div class="game-thumb"><i class="fas fa-bomb"></i></div>
+            <div class="game-card-body">
+              <h2 class="game-card-title">Boom Stack</h2>
+              <p class="game-card-desc">Drop and merge neon blocks to clear the stack before you run out of moves.</p>
+              <a class="game-play-btn" href="games/boom-stack.html"><i class="fas fa-play"></i> Play</a>
+            </div>
+          </article>
+          <article class="game-card">
+            <div class="game-thumb"><i class="fas fa-globe"></i></div>
+            <div class="game-card-body">
+              <h2 class="game-card-title">Planet Chaser</h2>
+              <p class="game-card-desc">Drag your fleet through deep space and catch the pulsing red planet.</p>
+              <a class="game-play-btn" href="games/planet-chaser.html"><i class="fas fa-play"></i> Play</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== TAB BAR (app) ============================== -->
+  <nav class="app-tabbar" aria-label="App navigation">
+    <button class="tab-item active" data-tab="home" onclick="clearCategorySelection(); showView('forum-view')">
+      <i class="fas fa-house"></i><span>Home</span>
+    </button>
+    <button class="tab-item" data-tab="search" onclick="document.getElementById('search-input-mobile').focus()">
+      <i class="fas fa-magnifying-glass"></i><span>Search</span>
+    </button>
+    <button class="tab-item tab-primary" data-tab="post" onclick="openComposeModal()" aria-label="New post">
+      <i class="fas fa-plus"></i><span>Post</span>
+    </button>
+    <button class="tab-item" data-tab="games" onclick="showGamesView()">
+      <i class="fas fa-gamepad"></i><span>Games</span>
+    </button>
+    <button class="tab-item" data-tab="profile" onclick="window.location.href='myprofile.html'">
+      <i class="fas fa-user"></i><span>You</span>
+    </button>
+  </nav>
+
+  <!-- ============================== COMPOSE ============================== -->
   <div class="modal-overlay" id="compose-modal" onclick="if(event.target===this) closeComposeModal()">
     <div class="modal">
       <div class="modal-header">
@@ -358,361 +194,37 @@
           <option value="coupons">Coupons, Early Access &amp; Free Trials</option>
           <option value="testers_reviews">Testers &amp; Reviews</option>
           <option value="lounge">The Lounge</option>
-          <option value="qa">Q&amp;A</option>
+          <option value="qa">Q &amp; A</option>
+          <option value="competitions">Competitions &amp; Prizes</option>
         </select>
 
         <label class="field-label" for="compose-title">Title</label>
         <input type="text" class="field-input" id="compose-title" placeholder="Give your conversation a title" maxlength="120" autocomplete="off">
 
         <label class="field-label" for="compose-body">What's on your mind?</label>
-        <style>
-        .rich-editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-        .rich-editor-btn { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-1); cursor: pointer; font-size: 12px; }
-        .rich-editor-btn:hover { background: var(--accent-soft); }
-        .rich-editor { min-height: 180px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; outline: none; cursor: text; line-height: 1.5; }
-        .rich-editor:focus { border-color: var(--accent); }
-        .rich-editor h1 { font-size: 1.5em; margin: 0.6em 0 0.3em; }
-        .rich-editor h2 { font-size: 1.25em; margin: 0.6em 0 0.3em; }
-        .rich-editor h3 { font-size: 1.1em; margin: 0.6em 0 0.3em; }
-        .rich-editor img { max-width: 100%; height: auto; }
-        </style>
-        <div class="rich-editor-toolbar">
-          <button type="button" class="rich-editor-btn" onclick="richExec('bold')" title="Bold">B</button>
-          <button type="button" class="rich-editor-btn" onclick="richExec('italic')" title="Italic"><em>I</em></button>
-          <button type="button" class="rich-editor-btn" onclick="richExec('underline')" title="Underline"><u>U</u></button>
-          <button type="button" class="rich-editor-btn" onclick="richHeading('h1')" title="Heading 1">H1</button>
-          <button type="button" class="rich-editor-btn" onclick="richHeading('h2')" title="Heading 2">H2</button>
-          <button type="button" class="rich-editor-btn" onclick="richHeading('h3')" title="Heading 3">H3</button>
-          <button type="button" class="rich-editor-btn" onclick="richInsertImage()" title="Insert image">Image</button>
-          <button type="button" class="rich-editor-btn" onclick="richInsertLink()" title="Insert link">Link</button>
+        <div class="field-editor-toolbar">
+          <button type="button" onclick="document.execCommand('bold')" title="Bold"><strong>B</strong></button>
+          <button type="button" onclick="document.execCommand('italic')" title="Italic"><em>I</em></button>
+          <button type="button" onclick="document.execCommand('formatBlock', false, 'h2')" title="Heading">H2</button>
+          <button type="button" onclick="document.execCommand('insertUnorderedList')" title="List"><i class="fas fa-list-ul"></i></button>
+          <button type="button" onclick="document.execCommand('createLink', false, prompt('Link URL:','https://'))" title="Link"><i class="fas fa-link"></i></button>
         </div>
-        <div id="compose-body" class="rich-editor" contenteditable="true" data-placeholder="What's on your mind? Add headings, images, links..."></div>
+        <div class="field-input field-textarea field-rich" id="compose-body" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write your post. Use the toolbar for headings, lists and links."></div>
 
-        <p class="compose-limit" id="compose-limit">1 free post left today</p>
+        <p class="compose-limit" id="compose-limit">1 free post per day</p>
+        <button class="modal-submit" onclick="submitCompose()">
+          <i class="fas fa-paper-plane"></i> Post to Dot Circles
+        </button>
+      </div>
+    </div>
   </div>
 
-<!-- Footer -->
-    <footer class="app-footer">
-      <p>Dot Circles • Conversations, karma and rewards</p>
-    </footer>
-  </div>
+  <button class="compose-fab" onclick="openComposeModal()" aria-label="New post">
+    <i class="fas fa-pen"></i>
+  </button>
 
-  <script>
-    function selectCategory(category) {
-      window.location.href = 'category/' + category + '.html';
-    }
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toast-text">Success</span></div>
 
-    function goBack() {
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.href = 'category/general.html';
-      }
-    }
-
-    function openProfile() {
-      window.location.href = 'myprofile.html';
-    }
-
-    function escapeHtml(value) {
-      return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-      });
-    }
-
-    function getTimeAgo(timestamp) {
-      var diffMs = Date.now() - Number(timestamp || 0);
-      if (!isFinite(diffMs) || diffMs < 0) return 'just now';
-      var diffDays = Math.floor(diffMs / 86400000);
-      var diffHours = Math.floor((diffMs % 86400000) / 3600000);
-      var diffMinutes = Math.floor((diffMs % 3600000) / 60000);
-      if (diffDays > 0) return diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
-      if (diffHours > 0) return diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
-      if (diffMinutes > 0) return diffMinutes + ' minute' + (diffMinutes > 1 ? 's' : '') + ' ago';
-      return 'just now';
-    }
-
-    function isNativeApp() {
-      return document.documentElement.classList.contains('native-app')
-        || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
-    }
-
-    function toggleTheme() {
-      var root = document.documentElement;
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('dotcircles_theme', next); } catch (e) {}
-    }
-    function togglePostLike(btn) {
-      var on = btn.classList.toggle('liked');
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      showToast(on ? 'Liked. Thanks for the love.' : 'Like removed.');
-    }
-    function sharePostByIndex(btn) {
-      var i = Number(btn && btn.getAttribute('data-index'));
-      var list = window.__dcLocalPosts || [];
-      return sharePostLink(list[i]);
-    }
-    function sharePostLink(post) {
-      var title = post && post.title ? post.title : 'Dot Circles post';
-      var url = window.location.href;
-      if (navigator.share) {
-        navigator.share({ title: title, url: url }).catch(function () {});
-        return;
-      }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () { showToast('Post link copied to clipboard.'); });
-        } else {
-          prompt('Copy this post link:', url);
-        }
-      } catch (e) { prompt('Copy this post link:', url); }
-    }
-    function toggleHamburger(toggle) {
-      var menu = document.getElementById('hamburger-menu');
-      if (!menu) return;
-      var isOpen = toggle.classList.toggle('active');
-      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      menu.classList.toggle('active', isOpen);
-      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-    }
-    function renderEmptyState() {
-      var inApp = isNativeApp();
-      var actions = inApp
-        ? '<a class="primary-cta" href="category/general.html">Browse General posts</a>'
-        : '<a class="primary-cta" href="get-app.html">Get the Android app</a>' +
-          '<a class="secondary-link" href="category/general.html">Browse General posts</a>';
-      var body = inApp
-        ? 'Posts and replies you share will show up here. Pick a category from the menu to join the conversation.'
-        : 'Sign in from the Android app to post, reply and earn karma on Dot Circles.';
-      document.getElementById('posts-list').innerHTML =
-        '<div class="empty-state">' +
-          '<div class="empty-state-icon" aria-hidden="true">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
-          '</div>' +
-          '<h3>Your activity will appear here</h3>' +
-          '<p>' + body + '</p>' +
-          actions +
-        '</div>';
-    }
-
-    function loadPosts() {
-      var postsList = document.getElementById('posts-list');
-      var localPosts = [];
-      try {
-        localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
-      } catch (e) {
-        localPosts = [];
-      }
-      if (!Array.isArray(localPosts) || localPosts.length === 0) {
-        renderEmptyState();
-        return;
-      }
-      window.__dcLocalPosts = localPosts;
-      postsList.innerHTML = localPosts.map(function (post, index) {
-        var cat = String(post.category || 'general');
-        return '<article class="post-item">' +
-          '<div class="post-meta">' +
-            '<span class="post-author">' + escapeHtml(post.author || 'Guest') + '</span>' +
-            '<span class="post-date">' + escapeHtml(cat.replace('_', ' ')) + ' \u00b7 ' + getTimeAgo(post.createdAt) + '</span>' +
-          '</div>' +
-          '<h3 class="post-title">' + escapeHtml(post.title || 'Untitled') + '</h3>' +
-          '<div class="post-content">' + (post.body || '<p>No content</p>') + '</div>' +
-          '<div class="post-actions">' +
-            '<button type="button" class="post-like-btn" onclick="togglePostLike(this)"><i class="fas fa-heart"></i> Like</button>' +
-            '<button type="button" class="post-share-btn" data-index="' + index + '" onclick="sharePostByIndex(this)"><i class="fas fa-share"></i> Share</button>' +
-          '</div>' +
-        '</article>';
-      }).join('');
-    }
-    function toggleMenu() {
-      var menu = document.getElementById('hamburger-menu');
-      if (!menu) return;
-      var isOpen = menu.classList.toggle('active');
-      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-      var btn = document.querySelector('.hamburger-toggle');
-      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    }
-
-    function closeMenu() {
-      var menu = document.getElementById('hamburger-menu');
-      if (!menu) return;
-      menu.classList.remove('active');
-      menu.setAttribute('aria-hidden', 'true');
-      var btn = document.querySelector('.hamburger-toggle');
-      if (btn) {
-        btn.classList.remove('active');
-        btn.setAttribute('aria-expanded', 'false');
-      }
-    }
-
-    function requireIdentity() {
-      var name = '';
-      try { name = (localStorage.getItem('dotcircles_identity_name') || '').trim(); } catch (e) {}
-      if (name) return true;
-      showToast('Sign in to post or reply on Dot Circles.', true);
-      return false;
-    }
-
-    function authorName() {
-      try { return (localStorage.getItem('dotcircles_identity_name') || 'guest').trim(); } catch (e) { return 'guest'; }
-    }
-
-    function CATEGORY_ICONS_GET(key) {
-      var icons = {
-        general: 'fa-comments', journey: 'fa-route', tools: 'fa-toolbox',
-        coupons: 'fa-ticket', testers_reviews: 'fa-star', lounge: 'fa-mug-hot',
-        qa: 'fa-circle-question', competitions: 'fa-trophy'
-      };
-      return icons[key] || 'fa-comments';
-    }
-
-    function bodyToHtml(text) {
-      return String(text || '')
-        .split(/\n{2,}/)
-        .map(function (p) { return '<p>' + escapeHtml(p).replace(/\n/g, '<br>') + '</p>'; })
-        .join('');
-    }
-
-    function postsLeftToday() {
-      var key = 'dotcircles_posts_today_' + new Date().toDateString();
-      var used = 0;
-      try { used = Number(localStorage.getItem(key) || 0); } catch (e) {}
-      return Math.max(0, 1 - used);
-    }
-
-    function showToast(message) {
-      var el = document.getElementById('dc-toast');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = 'dc-toast';
-        el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161618;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);';
-        document.body.appendChild(el);
-      }
-      el.textContent = message;
-      el.style.display = 'block';
-      clearTimeout(window._dcToastTimer);
-      window._dcToastTimer = setTimeout(function () { el.style.display = 'none'; }, 3200);
-    }
-
-    function richEditorEl() {
-      var el = document.getElementById('compose-body');
-      return (el && el.isContentEditable) ? el : null;
-    }
-    function richExec(cmd) {
-      var ed = richEditorEl();
-      if (!ed) { showToast('Click inside the post box first.'); return; }
-      ed.focus();
-      try { document.execCommand(cmd, false, null); } catch (e) {}
-    }
-    function richHeading(tag) {
-      var ed = richEditorEl();
-      if (!ed) { showToast('Click inside the post box first.'); return; }
-      ed.focus();
-      try { document.execCommand('formatBlock', false, tag); } catch (e) {}
-    }
-    function richInsertImage() {
-      var ed = richEditorEl();
-      if (!ed) { showToast('Click inside the post box first.'); return; }
-      var url = prompt('Image URL (https://...)', 'https://');
-      if (!url) return;
-      ed.focus();
-      document.execCommand('insertHTML', false, '<img src="' + url.replace(/"/g, '&quot;') + '" alt="" style="max-width:100%;">');
-    }
-    function richInsertLink() {
-      var ed = richEditorEl();
-      if (!ed) { showToast('Click inside the post box first.'); return; }
-      var url = prompt('Link URL (https://...)', 'https://');
-      if (!url) return;
-      ed.focus();
-      var sel = window.getSelection();
-      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
-        try { document.execCommand('createLink', false, url); } catch (e) {}
-      } else {
-        try { document.execCommand('insertHTML', false, '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>'); } catch (e) {}
-      }
-    }
-    function richEditorHtml() {
-      var ed = richEditorEl();
-      if (!ed) return '';
-      var html = ed.innerHTML.trim();
-      if (!html) return '';
-      if (!/<[a-z]/i.test(html)) return bodyToHtml(ed.textContent.trim());
-      return html;
-    }
-    function clearComposeBody() {
-      var ed = document.getElementById('compose-body');
-      if (!ed) return;
-      if (ed.isContentEditable) ed.innerHTML = '';
-      else ed.value = '';
-    }
-    function openComposeModal() {
-      if (!requireIdentity()) return;
-      document.getElementById('compose-modal').classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeComposeModal() {
-      document.getElementById('compose-modal').classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    function submitCompose() {
-      if (!requireIdentity()) return;
-      if (postsLeftToday() <= 0) {
-        showToast('Daily limit reached - 1 free post per day. Resets at midnight.');
-        return;
-      }
-      var circleEl = document.getElementById('compose-circle');
-      var titleEl  = document.getElementById('compose-title');
-      var bodyEl   = document.getElementById('compose-body');
-
-      var circle = circleEl.value;
-      var title  = titleEl.value.trim();
-      var bodyIsRich = !!(bodyEl && bodyEl.isContentEditable);
-      var body   = bodyIsRich ? richEditorHtml() : bodyEl.value.trim();
-
-      var ok = true;
-      if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(function () { titleEl.style.borderColor = ''; }, 800); ok = false; }
-      if (bodyIsRich && !(bodyEl.textContent || '').trim() || !bodyIsRich && !body) { bodyEl.style.borderColor  = '#d93025'; setTimeout(function () { bodyEl.style.borderColor  = ''; }, 800); ok = false; }
-      if (!ok) { showToast('Add a title and some content to post'); return; }
-
-      var newPost = {
-        id: 'u' + Date.now(),
-        category: circle,
-        icon: CATEGORY_ICONS_GET(circle),
-        title: title,
-        body: bodyIsRich ? body : bodyToHtml(body),
-        author: authorName(),
-        createdAt: Date.now()
-      };
-
-      try {
-        var posts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
-        posts.unshift(newPost);
-        localStorage.setItem('my_local_posts', JSON.stringify(posts));
-      } catch (e) {}
-
-      try {
-        var key = 'dotcircles_posts_today_' + new Date().toDateString();
-        localStorage.setItem(key, String(Number(localStorage.getItem(key) || 0) + 1));
-      } catch (e) {}
-
-      titleEl.value = '';
-      clearComposeBody();
-      closeComposeModal();
-      if (typeof loadPosts === 'function') loadPosts();
-      showToast('Posted to ' + circle.replace('_', ' ') + '.');
-    }
-
-    document.addEventListener('click', function (event) {
-      if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle') || event.target.closest('.brand-name')) {
-        return;
-      }
-      closeMenu();
-    });
-
-    document.addEventListener('DOMContentLoaded', loadPosts);
-  </script>
+  <script src="js/circles-ui.js"></script>
 </body>
 </html>
