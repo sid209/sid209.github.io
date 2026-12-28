@@ -11,6 +11,7 @@
   <title>Dot Circles · converse — a conversation platform</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+  <link rel="stylesheet" href="../css/forums.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -1943,7 +1944,7 @@
   </div>
   <div class="forum-wrapper" role="main">
     <header class="topbar">
-      <div class="brand" onclick="resetFeedFilters(); showForum(); window.scrollTo({ top: 0, behavior: 'smooth' })">
+      <div class="brand" onclick="goHome()">
         <span class="brand-mark" aria-hidden="true"><span class="brand-dot d1"></span><span class="brand-dot d2"></span><span class="brand-dot d3"></span></span>
         <span class="brand-name">Dot Circles</span>
       </div>
@@ -2111,7 +2112,7 @@
               <div id="category-feed" class="category-feed" hidden>
                 <div class="category-feed-head">
                   <h2 id="category-feed-title"></h2>
-                  <button class="category-feed-clear" onclick="resetFeedFilters()">All categories</button>
+                  <button class="category-feed-clear" onclick="goHome()">All categories</button>
                 </div>
                 <div class="thread-list" id="category-threads"></div>
               </div>
@@ -4572,6 +4573,20 @@
       const flatList = document.getElementById('flat-threads');
       if (flatList) flatList.innerHTML = all.map(x => renderThreadItem(x.thread, x.cat, true)).join('');
       if (empty) empty.hidden = all.length !== 0;
+    }
+
+    // Home is the category-less view at /category/home.html. Reaching Home from a
+    // category page navigates there so the URL never names a specific category.
+    function goHome() {
+      if (!/\/home\.html$/.test(location.pathname)) {
+        location.href = 'home.html';
+        return;
+      }
+      resetFeedFilters();
+      showForum();
+      setActiveTab('home');
+      renderActivityCard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resetFeedFilters() {
@@ -7845,11 +7860,7 @@
 
       switch (tab) {
         case 'home':
-          resetFeedFilters();
-          showForum();
-          setActiveTab('home');
-          renderActivityCard();
-          scrollTop();
+          goHome();
           break;
         case 'following':
           ensureForumView();
@@ -7916,6 +7927,7 @@
           setTimeout(() => { try { openCreatorProfile(creatorParam); } catch (e) {} }, 120);
         }
         // Category pages: /category/<id>.html selects that category.
+        // /category/home.html is not a category and stays on the category-less home view.
         const catFromPath = (location.pathname.match(/\/category\/([a-z_]+)\.html$/) || [])[1];
         if (catFromPath && ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions'].includes(catFromPath)) {
           setTimeout(() => { try { selectCategory(catFromPath); } catch (e) {} }, 50);
