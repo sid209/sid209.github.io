@@ -470,12 +470,14 @@
         return;
       }
       postsList.innerHTML = localPosts.map(function (post) {
+        var cat = String(post.category || 'general');
         return '<article class="post-item">' +
           '<div class="post-meta">' +
             '<span class="post-author">' + escapeHtml(post.author || 'Guest') + '</span>' +
-            '<span class="post-date">' + getTimeAgo(post.createdAt) + '</span>' +
+            '<span class="post-date">' + escapeHtml(cat.replace('_', ' ')) + ' \u00b7 ' + getTimeAgo(post.createdAt) + '</span>' +
           '</div>' +
-          '<div class="post-content"><p>' + escapeHtml(post.body || 'No content').replace(/\n/g, '<br>') + '</p></div>' +
+          '<h3 class="post-title">' + escapeHtml(post.title || 'Untitled') + '</h3>' +
+          '<div class="post-content">' + (post.body || '<p>No content</p>') + '</div>' +
         '</article>';
       }).join('');
     }
@@ -594,10 +596,10 @@
       return html;
     }
     function clearComposeBody() {
-      var ed = richEditorEl();
-      if (ed) { ed.innerHTML = ''; return; }
-      var ta = document.getElementById('compose-body');
-      if (ta) ta.value = '';
+      var ed = document.getElementById('compose-body');
+      if (!ed) return;
+      if (ed.isContentEditable) ed.innerHTML = '';
+      else ed.value = '';
     }
     function openComposeModal() {
       if (!requireIdentity()) return;
@@ -627,7 +629,7 @@
 
       var ok = true;
       if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(function () { titleEl.style.borderColor = ''; }, 800); ok = false; }
-      if (bodyIsRich ? !(bodyEl.textContent || '').trim() : !body) { bodyEl.style.borderColor  = '#d93025'; setTimeout(function () { bodyEl.style.borderColor  = ''; }, 800); ok = false; }
+      if (bodyIsRich && !(bodyEl.textContent || '').trim() || !bodyIsRich && !body) { bodyEl.style.borderColor  = '#d93025'; setTimeout(function () { bodyEl.style.borderColor  = ''; }, 800); ok = false; }
       if (!ok) { showToast('Add a title and some content to post'); return; }
 
       var newPost = {
@@ -656,66 +658,6 @@
       closeComposeModal();
       if (typeof loadPosts === 'function') loadPosts();
       showToast('Posted to ' + circle.replace('_', ' ') + '.');
-    }
-
-    function openComposeModal() {
-      if (!requireIdentity()) return;
-      document.getElementById('compose-modal').classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeComposeModal() {
-      document.getElementById('compose-modal').classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    function submitCompose() {
-      if (!requireIdentity()) return;
-      if (postsLeftToday() <= 0) {
-        showToast('Daily limit reached — 1 ad-free post per day; every extra post requires watching a rewarded ad. Resets at midnight.', true);
-        return;
-      }
-      const circleEl = document.getElementById('compose-circle');
-      const titleEl  = document.getElementById('compose-title');
-      const bodyEl   = document.getElementById('compose-body');
-
-      const circle = circleEl.value;
-      const title  = titleEl.value.trim();
-      const body   = bodyEl.value.trim();
-
-      let ok = true;
-      if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(() => titleEl.style.borderColor = '', 800); ok = false; }
-      if (bodyIsRich ? !(bodyEl.textContent || '').trim() : !body) { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
-      if (!ok) { showToast('Add a title and some content to post', true); return; }
-
-      const iconMap = CATEGORY_ICONS;
-
-      const newThread = {
-        id: 'u' + Date.now(),
-        icon: iconMap[circle],
-        title: title,
-        tags: [],
-        author: authorName(),
-        views: '1',
-        time: 'just now',
-        comments: 0,
-        likes: 0,
-        lastReply: authorName(),
-        memberOnly: false,
-        body: bodyIsRich ? body : bodyToHtml(body),
-
-        category: circle,
-        replies: []
-      };
-
-      threads.unshift(newThread);
-      renderForum();
-      saveState();
-      scheduleSync(600);
-      showToast('Conversation started! Your post is live in the conversation.', true);
-      closeComposeModal();
-      titleEl.value = '';
-      bodyEl.value = '';
     }
 
     document.addEventListener('click', function (event) {
