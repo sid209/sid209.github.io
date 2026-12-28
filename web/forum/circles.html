@@ -312,9 +312,9 @@
       </button>
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <h1 class="brand-name" style="cursor:pointer" onclick="toggleMenu()">Dot Circles</h1>
+        <h1 class="brand-name" style="cursor:pointer" onclick="toggleHamburger(this)">Dot Circles</h1>
       </div>
-      <button type="button" class="icon-btn hamburger-toggle" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
+      <button type="button" class="icon-btn hamburger-toggle" onclick="toggleHamburger(this)" aria-label="Open menu" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
@@ -437,6 +437,45 @@
         || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
     }
 
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('dotcircles_theme', next); } catch (e) {}
+    }
+    function togglePostLike(btn) {
+      var on = btn.classList.toggle('liked');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      showToast(on ? 'Liked. Thanks for the love.' : 'Like removed.');
+    }
+    function sharePostByIndex(btn) {
+      var i = Number(btn && btn.getAttribute('data-index'));
+      var list = window.__dcLocalPosts || [];
+      return sharePostLink(list[i]);
+    }
+    function sharePostLink(post) {
+      var title = post && post.title ? post.title : 'Dot Circles post';
+      var url = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function () {});
+        return;
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { showToast('Post link copied to clipboard.'); });
+        } else {
+          prompt('Copy this post link:', url);
+        }
+      } catch (e) { prompt('Copy this post link:', url); }
+    }
+    function toggleHamburger(toggle) {
+      var menu = document.getElementById('hamburger-menu');
+      if (!menu) return;
+      var isOpen = toggle.classList.toggle('active');
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      menu.classList.toggle('active', isOpen);
+      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
     function renderEmptyState() {
       var inApp = isNativeApp();
       var actions = inApp
@@ -469,7 +508,8 @@
         renderEmptyState();
         return;
       }
-      postsList.innerHTML = localPosts.map(function (post) {
+      window.__dcLocalPosts = localPosts;
+      postsList.innerHTML = localPosts.map(function (post, index) {
         var cat = String(post.category || 'general');
         return '<article class="post-item">' +
           '<div class="post-meta">' +
@@ -478,27 +518,32 @@
           '</div>' +
           '<h3 class="post-title">' + escapeHtml(post.title || 'Untitled') + '</h3>' +
           '<div class="post-content">' + (post.body || '<p>No content</p>') + '</div>' +
+          '<div class="post-actions">' +
+            '<button type="button" class="post-like-btn" onclick="togglePostLike(this)"><i class="fas fa-heart"></i> Like</button>' +
+            '<button type="button" class="post-share-btn" data-index="' + index + '" onclick="sharePostByIndex(this)"><i class="fas fa-share"></i> Share</button>' +
+          '</div>' +
         '</article>';
       }).join('');
     }
-
-    // Hamburger menu (left drawer) toggle
-    var hamburgerMenu = document.getElementById('hamburger-menu');
-
     function toggleMenu() {
-      if (!hamburgerMenu) return;
-      var isOpen = hamburgerMenu.classList.toggle('active');
+      var menu = document.getElementById('hamburger-menu');
+      if (!menu) return;
+      var isOpen = menu.classList.toggle('active');
+      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
       var btn = document.querySelector('.hamburger-toggle');
       if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      hamburgerMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     }
 
     function closeMenu() {
-      if (!hamburgerMenu) return;
-      hamburgerMenu.classList.remove('active');
+      var menu = document.getElementById('hamburger-menu');
+      if (!menu) return;
+      menu.classList.remove('active');
+      menu.setAttribute('aria-hidden', 'true');
       var btn = document.querySelector('.hamburger-toggle');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-      hamburgerMenu.setAttribute('aria-hidden', 'true');
+      if (btn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-expanded', 'false');
+      }
     }
 
     function requireIdentity() {
@@ -664,7 +709,7 @@
       if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle') || event.target.closest('.brand-name')) {
         return;
       }
-      if (hamburgerMenu) hamburgerMenu.classList.remove('active');
+      closeMenu();
     });
 
     document.addEventListener('DOMContentLoaded', loadPosts);
