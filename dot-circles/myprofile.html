@@ -50,6 +50,9 @@
     /* the page toggles these with the hidden attribute; keep it authoritative */
     #profile-guest[hidden], #profile-account[hidden] { display: none !important; }
     #profile-guest .btn.google[hidden] { display: none !important; }
+    /* Desktop: the whole profile page is disabled; the install popup is shown over it. */
+    #profile-view.desktop-disabled { filter: blur(7px); opacity: 0.3; pointer-events: none; user-select: none; }
+    @media (prefers-reduced-motion: reduce) { #profile-view.desktop-disabled { filter: none; } }
     .topbar-avatar { width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer; }
     .topbar-avatar .user-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 14px; border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(245, 78, 0, 0.3); }
     .topbar-avatar .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -83,7 +86,19 @@
     .payout-save:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .payout-save:disabled { opacity: 0.6; cursor: default; }
     .payout-saved { font-size: 11.5px; color: var(--text-3); }
-  </style>
+  
+    .app-gate-card .modal-header { padding: 18px 20px 14px; }
+    .app-gate-card .modal-body { padding: 16px 20px 20px; }
+    .app-gate-lead { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+    .app-gate-download {
+      display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 46px;
+      border-radius: 12px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
+      text-decoration: none; box-shadow: 0 4px 14px rgba(245, 78, 0, 0.28);
+    }
+    .app-gate-download:hover { background: var(--accent-hover); color: #fff; }
+    .app-gate-download i { font-size: 15px; }
+    .app-gate-small { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: var(--text-3); }
+</style>
 </head>
 <body>
   <div class="forum-wrapper" role="main">
@@ -462,12 +477,14 @@
         el = document.createElement('div');
         el.id = 'app-gate-modal';
         el.className = 'modal-overlay';
-        el.innerHTML = '<div class="modal" style="max-width:420px"><div class="modal-header"><div>' +
-          '<h2><i class="fas fa-mobile-screen-button"></i> Get the app to sign in</h2>' +
+        el.innerHTML = '<div class="modal app-gate-card" style="max-width:430px"><div class="modal-header"><div>' +
+          '<h2><i class="fas fa-mobile-screen-button"></i> Get the Dot Circles app</h2>' +
           '<p id="app-gate-reason"></p></div>' +
           '<button class="modal-close" onclick="closeAppGate()" aria-label="Close"><i class="fas fa-times"></i></button></div>' +
-          '<div class="modal-body"><p style="margin:0 0 16px;color:var(--text-2)">You can read everything on the web. Signing in, signing up and posting happen in Dot Circles for Android — it\'s free.</p>' +
-          '<a class="btn primary" style="display:flex;height:46px;justify-content:center;text-decoration:none" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener"><i class="fas fa-arrow-right"></i> Get the Android app</a>' +
+          '<div class="modal-body">' +
+          '<p class="app-gate-lead">Posting and signing up on Dot Circles happen in the Android app. You can read everything on the web.</p>' +
+          '<a class="app-gate-download" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener"><i class="fas fa-arrow-right"></i> Get the Android app</a>' +
+          '<p class="app-gate-small">It\'s free — install, sign up with Google and post from your phone.</p>' +
           '</div></div>';
         document.body.appendChild(el);
       }
@@ -960,6 +977,15 @@
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     }
 
+    function applyDesktopProfileGate() {
+      // Desktop: the profile page is disabled — replace it with the install-the-app popup.
+      if (!isDesktopWeb()) return false;
+      var view = document.getElementById('profile-view');
+      if (view) { view.classList.add('desktop-disabled'); view.setAttribute('aria-hidden', 'true'); }
+      promptForApp('Posting and signing up on Dot Circles happen in the Android app — download it to post, sign up and manage your profile.');
+      return true;
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
       loadAccount();
       var saved = null;
@@ -968,6 +994,7 @@
       loadMyPosts();
       renderAll();
       if (isSignedIn()) refreshAccount();
+      applyDesktopProfileGate();
     });
   </script>
 </body>
