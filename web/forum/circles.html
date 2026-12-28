@@ -319,6 +319,12 @@
         <span></span>
         <span></span>
       </button>
+    <!-- Compose Button -->
+    <button class="compose-btn" onclick="openComposeModal()" aria-label="Start a new conversation">
+      <i class="fas fa-pen-to-square"></i> New post
+    </button>
+
+
     </header>
 
     <!-- Main Content -->
@@ -332,7 +338,50 @@
       </section>
     </main>
 
-    <!-- Footer -->
+    
+  <!-- ========== COMPOSE MODAL ========== -->
+  <div class="modal-overlay" id="compose-modal" onclick="if(event.target===this) closeComposeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-pen-to-square"></i> Start a conversation</h2>
+          <p>Share a journey, tool, or thought with a Circle</p>
+        </div>
+        <button class="modal-close" onclick="closeComposeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="compose-circle">Post to circle</label>
+        <select class="field-input field-select" id="compose-circle">
+          <option value="general">General</option>
+          <option value="journey">Journeys</option>
+          <option value="tools">Verified Tools &amp; Services</option>
+          <option value="coupons">Coupons, Early Access &amp; Free Trials</option>
+          <option value="testers_reviews">Testers &amp; Reviews</option>
+          <option value="lounge">The Lounge</option>
+          <option value="qa">Q&amp;A</option>
+        </select>
+
+        <label class="field-label" for="compose-title">Title</label>
+        <input type="text" class="field-input" id="compose-title" placeholder="Give your conversation a title" maxlength="120" autocomplete="off">
+
+        <label class="field-label" for="compose-body">What's on your mind?</label>
+        <textarea class="field-input field-textarea" id="compose-body" placeholder="Write your post... Leave a blank line to start a new paragraph."></textarea>
+
+        <p class="compose-limit" id="compose-limit">1 free post left today</p>
+        <div class="compose-reward-box" id="compose-reward-box" hidden>
+          <p><strong>Free post used.</strong> Every additional post requires watching a short rewarded interstitial ad to unlock 1 post. Reward: <strong>unlock 1 in-app post</strong> only — no cash, money, or transferable reward. No unlock if you skip or close the ad early.</p>
+          <div class="compose-reward-actions">
+            <button type="button" class="compose-reward-btn" id="compose-reward-btn" onclick="claimRewardedExtraPost()"><i class="fas fa-video"></i> Watch ad to post</button>
+            <button type="button" class="compose-reward-skip" onclick="closeComposeModal()">Skip</button>
+          </div>
+          <p class="compose-reward-status" id="compose-reward-status" aria-live="polite"></p>
+        </div>
+        <button class="modal-submit" onclick="submitCompose()"><i class="fas fa-paper-plane"></i> Post to Dot Circles</button>
+      </div>
+    </div>
+  </div>
+
+<!-- Footer -->
     <footer class="app-footer">
       <p>Dot Circles • Conversations, karma and rewards</p>
     </footer>
@@ -438,6 +487,126 @@
       var btn = document.querySelector('.hamburger-toggle');
       if (btn) btn.setAttribute('aria-expanded', 'false');
       hamburgerMenu.setAttribute('aria-hidden', 'true');
+    }
+
+    function openComposeModal() {
+      if (!requireIdentity()) return;
+      document.getElementById('compose-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeComposeModal() {
+      document.getElementById('compose-modal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function submitCompose() {
+      if (!requireIdentity()) return;
+      if (postsLeftToday() <= 0) {
+        showToast('Daily limit reached — 1 ad-free post per day; every extra post requires watching a rewarded ad. Resets at midnight.', true);
+        return;
+      }
+      const circleEl = document.getElementById('compose-circle');
+      const titleEl  = document.getElementById('compose-title');
+      const bodyEl   = document.getElementById('compose-body');
+
+      const circle = circleEl.value;
+      const title  = titleEl.value.trim();
+      const body   = bodyEl.value.trim();
+
+      let ok = true;
+      if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(() => titleEl.style.borderColor = '', 800); ok = false; }
+      if (!body)  { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
+      if (!ok) { showToast('Add a title and some content to post', true); return; }
+
+      const iconMap = CATEGORY_ICONS;
+
+      const newThread = {
+        id: 'u' + Date.now(),
+        icon: iconMap[circle],
+        title: title,
+        tags: [],
+        author: authorName(),
+        views: '1',
+        time: 'just now',
+        comments: 0,
+        likes: 0,
+        lastReply: authorName(),
+        memberOnly: false,
+        body: bodyToHtml(body),
+
+        category: circle,
+        replies: []
+      };
+
+      threads.unshift(newThread);
+      renderForum();
+      saveState();
+      scheduleSync(600);
+      showToast('Conversation started! Your post is live in the conversation.', true);
+      closeComposeModal();
+      titleEl.value = '';
+      bodyEl.value = '';
+    }
+
+    function openComposeModal() {
+      if (!requireIdentity()) return;
+      document.getElementById('compose-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeComposeModal() {
+      document.getElementById('compose-modal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function submitCompose() {
+      if (!requireIdentity()) return;
+      if (postsLeftToday() <= 0) {
+        showToast('Daily limit reached — 1 ad-free post per day; every extra post requires watching a rewarded ad. Resets at midnight.', true);
+        return;
+      }
+      const circleEl = document.getElementById('compose-circle');
+      const titleEl  = document.getElementById('compose-title');
+      const bodyEl   = document.getElementById('compose-body');
+
+      const circle = circleEl.value;
+      const title  = titleEl.value.trim();
+      const body   = bodyEl.value.trim();
+
+      let ok = true;
+      if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(() => titleEl.style.borderColor = '', 800); ok = false; }
+      if (!body)  { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
+      if (!ok) { showToast('Add a title and some content to post', true); return; }
+
+      const iconMap = CATEGORY_ICONS;
+
+      const newThread = {
+        id: 'u' + Date.now(),
+        icon: iconMap[circle],
+        title: title,
+        tags: [],
+        author: authorName(),
+        views: '1',
+        time: 'just now',
+        comments: 0,
+        likes: 0,
+        lastReply: authorName(),
+        memberOnly: false,
+        body: bodyToHtml(body),
+
+        category: circle,
+        replies: []
+      };
+
+      threads.unshift(newThread);
+      renderForum();
+      saveState();
+      scheduleSync(600);
+      showToast('Conversation started! Your post is live in the conversation.', true);
+      closeComposeModal();
+      titleEl.value = '';
+      bodyEl.value = '';
     }
 
     document.addEventListener('click', function (event) {
