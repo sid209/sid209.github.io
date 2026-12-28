@@ -2665,7 +2665,6 @@
     }
 
     function toggleFollow(name) {
-      if (isDesktopWeb()) { promptForApp('Following creators is available in the Android app.'); return; }
       const clean = String(name || '').trim().replace(/^@+/, '');
       const n = normalizeAccount(clean);
       if (!n || n === normalizeAccount(authorName())) return;
@@ -5324,10 +5323,10 @@
       return false;
     }
 
-    /* ---------------- Desktop is read-only ---------------- */
-    // Writing (posting, replying, signing up, liking, following) happens in the
-    // Android app. On a desktop browser the forum stays browse-only and every
-    // write action opens a prompt to install the app.
+    /* ---------------- Desktop: app prompt only for posting ---------------- */
+    // Posting and replying require the Android app. On a desktop browser the
+    // forum stays browse-only and only post/reply attempts open a prompt to
+    // install the app.
     const MOBILE_APP_URL = 'https://play.google.com/store/apps/details?id=com.dotcircles.app';
     const WRITE_BLOCK_MIN_WIDTH = 900;
 
@@ -5371,7 +5370,7 @@
             <button class="modal-close" onclick="closeAppGate()"><i class="fas fa-times"></i></button>
           </div>
           <div class="modal-body">
-            <p class="app-gate-text">You can read everything on the web. To post, reply or create an account,
+            <p class="app-gate-text">You can read everything on the web. To post or reply,
               install Dot Circles for Android — it's free.</p>
             <a class="app-gate-cta" href="${MOBILE_APP_URL}" target="_blank" rel="noopener">
               <i class="fas fa-arrow-right"></i> Get the Android app
@@ -5393,7 +5392,7 @@
     }
 
     function requireIdentity() {
-      if (isDesktopWeb()) return promptForApp('Signing up and posting are available in the Android app.');
+      if (isDesktopWeb()) return promptForApp('Posting is available in the Android app.');
       // Username picking removed: identity is auto-generated + fixed.
       if (!hasIdentity()) { applyAndroidIdentity(); }
       return hasIdentity();
@@ -7438,10 +7437,6 @@
       const btn = document.getElementById('google-signin-btn');
       const clientId = googleClientId();
       if (btn) { btn.disabled = true; }
-      if (isDesktopWeb()) {
-        if (btn) { btn.disabled = false; }
-        return promptForApp('Creating an account happens in the Android app.');
-      }
       if (!clientId) {
         showToast('Google sign-in is not configured yet.', true);
         if (btn) { btn.disabled = false; }
