@@ -169,7 +169,6 @@
         <section>
           <h2 class="page-title">My payout info</h2>
           <form class="payout-info payout-form" id="payout-form" onsubmit="event.preventDefault(); savePayoutInfo();" novalidate>
-            <p class="payout-form-note"><i class="fas fa-circle-info"></i> <span>The app does not process real-money payouts. The in-app payout minimum is $80 and displayed revenue is hard-capped at $76. Your details are stored on this device only.</span></p>
             <label class="payout-field" for="payout-email">
               <span class="payout-label">Email for payout notifications <em>*</em></span>
               <input type="email" class="payout-input" id="payout-email" name="email" placeholder="you@example.com" autocomplete="email" required>
@@ -445,6 +444,47 @@
     function isNativeAuth() {
       return !!(window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function');
     }
+    function isNativeShell() {
+      return document.documentElement.classList.contains('native-app')
+        || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
+    }
+    // Same rule as the forum: a wide, non-touch browser window is "desktop web".
+    function isDesktopWeb() {
+      if (isNativeShell()) return false;
+      try {
+        const touch = (navigator.maxTouchPoints || 0) > 0;
+        const narrow = window.matchMedia('(max-width: 899px)').matches;
+        return !narrow && !touch;
+      } catch (e) {
+        return window.innerWidth >= 900;
+      }
+    }
+    function promptForApp(reason) {
+      let el = document.getElementById('app-gate-modal');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'app-gate-modal';
+        el.className = 'modal-overlay';
+        el.innerHTML = '<div class="modal" style="max-width:420px"><div class="modal-header"><div>' +
+          '<h2><i class="fas fa-mobile-screen-button"></i> Get the app to sign in</h2>' +
+          '<p id="app-gate-reason"></p></div>' +
+          '<button class="modal-close" onclick="closeAppGate()" aria-label="Close"><i class="fas fa-times"></i></button></div>' +
+          '<div class="modal-body"><p style="margin:0 0 16px;color:var(--text-2)">You can read everything on the web. Signing in, signing up and posting happen in Dot Circles for Android — it\'s free.</p>' +
+          '<a class="btn primary" style="display:flex;height:46px;justify-content:center;text-decoration:none" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener"><i class="fas fa-arrow-right"></i> Get the Android app</a>' +
+          '</div></div>';
+        document.body.appendChild(el);
+      }
+      const r = el.querySelector('#app-gate-reason');
+      if (r) r.textContent = reason || 'Signing in happens in the Android app.';
+      el.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      return false;
+    }
+    function closeAppGate() {
+      const el = document.getElementById('app-gate-modal');
+      if (el) el.classList.remove('active');
+      document.body.style.overflow = '';
+    }
     async function apiRequest(path, options) {
       options = options || {};
       var headers = { 'content-type': 'application/json' };
@@ -528,6 +568,11 @@
 
     async function signInWithGoogle(mode) {
       if (isSignedIn()) { openAccountSheet(); return; }
+      if (isDesktopWeb()) {
+        return promptForApp(mode === 'signup'
+          ? 'Creating an account happens in the Android app.'
+          : 'Signing in happens in the Android app.');
+      }
       var clientId = googleClientId();
       if (!clientId) { showToast('Google sign-in is not configured yet.', true); return; }
       var btns = document.querySelectorAll('#google-signin-btn, #google-signup-btn, .profile-actions .btn.google');
@@ -726,13 +771,20 @@
       var guest = $('profile-guest'), acc = $('profile-account');
       if (guest) guest.hidden = signed;
       if (acc) acc.hidden = !signed;
+      var desktop = !signed && isDesktopWeb();
+      var guestBtns = document.querySelectorAll('#profile-guest .btn.google');
+      guestBtns.forEach(function (b) { b.hidden = desktop; });
+      var guestHint = $('profile-guest-hint');
+      if (guestHint) {
+        if (desktop) guestHint.textContent = 'Sign in, sign up and posting happen in the Dot Circles Android app.';
+      }
       var guestText = $('profile-guest-text');
       if (guestText) {
         guestText.textContent = 'You\'re browsing as a guest' + (handle && handle !== 'guest' ? ' (@' + handle + ')' : '')
           + '. Sign in or create an account with Google to keep your posts, karma and profile on every device.';
       }
       var hint = $('profile-guest-hint');
-      if (hint) {
+      if (hint && !desktop) {
         var clientId = googleClientId();
         hint.textContent = !clientId
           ? 'Google sign-in is not configured yet.'
