@@ -365,20 +365,30 @@
         <input type="text" class="field-input" id="compose-title" placeholder="Give your conversation a title" maxlength="120" autocomplete="off">
 
         <label class="field-label" for="compose-body">What's on your mind?</label>
-        <textarea class="field-input field-textarea" id="compose-body" placeholder="Write your post... Leave a blank line to start a new paragraph."></textarea>
+        <style>
+        .rich-editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .rich-editor-btn { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-1); cursor: pointer; font-size: 12px; }
+        .rich-editor-btn:hover { background: var(--accent-soft); }
+        .rich-editor { min-height: 180px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; outline: none; cursor: text; line-height: 1.5; }
+        .rich-editor:focus { border-color: var(--accent); }
+        .rich-editor h1 { font-size: 1.5em; margin: 0.6em 0 0.3em; }
+        .rich-editor h2 { font-size: 1.25em; margin: 0.6em 0 0.3em; }
+        .rich-editor h3 { font-size: 1.1em; margin: 0.6em 0 0.3em; }
+        .rich-editor img { max-width: 100%; height: auto; }
+        </style>
+        <div class="rich-editor-toolbar">
+          <button type="button" class="rich-editor-btn" onclick="richExec('bold')" title="Bold">B</button>
+          <button type="button" class="rich-editor-btn" onclick="richExec('italic')" title="Italic"><em>I</em></button>
+          <button type="button" class="rich-editor-btn" onclick="richExec('underline')" title="Underline"><u>U</u></button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h1')" title="Heading 1">H1</button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h2')" title="Heading 2">H2</button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h3')" title="Heading 3">H3</button>
+          <button type="button" class="rich-editor-btn" onclick="richInsertImage()" title="Insert image">Image</button>
+          <button type="button" class="rich-editor-btn" onclick="richInsertLink()" title="Insert link">Link</button>
+        </div>
+        <div id="compose-body" class="rich-editor" contenteditable="true" data-placeholder="What's on your mind? Add headings, images, links..."></div>
 
         <p class="compose-limit" id="compose-limit">1 free post left today</p>
-        <div class="compose-reward-box" id="compose-reward-box" hidden>
-          <p><strong>Free post used.</strong> Every additional post requires watching a short rewarded interstitial ad to unlock 1 post. Reward: <strong>unlock 1 in-app post</strong> only — no cash, money, or transferable reward. No unlock if you skip or close the ad early.</p>
-          <div class="compose-reward-actions">
-            <button type="button" class="compose-reward-btn" id="compose-reward-btn" onclick="claimRewardedExtraPost()"><i class="fas fa-video"></i> Watch ad to post</button>
-            <button type="button" class="compose-reward-skip" onclick="closeComposeModal()">Skip</button>
-          </div>
-          <p class="compose-reward-status" id="compose-reward-status" aria-live="polite"></p>
-        </div>
-        <button class="modal-submit" onclick="submitCompose()"><i class="fas fa-paper-plane"></i> Post to Dot Circles</button>
-      </div>
-    </div>
   </div>
 
 <!-- Footer -->
@@ -489,6 +499,106 @@
       hamburgerMenu.setAttribute('aria-hidden', 'true');
     }
 
+    function requireIdentity() {
+      var name = '';
+      try { name = (localStorage.getItem('dotcircles_identity_name') || '').trim(); } catch (e) {}
+      if (name) return true;
+      showToast('Sign in to post or reply on Dot Circles.', true);
+      return false;
+    }
+
+    function authorName() {
+      try { return (localStorage.getItem('dotcircles_identity_name') || 'guest').trim(); } catch (e) { return 'guest'; }
+    }
+
+    function CATEGORY_ICONS_GET(key) {
+      var icons = {
+        general: 'fa-comments', journey: 'fa-route', tools: 'fa-toolbox',
+        coupons: 'fa-ticket', testers_reviews: 'fa-star', lounge: 'fa-mug-hot',
+        qa: 'fa-circle-question', competitions: 'fa-trophy'
+      };
+      return icons[key] || 'fa-comments';
+    }
+
+    function bodyToHtml(text) {
+      return String(text || '')
+        .split(/\n{2,}/)
+        .map(function (p) { return '<p>' + escapeHtml(p).replace(/\n/g, '<br>') + '</p>'; })
+        .join('');
+    }
+
+    function postsLeftToday() {
+      var key = 'dotcircles_posts_today_' + new Date().toDateString();
+      var used = 0;
+      try { used = Number(localStorage.getItem(key) || 0); } catch (e) {}
+      return Math.max(0, 1 - used);
+    }
+
+    function showToast(message) {
+      var el = document.getElementById('dc-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'dc-toast';
+        el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161618;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);';
+        document.body.appendChild(el);
+      }
+      el.textContent = message;
+      el.style.display = 'block';
+      clearTimeout(window._dcToastTimer);
+      window._dcToastTimer = setTimeout(function () { el.style.display = 'none'; }, 3200);
+    }
+
+    function richEditorEl() {
+      var el = document.getElementById('compose-body');
+      return (el && el.isContentEditable) ? el : null;
+    }
+    function richExec(cmd) {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      ed.focus();
+      try { document.execCommand(cmd, false, null); } catch (e) {}
+    }
+    function richHeading(tag) {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      ed.focus();
+      try { document.execCommand('formatBlock', false, tag); } catch (e) {}
+    }
+    function richInsertImage() {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      var url = prompt('Image URL (https://...)', 'https://');
+      if (!url) return;
+      ed.focus();
+      document.execCommand('insertHTML', false, '<img src="' + url.replace(/"/g, '&quot;') + '" alt="" style="max-width:100%;">');
+    }
+    function richInsertLink() {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      var url = prompt('Link URL (https://...)', 'https://');
+      if (!url) return;
+      ed.focus();
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        try { document.execCommand('createLink', false, url); } catch (e) {}
+      } else {
+        try { document.execCommand('insertHTML', false, '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>'); } catch (e) {}
+      }
+    }
+    function richEditorHtml() {
+      var ed = richEditorEl();
+      if (!ed) return '';
+      var html = ed.innerHTML.trim();
+      if (!html) return '';
+      if (!/<[a-z]/i.test(html)) return bodyToHtml(ed.textContent.trim());
+      return html;
+    }
+    function clearComposeBody() {
+      var ed = richEditorEl();
+      if (ed) { ed.innerHTML = ''; return; }
+      var ta = document.getElementById('compose-body');
+      if (ta) ta.value = '';
+    }
     function openComposeModal() {
       if (!requireIdentity()) return;
       document.getElementById('compose-modal').classList.add('active');
@@ -503,50 +613,49 @@
     function submitCompose() {
       if (!requireIdentity()) return;
       if (postsLeftToday() <= 0) {
-        showToast('Daily limit reached — 1 ad-free post per day; every extra post requires watching a rewarded ad. Resets at midnight.', true);
+        showToast('Daily limit reached - 1 free post per day. Resets at midnight.');
         return;
       }
-      const circleEl = document.getElementById('compose-circle');
-      const titleEl  = document.getElementById('compose-title');
-      const bodyEl   = document.getElementById('compose-body');
+      var circleEl = document.getElementById('compose-circle');
+      var titleEl  = document.getElementById('compose-title');
+      var bodyEl   = document.getElementById('compose-body');
 
-      const circle = circleEl.value;
-      const title  = titleEl.value.trim();
-      const body   = bodyEl.value.trim();
+      var circle = circleEl.value;
+      var title  = titleEl.value.trim();
+      var bodyIsRich = !!(bodyEl && bodyEl.isContentEditable);
+      var body   = bodyIsRich ? richEditorHtml() : bodyEl.value.trim();
 
-      let ok = true;
-      if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(() => titleEl.style.borderColor = '', 800); ok = false; }
-      if (!body)  { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
-      if (!ok) { showToast('Add a title and some content to post', true); return; }
+      var ok = true;
+      if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(function () { titleEl.style.borderColor = ''; }, 800); ok = false; }
+      if (bodyIsRich ? !(bodyEl.textContent || '').trim() : !body) { bodyEl.style.borderColor  = '#d93025'; setTimeout(function () { bodyEl.style.borderColor  = ''; }, 800); ok = false; }
+      if (!ok) { showToast('Add a title and some content to post'); return; }
 
-      const iconMap = CATEGORY_ICONS;
-
-      const newThread = {
+      var newPost = {
         id: 'u' + Date.now(),
-        icon: iconMap[circle],
-        title: title,
-        tags: [],
-        author: authorName(),
-        views: '1',
-        time: 'just now',
-        comments: 0,
-        likes: 0,
-        lastReply: authorName(),
-        memberOnly: false,
-        body: bodyToHtml(body),
-
         category: circle,
-        replies: []
+        icon: CATEGORY_ICONS_GET(circle),
+        title: title,
+        body: bodyIsRich ? body : bodyToHtml(body),
+        author: authorName(),
+        createdAt: Date.now()
       };
 
-      threads.unshift(newThread);
-      renderForum();
-      saveState();
-      scheduleSync(600);
-      showToast('Conversation started! Your post is live in the conversation.', true);
-      closeComposeModal();
+      try {
+        var posts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
+        posts.unshift(newPost);
+        localStorage.setItem('my_local_posts', JSON.stringify(posts));
+      } catch (e) {}
+
+      try {
+        var key = 'dotcircles_posts_today_' + new Date().toDateString();
+        localStorage.setItem(key, String(Number(localStorage.getItem(key) || 0) + 1));
+      } catch (e) {}
+
       titleEl.value = '';
-      bodyEl.value = '';
+      clearComposeBody();
+      closeComposeModal();
+      if (typeof loadPosts === 'function') loadPosts();
+      showToast('Posted to ' + circle.replace('_', ' ') + '.');
     }
 
     function openComposeModal() {
@@ -576,7 +685,7 @@
 
       let ok = true;
       if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(() => titleEl.style.borderColor = '', 800); ok = false; }
-      if (!body)  { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
+      if (bodyIsRich ? !(bodyEl.textContent || '').trim() : !body) { bodyEl.style.borderColor  = '#d93025'; setTimeout(() => bodyEl.style.borderColor  = '', 800); ok = false; }
       if (!ok) { showToast('Add a title and some content to post', true); return; }
 
       const iconMap = CATEGORY_ICONS;
@@ -593,7 +702,7 @@
         likes: 0,
         lastReply: authorName(),
         memberOnly: false,
-        body: bodyToHtml(body),
+        body: bodyIsRich ? body : bodyToHtml(body),
 
         category: circle,
         replies: []
