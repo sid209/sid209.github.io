@@ -209,9 +209,14 @@
       font-size: 12.5px; color: var(--text-2);
       border: none;
       background: transparent;
+      text-decoration: none;
     }
 
     .user-badge:hover { border-color: var(--border); background: var(--surface-2); }
+    .topbar-avatar { width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer; text-decoration: none; }
+    .topbar-avatar .user-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: #fff; border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(245, 78, 0, 0.3); }
+    .topbar-avatar .user-avatar img.avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .topbar-avatar:hover .user-avatar { background: var(--accent-hover); border-color: var(--accent-hover); }
     .user-badge .user-menu-arrow { font-size: 8px; margin-left: 4px; transition: transform 0.15s; }
     .user-badge.open .user-menu-arrow { transform: rotate(180deg); }
 
@@ -1965,6 +1970,9 @@
         <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
           <i class="fas fa-moon"></i>
         </button>
+        <a class="topbar-avatar" id="topbar-profile-btn" href="https://dreamersanddoersdevs.com/dot-circles/myprofile.html" aria-label="My profile" title="My profile">
+          <span class="user-avatar" id="topbar-avatar"><i class="fas fa-user"></i></span>
+        </a>
         <div class="join-btn-wrapper" id="join-btn-wrapper">
           <button class="join-btn" id="join-btn" onclick="handleJoinBtnClick()" aria-label="Account menu">
             <i class="fas fa-user-plus"></i> <span>Set username</span>
@@ -1989,9 +1997,9 @@
           </div>
         </div>
         </div>
-        <div class="user-badge" id="user-badge" onclick="window.location.href='../myprofile.html';">
+        <a class="user-badge" id="user-badge" href="https://dreamersanddoersdevs.com/dot-circles/myprofile.html" aria-label="My profile" title="My profile">
           <span class="user-avatar" id="header-avatar"><i class="fas fa-user"></i></span>
-        </div>
+        </a>
     </header>
 
 
@@ -5565,7 +5573,13 @@
       if (menuEmail) menuEmail.textContent = shownEmail;
       if (mobileMenuName) mobileMenuName.textContent = acct ? (acct.name || acct.handle) : escapeHtml(name);
       if (mobileMenuEmail) mobileMenuEmail.textContent = shownEmail;
-      if (headerAvatar) headerAvatar.innerHTML = avatarImgWithFallback(acct ? acct.handle : authorName(), acct ? acct.picture : '', 'avatar-img');
+      if (headerAvatar) headerAvatar.innerHTML = (acct && acct.picture)
+        ? avatarImgWithFallback(acct.handle || authorName(), acct.picture, 'avatar-img')
+        : '<i class="fas fa-user"></i>';
+      const topbarAvatar = document.getElementById('topbar-avatar');
+      if (topbarAvatar) topbarAvatar.innerHTML = (acct && acct.picture)
+        ? avatarImgWithFallback(acct.handle || authorName(), acct.picture, 'avatar-img')
+        : '<i class="fas fa-user"></i>';
       if (acct) {
         document.querySelectorAll('.join-btn').forEach(btn => { btn.innerHTML = `<i class="fas fa-circle-check"></i> <span>@${escapeHtml(acct.handle)}</span>`; });
       }
