@@ -320,11 +320,13 @@ async function handleAdminPending(request, env) {
     posts: (postRows.results || []).map(r => ({
       kind: 'post', id: r.id, category: r.category, title: r.title, body: r.body,
       createdAt: r.created_at,
-      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author }
+      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author },
+      reviewStage: 'harmful_content', approvalMode: 'harmful_content'
     })),
     replies: (replyRows.results || []).map(r => ({
       kind: 'reply', id: r.id, text: r.text, createdAt: r.created_at, postId: r.post_id,
-      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author }
+      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author },
+      reviewStage: 'harmful_content', approvalMode: 'harmful_content'
     }))
   });
 }
@@ -333,23 +335,54 @@ async function handleAdminItemAction(request, env, id, kind) {
   const body = await readJson(request);
   const action = String(body.action || '');
   const table = kind === 'post' ? 'posts' : 'replies';
-  const row = await env.DB.prepare(`SELECT id FROM ${table} WHERE id = ? AND status = 'under_review'`).bind(id).first();
-  if (!row) return json({ error: 'not_pending' }, 404);
-  if (action === 'approve-simple') {
-    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = NULL WHERE id = ?').bind('approved', id).run();
-    if (kind === 'post') {
-      await env.DB.prepare("UPDATE replies SET status = 'approved' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
-    }
-    return json({ ok: true, id, status: 'approved', approvalMode: null });
+  const row = await env.DB.prepare(`SELECT id, status FROM ${table} WHERE id = ?`).bind(id).first();
+  if (!row) return json({ error: 'not_found' }, 404);
+  const status = String(row.status || '');
+
+  // --- Stage 1: harmful-content review ---
+  // "Approve for monetization" removes the post from the review queue, holds it
+  // until the reviewer approves the content (status stays 'under_review' with
+  // approval_mode = 'content_passed').
+  if (action === 'approved') {
+    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('approved', 'content_passed', id).run();
+    return json({ ok: true, id, status: 'approved', approvalMode: 'content_passed' });
   }
+  if (action === 'reject-content') {
+    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ? WHERE id = ?').bind('rejected', id).run();
+    if (kind === 'post') {
+      await env.DB.prepare("UPDATE replies SET status = 'rejected' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+    }
+    return json({ ok: true, id, status: 'rejected' });
+  }
+
+  // --- Stage 2: monetization review ---
   if (action === 'approve-monetization') {
+    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
     await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('approved', 'monetization', id).run();
     if (kind === 'post') {
       await env.DB.prepare("UPDATE replies SET status = 'approved', approval_mode = 'monetization' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
     }
     return json({ ok: true, id, status: 'approved', approvalMode: 'monetization' });
   }
-  if (action === 'reject') {
+  if (action === 'reject-monetization') {
+    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
+    await env.DB.prepare('UPDATE ' + table + " SET status = 'approved', approval_mode = 'rejected_monetization' WHERE id = ?").bind(id).run();
+    return json({ ok: true, id, status: 'approved', approvalMode: 'rejected_monetization', monetized: false });
+  }
+
+  // Back-compat: the old single-step actions.
+  if (action === 'approve-simple') {
+    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = NULL WHERE id = ?').bind('approved', id).run();
+    if (kind === 'post') {
+      await env.DB.prepare("UPDATE replies SET status = 'approved' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+    }
+    return json({ ok: true, id, status: 'approved', approvalMode: null });
+  }
+  if (action === 'reject' || action === 'rejected') {
+    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
     await env.DB.prepare('UPDATE ' + table + ' SET status = ? WHERE id = ?').bind('rejected', id).run();
     if (kind === 'post') {
       await env.DB.prepare("UPDATE replies SET status = 'rejected' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
@@ -483,7 +516,7 @@ async function handleCreatePost(request, env) {
   await env.DB.prepare(
     'INSERT INTO posts (id, user_id, client_id, category, title, body, created_at, updated_at, views, status, approval_mode) VALUES (?,?,?,?,?,?,?,?,0,?,?)'
   ).bind(id, me.id, clientId, category, title, text, now, now, 'under_review', null).run();
-  return json({ id, createdAt: now, status: 'under_review' });
+  return json({ id, createdAt: now, status: 'under_review', reviewStage: 'harmful_content' });
 }
 
 async function handleDeletePost(request, env, id) {
@@ -717,8 +750,10 @@ async function handleSync(request, env) {
     if (!clientId) continue;
     const dup = await env.DB.prepare('SELECT id FROM posts WHERE user_id = ? AND client_id = ?').bind(me.id, clientId).first();
     if (dup) continue;
-    const pStatus = p.status === 'under_review' ? 'under_review' : 'approved';
-    const pMode = p.approval_mode || null;
+    // New content always starts in moderation (stage 1: harmful-content review),
+    // whatever status the client sent. Admins release it from the dashboard.
+    const pStatus = 'under_review';
+    const pMode = null;
     await env.DB.prepare(
       'INSERT INTO posts (id, user_id, client_id, category, title, body, created_at, updated_at, views, status, approval_mode) VALUES (?,?,?,?,?,?,?,?,0,?,?)'
     ).bind(crypto.randomUUID(), me.id, clientId, cleanHandle(p.category) || 'lounge', title, text,
@@ -747,8 +782,8 @@ async function handleSync(request, env) {
       const dup = await env.DB.prepare('SELECT id FROM replies WHERE user_id = ? AND client_id = ?').bind(me.id, clientId).first();
       if (dup) continue;
     }
-    const rStatus = r.status === 'under_review' ? 'under_review' : 'approved';
-    const rMode = r.approval_mode || null;
+    const rStatus = 'under_review';
+    const rMode = null;
     await env.DB.prepare('INSERT INTO replies (id, post_id, user_id, client_id, text, created_at, status, approval_mode) VALUES (?,?,?,?,?,?,?,?)')
       .bind(crypto.randomUUID(), post.id, me.id, clientId, text, Number(r.createdAt) || now, rStatus, rMode).run();
     results.replies++;

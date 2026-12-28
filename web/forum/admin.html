@@ -70,6 +70,7 @@
   .badge.actioned { background: rgba(34,197,94,.14); color: var(--green); }
   .badge.dismissed { background: rgba(163,169,182,.14); color: var(--text-2); }
   .badge.under_review { background: rgba(245,158,11,.16); color: var(--amber); }
+  .badge.monetization { background: rgba(56,132,255,.16); color: #6aa8ff; }
   .reason { font-weight: 600; }
   .meta { font-size: 12px; color: var(--text-3); font-family: var(--mono); }
   .post-title { font-weight: 650; margin: 8px 0 4px; }
@@ -98,6 +99,7 @@
 
 <header>
   <h1>Dot Circles <span>· Moderation</span></h1>
+  <span class="muted">2-stage review: harmful content → monetization</span>
   <div class="spacer"></div>
   <div id="session-controls" class="row hidden">
     <span class="muted" id="session-info"></span>
@@ -141,7 +143,23 @@
 
     <div id="reports"></div>
     <div id="empty" class="empty hidden">Nothing here.</div>
-    <h2 style="margin:22px 0 10px;font-size:14px;">Pending approval</h2>
+    <h2 style="margin:22px 0 4px;font-size:14px;">Pending approval</h2>
+    <p class="muted" style="margin:0 0 12px;">
+      Every new post goes through two reviews in order:
+      <strong>1 · General review</strong> (harmful-content check, always first) →
+      <strong>2 · Monetization review</strong> (approve to show &amp; monetize, or approve without monetization).
+    </p>
+    <div class="card" style="padding:12px 14px;margin-bottom:14px;">
+      <div class="row" style="gap:8px;">
+        <span class="muted">Showing</span>
+        <select id="pending-stage" onchange="loadPending()">
+          <option value="all">All pending</option>
+          <option value="harmful_content">Stage 1 · General review (harmful content)</option>
+          <option value="monetization">Stage 2 · Monetization review</option>
+        </select>
+        <button class="btn-ghost btn-sm" onclick="loadPending()">Reload</button>
+      </div>
+    </div>
     <div id="pending"></div>
     <div id="pending-empty" class="empty hidden">Nothing pending.</div>
     <p id="load-error" class="error hidden"></p>
@@ -293,11 +311,26 @@
     }
   }
 
+  function stageOf(item) {
+    return item.reviewStage || item.approvalMode || 'harmful_content';
+  }
+
+  function stageLabel(item) {
+    return stageOf(item) === 'monetization' ? 'Stage 2 · Monetization review' : 'Stage 1 · General review (harmful content)';
+  }
+
   async function loadPending() {
     try {
       const data = await api('/v1/admin/pending');
-      const items = (data.posts || []).concat(data.replies || []);
+      let items = (data.posts || []).concat(data.replies || []);
+      const filter = ($('pending-stage') && $('pending-stage').value) || 'all';
+      if (filter !== 'all') items = items.filter(item => stageOf(item) === filter);
+      const countAll = (data.posts || []).length + (data.replies || []).length;
       $('pending').innerHTML = items.map(item => {
+        const stage = stageOf(item);
+        const stageBadge = stage === 'monetization'
+          ? '<span class="badge monetization">Stage 2 · Monetization review</span>'
+          : '<span class="badge under_review">Stage 1 · General review</span>';
         const label = item.kind === 'post'
           ? `<div class="post-title">${esc(item.title || '(untitled)')}</div>`
           : `<div class="post-title">Reply on post ${esc((item.postId || '').slice(0, 8))}</div>`;
@@ -307,28 +340,47 @@
         const meta = `<span class="meta">${esc(item.kind === 'post' ? (item.category || '?') : 'reply')}</span>
            <span class="meta">by @${esc(item.author ? item.author.handle : 'unknown')}</span>
            <span class="meta">${esc(ago(item.createdAt))}</span>`;
-        const actions = `
-          <button class="btn-primary btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','approve-simple')">Approve (simple)</button>
-          <button class="btn-ghost btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','approve-monetization')">Approve for monetization</button>
-          <button class="btn-danger btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','reject')">Reject</button>`;
+        // Stage 1: harmful-content review. Approving moves the item to stage 2.
+        const stage1Actions = `
+          <button class="btn-primary btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','approved')">Approve content → Monetization review</button>
+          <button class="btn-danger btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','reject-content')">Reject (harmful)</button>`;
+        // Stage 2: monetization review.
+        const stage2Actions = `
+          <button class="btn-primary btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','approve-monetization')">Approve &amp; monetize</button>
+          <button class="btn-ghost btn-sm" onclick="actPending('${esc(item.id)}','${item.kind}','reject-monetization')">Approve without monetization</button>`;
         return `<article class="report">
           <div class="report-head">
-            <span class="badge under_review">under_review</span>
+            ${stageBadge}
             ${meta}
           </div>
           ${label}
           ${body}
-          <div class="actions">${actions}</div>
+          <div class="actions">${stage === 'monetization' ? stage2Actions : stage1Actions}</div>
         </article>`;
       }).join('');
-      $('pending-empty').classList.toggle('hidden', items.length > 0);
-    } catch (e) {}
+      const emptyEl = $('pending-empty');
+      if (emptyEl) {
+        emptyEl.textContent = filter === 'all'
+          ? 'Nothing pending.'
+          : (countAll ? 'Nothing pending in this review stage.' : 'Nothing pending.');
+        emptyEl.classList.toggle('hidden', items.length > 0);
+      }
+    } catch (e) {
+      const el = $('load-error');
+      if (el) { el.textContent = 'Could not load pending items: ' + e.message; el.classList.remove('hidden'); }
+    }
   }
 
   async function actPending(id, kind, action) {
+    const labels = {
+      'approved': 'Content approved — moved to Monetization review',
+      'reject-content': 'Rejected (harmful content)',
+      'approve-monetization': 'Approved & monetized',
+      'reject-monetization': 'Approved without monetization'
+    };
     try {
       await api('/v1/admin/' + (kind === 'post' ? 'posts' : 'replies') + '/' + encodeURIComponent(id) + '/action', { method: 'POST', body: { action } });
-      toast('Updated');
+      toast(labels[action] || 'Updated');
       refresh();
     } catch (e) {
       toast('Action failed: ' + e.message, true);
