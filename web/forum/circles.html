@@ -279,6 +279,48 @@
     .post-content { color: var(--text); font-size: 13px; line-height: 1.5; word-break: break-word; }
     .post-content p { margin: 0; }
 
+    .app-header .header-spacer { flex: 1; }
+    .header-account-btn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .header-account-btn .acct-avatar {
+      width: 24px; height: 24px; border-radius: 50%; overflow: hidden;
+      display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 11px;
+    }
+    .header-account-btn .acct-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .header-account-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    .signin-panel {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin: 0 0 12px; padding: 12px 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    }
+    .signin-panel .signin-copy { flex: 1; min-width: 160px; }
+    .signin-panel .signin-copy strong { display: block; font-size: 13.5px; color: var(--text); }
+    .signin-panel .signin-copy span { font-size: 12px; color: var(--text-2); }
+    .signin-panel .signin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .signin-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 36px; padding: 0 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .signin-btn .fa-google { color: #4285F4; }
+    .signin-btn.primary { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .signin-btn:hover { background: var(--surface-2); }
+
     .app-footer {
       padding: 16px 14px 26px;
       text-align: center;
@@ -288,6 +330,59 @@
       font-size: 11.5px;
       color: var(--text-3);
     }
+    .account-modal {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      align-items: flex-end; justify-content: center;
+      background: rgba(10, 10, 12, 0.55); padding: 0;
+    }
+    .account-modal.active { display: flex; }
+    .account-sheet {
+      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.25);
+    }
+    @media (min-width: 640px) {
+      .account-modal { align-items: center; padding: 20px; }
+      .account-sheet { border-radius: 18px; }
+    }
+    .account-sheet-head { display: flex; align-items: flex-start; gap: 10px; padding: 16px 16px 8px; }
+    .account-sheet-head h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .account-sheet-head p { margin: 4px 0 0; font-size: 12px; color: var(--text-2); }
+    .account-close { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; }
+    .account-sheet-body { padding: 8px 16px 18px; }
+    .account-hero { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+    .account-avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 16px; }
+    .account-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .account-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .account-note { font-size: 11.5px; color: var(--text-2); line-height: 1.45; margin-top: 2px; }
+    .account-cta-label { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 14px 0 2px; }
+    .google-btn {
+      display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%;
+      padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 700;
+      cursor: pointer; margin: 8px 0;
+    }
+    .google-btn:hover { background: var(--surface-2); }
+    .google-btn i { color: #4285F4; font-size: 15px; }
+    .google-btn:disabled { opacity: 0.6; cursor: default; }
+    .google-btn-signup { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .google-btn-signup:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .account-hint { font-size: 11px; color: var(--text-3); line-height: 1.5; margin: 8px 0 0; }
+    .account-handle-row { margin: 12px 2px 4px; }
+    .account-handle { font-weight: 700; color: var(--accent); font-size: 13px; }
+    .account-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .account-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 999px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .account-btn.secondary { border-color: var(--border); background: var(--surface-2); color: var(--text-2); }
+    .app-message {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 80;
+      max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 10px;
+      background: #161618; color: #fff; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .app-message.app-message-error { background: #d93025; }
   </style>
 </head>
 <body>
@@ -314,6 +409,10 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <h1 class="brand-name" style="cursor:pointer" onclick="toggleMenu()">Dot Circles</h1>
       </div>
+      <button type="button" class="header-account-btn" id="circles-account-btn" onclick="openAccountSheet()" aria-label="Sign in or your account">
+        <span class="acct-avatar" id="circles-acct-avatar"><i class="fas fa-user"></i></span>
+        <span id="circles-acct-label">Sign in</span>
+      </button>
       <button type="button" class="icon-btn hamburger-toggle" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
         <span></span>
         <span></span>
@@ -326,6 +425,16 @@
       <!-- Posts section -->
       <section class="posts-section" aria-labelledby="posts-heading">
         <h2 class="section-title" id="posts-heading">Featured Posts</h2>
+        <div class="signin-panel" id="circles-signin-panel" hidden>
+          <div class="signin-copy">
+            <strong>Welcome to Dot Circles</strong>
+            <span>Sign in or sign up with Google to post, reply and earn karma.</span>
+          </div>
+          <div class="signin-actions">
+            <button type="button" class="signin-btn primary" onclick="signInWithGoogle('signin')"><i class="fab fa-google"></i> Sign in</button>
+            <button type="button" class="signin-btn" onclick="signInWithGoogle('signup')"><i class="fab fa-google"></i> Sign up</button>
+          </div>
+        </div>
         <div class="posts-list" id="posts-list">
           <p class="loading-state">Loading posts...</p>
         </div>
@@ -337,6 +446,57 @@
       <p>Dot Circles • Conversations, karma and rewards</p>
     </footer>
   </div>
+
+
+  <!-- ========== ACCOUNT SHEET (Google sign-in / sign-up) ========== -->
+  <div class="account-modal" id="account-modal" onclick="if(event.target===this) closeAccountSheet()">
+    <div class="account-sheet" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="account-sheet-head">
+        <div>
+          <h2 id="account-title"><i class="fas fa-circle-user"></i> Your account</h2>
+          <p id="account-sub">Sign in or create your account with Google to sync across devices.</p>
+        </div>
+        <button type="button" class="account-close" onclick="closeAccountSheet()" aria-label="Close"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="account-sheet-body">
+        <div id="account-signed-out">
+          <div class="account-hero">
+            <span class="account-avatar"><i class="fas fa-user"></i></span>
+            <div>
+              <div class="account-title">You're browsing as a guest</div>
+              <div class="account-note">Sign in or sign up with Google to save your posts to your account and see them on every device.</div>
+            </div>
+          </div>
+          <p class="account-cta-label">Continue with your Google account</p>
+          <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle('signin')">
+            <i class="fab fa-google"></i> Sign in with Google
+          </button>
+          <button type="button" class="google-btn google-btn-signup" id="google-signup-btn" onclick="signInWithGoogle('signup')">
+            <i class="fab fa-google"></i> Sign up with Google
+          </button>
+          <p class="account-hint" id="google-hint"></p>
+        </div>
+        <div id="account-signed-in" hidden>
+          <div class="account-hero">
+            <span class="account-avatar" id="account-avatar"><i class="fas fa-user"></i></span>
+            <div>
+              <div class="account-title" id="account-name">Creator</div>
+              <div class="account-note" id="account-email">—</div>
+            </div>
+          </div>
+          <div class="account-handle-row">
+            <span class="account-handle" id="account-handle">@handle</span>
+          </div>
+          <div class="account-actions">
+            <button type="button" class="account-btn" onclick="openMyProfile()"><i class="fas fa-id-card"></i> My profile</button>
+            <button type="button" class="account-btn secondary" onclick="signOut()"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</button>
+          </div>
+          <p class="account-hint" id="account-sync-status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="app-message" id="app-message" role="status" aria-live="polite" hidden></div>
 
   <script>
     function selectCategory(category) {
@@ -378,6 +538,205 @@
         || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
     }
 
+    // ==================== ACCOUNT (Google sign-in / sign-up) ====================
+    var ACCOUNT_KEY = 'dc_account_v1';
+    var account = { token: '', user: null };
+    var pendingAuthResolve = null;
+
+    function loadAccount() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null');
+        if (raw && raw.token) account = { token: raw.token, user: raw.user || null };
+        else account = { token: '', user: null };
+      } catch (e) { account = { token: '', user: null }; }
+    }
+    function saveAccount() { try { localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account)); } catch (e) {} }
+    function isSignedIn() { return !!(account && account.token); }
+
+    function apiBase() {
+      try { if (window.DOTCIRCLES_API_BASE) return String(window.DOTCIRCLES_API_BASE).replace(/\/+$/, ''); } catch (e) {}
+      try {
+        if (window.AndroidAuth && typeof window.AndroidAuth.getApiBaseUrl === 'function') {
+          var fromNative = String(window.AndroidAuth.getApiBaseUrl() || '').trim();
+          if (fromNative) return fromNative.replace(/\/+$/, '');
+        }
+      } catch (e) {}
+      return 'https://dotcircles-api.dotcircles-proxy.workers.dev';
+    }
+    function googleClientId() {
+      try { if (window.DOTCIRCLES_GOOGLE_CLIENT_ID) return String(window.DOTCIRCLES_GOOGLE_CLIENT_ID).trim(); } catch (e) {}
+      try {
+        if (window.AndroidAuth && typeof window.AndroidAuth.getGoogleClientId === 'function') {
+          return String(window.AndroidAuth.getGoogleClientId() || '').trim();
+        }
+      } catch (e) {}
+      return '';
+    }
+    function apiRequest(path, options) {
+      options = options || {};
+      var headers = { 'content-type': 'application/json' };
+      if (options.auth !== false && account.token) headers.authorization = 'Bearer ' + account.token;
+      return fetch(apiBase() + path, {
+        method: options.method || 'GET',
+        headers: headers,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (!res.ok) {
+            var err = new Error((data && data.error) || ('http_' + res.status));
+            err.status = res.status;
+            throw err;
+          }
+          return data || {};
+        });
+      });
+    }
+
+    window.AndroidAuthResult = function (payload) {
+      var resolve = pendingAuthResolve;
+      pendingAuthResolve = null;
+      if (resolve) resolve(payload || {});
+    };
+    function nativeGoogleSignIn() {
+      return new Promise(function (resolve) {
+        pendingAuthResolve = resolve;
+        try { window.AndroidAuth.signIn(); }
+        catch (e) { pendingAuthResolve = null; resolve({ error: 'sign_in_unavailable' }); }
+      });
+    }
+    function loadGoogleIdentityScript() {
+      return new Promise(function (resolve, reject) {
+        if (window.google && window.google.accounts && window.google.accounts.id) return resolve();
+        var existing = document.getElementById('gsi-script');
+        if (existing) {
+          existing.addEventListener('load', function () { resolve(); });
+          existing.addEventListener('error', function () { reject(new Error('gsi_load_failed')); });
+          return;
+        }
+        var s = document.createElement('script');
+        s.id = 'gsi-script';
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true; s.defer = true;
+        s.onload = function () { resolve(); };
+        s.onerror = function () { reject(new Error('gsi_load_failed')); };
+        document.head.appendChild(s);
+      });
+    }
+    function webGoogleSignIn(clientId) {
+      return loadGoogleIdentityScript().then(function () {
+        return new Promise(function (resolve, reject) {
+          try {
+            window.google.accounts.id.initialize({
+              client_id: clientId,
+              callback: function (resp) { resolve(resp && resp.credential ? { idToken: resp.credential } : { error: 'no_credential' }); },
+              auto_select: false,
+              cancel_on_tap_outside: true
+            });
+            window.google.accounts.id.prompt(function (notification) {
+              if (notification && notification.isNotDisplayed && notification.isNotDisplayed()) {
+                var holder = document.getElementById('google-signin-btn');
+                if (holder) window.google.accounts.id.renderButton(holder, { theme: 'outline', size: 'large', width: 320 });
+              }
+            });
+          } catch (e) { reject(e); }
+        });
+      });
+    }
+
+    function showAccountMessage(msg, isError) {
+      var el = document.getElementById('app-message');
+      if (!el) return;
+      el.innerHTML = (isError ? '<i class="fas fa-exclamation-circle"></i> ' : '<i class="fas fa-check-circle"></i> ') + escapeHtml(msg);
+      el.classList.toggle('app-message-error', !!isError);
+      el.hidden = false;
+      clearTimeout(showAccountMessage._t);
+      showAccountMessage._t = setTimeout(function () { el.hidden = true; el.innerHTML = ''; }, 3500);
+    }
+
+    function renderAccountUI() {
+      var signed = isSignedIn();
+      var btn = document.getElementById('circles-account-btn');
+      var label = document.getElementById('circles-acct-label');
+      var avatar = document.getElementById('circles-acct-avatar');
+      if (label) label.textContent = signed ? ('@' + (account.user && account.user.handle ? account.user.handle : 'you')) : 'Sign in';
+      if (avatar && signed) {
+        if (account.user && account.user.picture) avatar.innerHTML = '<img src="' + escapeHtml(account.user.picture) + '" alt="">';
+        else avatar.innerHTML = '<i class="fas fa-user"></i>';
+      }
+      var panel = document.getElementById('circles-signin-panel');
+      if (panel) panel.hidden = signed;
+      var out = document.getElementById('account-signed-out');
+      var inn = document.getElementById('account-signed-in');
+      if (out) out.hidden = signed;
+      if (inn) inn.hidden = !signed;
+      if (!signed) {
+        var hint = document.getElementById('google-hint');
+        if (hint) {
+          hint.textContent = !googleClientId() ? 'Google sign-in is not configured yet.'
+            : (window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function'
+              ? 'Signing in uses your Google account on this device.'
+              : 'Signing in uses your Google account in this browser.');
+        }
+        return;
+      }
+      var u = account.user || {};
+      var nameEl = document.getElementById('account-name'); if (nameEl) nameEl.textContent = u.name || u.handle || 'Creator';
+      var emailEl = document.getElementById('account-email'); if (emailEl) emailEl.textContent = u.email || 'Signed in with Google';
+      var handleEl = document.getElementById('account-handle'); if (handleEl) handleEl.textContent = '@' + (u.handle || '');
+      var av = document.getElementById('account-avatar');
+      if (av) av.innerHTML = u.picture ? '<img src="' + escapeHtml(u.picture) + '" alt="">' : '<i class="fas fa-user"></i>';
+    }
+
+    function openAccountSheet() {
+      renderAccountUI();
+      var modal = document.getElementById('account-modal');
+      if (modal) modal.classList.add('active');
+    }
+    function closeAccountSheet() {
+      var modal = document.getElementById('account-modal');
+      if (modal) modal.classList.remove('active');
+    }
+    function openMyProfile() {
+      closeAccountSheet();
+      window.location.href = 'myprofile.html';
+    }
+
+    function signInWithGoogle(mode) {
+      var signup = mode === 'signup';
+      if (isSignedIn()) { openAccountSheet(); return Promise.resolve(); }
+      var clientId = googleClientId();
+      if (!clientId) { showAccountMessage('Google sign-in is not configured yet.', true); return Promise.resolve(); }
+      return (window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function'
+        ? nativeGoogleSignIn() : webGoogleSignIn(clientId))
+        .then(function (result) {
+          if (!result || !result.idToken) {
+            showAccountMessage(result && result.error === 'sign_in_cancelled' ? 'Sign-in cancelled.' : 'Could not sign in with Google.', true);
+            return;
+          }
+          return apiRequest('/v1/auth/google', { method: 'POST', auth: false, body: { idToken: result.idToken } })
+            .then(function (data) {
+              account = { token: data.token, user: data.user || null };
+              saveAccount();
+              if (data.isNew) { try { localStorage.setItem('circles_suggested_username', data.user.handle); } catch (e) {} }
+              try { localStorage.removeItem('circles_circles_cache_v1'); } catch (e) {}
+              location.reload();
+            });
+        })
+        .catch(function (e) { showAccountMessage('Google sign-in failed: ' + (e && e.message ? e.message : 'unknown'), true); });
+    }
+
+    function signOut() {
+      apiRequest('/v1/auth/logout', { method: 'POST' }).catch(function () {});
+      try { if (window.AndroidAuth && typeof window.AndroidAuth.signOut === 'function') window.AndroidAuth.signOut(); } catch (e) {}
+      account = { token: '', user: null };
+      saveAccount();
+      try { localStorage.removeItem('circles_circles_cache_v1'); } catch (e) {}
+      closeAccountSheet();
+      loadAccount();
+      renderAccountUI();
+      loadPosts();
+    }
+
     function renderEmptyState() {
       var inApp = isNativeApp();
       var actions = inApp
@@ -386,7 +745,7 @@
           '<a class="secondary-link" href="category/home.html">Browse all posts</a>';
       var body = inApp
         ? 'Posts and replies you share will show up here. Pick a category from the menu to join the conversation.'
-        : 'Sign in from the Android app to post, reply and earn karma on Dot Circles.';
+        : 'Sign in or sign up with Google to post, reply and earn karma on Dot Circles.';
       document.getElementById('posts-list').innerHTML =
         '<div class="empty-state">' +
           '<div class="empty-state-icon" aria-hidden="true">' +
@@ -398,19 +757,8 @@
         '</div>';
     }
 
-    function loadPosts() {
-      var postsList = document.getElementById('posts-list');
-      var localPosts = [];
-      try {
-        localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
-      } catch (e) {
-        localPosts = [];
-      }
-      if (!Array.isArray(localPosts) || localPosts.length === 0) {
-        renderEmptyState();
-        return;
-      }
-      postsList.innerHTML = localPosts.map(function (post) {
+    function renderPostList(postsList, list) {
+      postsList.innerHTML = list.map(function (post) {
         return '<article class="post-item">' +
           '<div class="post-meta">' +
             '<span class="post-author">' + escapeHtml(post.author || 'Guest') + '</span>' +
@@ -419,6 +767,26 @@
           '<div class="post-content"><p>' + escapeHtml(post.body || 'No content').replace(/\n/g, '<br>') + '</p></div>' +
         '</article>';
       }).join('');
+    }
+
+    function loadPosts() {
+      var postsList = document.getElementById('posts-list');
+      if (isSignedIn()) {
+        apiRequest('/v1/feed?limit=50&author=' + encodeURIComponent(account.user && account.user.handle ? account.user.handle : ''))
+          .then(function (feed) {
+            var mine = (feed && Array.isArray(feed.posts) ? feed.posts : []).map(function (p) {
+              return { author: '@' + ((p.author && p.author.handle) || ''), body: p.title + (p.body ? ' — ' + p.body : ''), createdAt: p.createdAt };
+            });
+            if (!mine.length) { renderEmptyState(); return; }
+            renderPostList(postsList, mine);
+          })
+          .catch(function () { renderEmptyState(); });
+        return;
+      }
+      var localPosts = [];
+      try { localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]'); } catch (e) { localPosts = []; }
+      if (!Array.isArray(localPosts) || localPosts.length === 0) { renderEmptyState(); return; }
+      renderPostList(postsList, localPosts);
     }
 
     // Hamburger menu (left drawer) toggle
@@ -447,7 +815,11 @@
       if (hamburgerMenu) hamburgerMenu.classList.remove('active');
     });
 
-    document.addEventListener('DOMContentLoaded', loadPosts);
+    document.addEventListener('DOMContentLoaded', function () {
+      loadAccount();
+      renderAccountUI();
+      loadPosts();
+    });
   </script>
 </body>
 </html>
