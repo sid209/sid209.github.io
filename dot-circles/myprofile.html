@@ -53,6 +53,35 @@
     .topbar-avatar .user-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 14px; border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(245, 78, 0, 0.3); }
     .topbar-avatar .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .topbar-avatar:hover .user-avatar { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .payout-form { display: flex; flex-direction: column; gap: 14px; }
+    .payout-form-note {
+      display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 8px;
+      font-size: 12px; color: var(--text-2); line-height: 1.5;
+    }
+    .payout-form-note i { color: var(--accent); margin-top: 2px; flex: none; }
+    .payout-field { display: flex; flex-direction: column; gap: 6px; }
+    .payout-field .payout-label { font-size: 12px; font-weight: 600; color: var(--text-2); white-space: normal; }
+    .payout-field .payout-label em { color: var(--accent); font-style: normal; }
+    .payout-input {
+      width: 100%; height: 40px; padding: 0 11px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border-strong, var(--border)); border-radius: 9px; font: inherit; font-size: 13.5px; outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .payout-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .payout-select { appearance: none; cursor: pointer; }
+    .payout-textarea { height: auto; min-height: 92px; padding: 10px 11px; resize: vertical; line-height: 1.5; }
+    .payout-msg { margin: 0; font-size: 12px; font-weight: 600; color: var(--red, #d93025); }
+    .payout-msg.ok { color: var(--revenue, #1a7f37); }
+    .payout-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+    .payout-save {
+      display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px;
+      border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .payout-save:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .payout-save:disabled { opacity: 0.6; cursor: default; }
+    .payout-saved { font-size: 11.5px; color: var(--text-3); }
   </style>
 </head>
 <body>
@@ -139,7 +168,35 @@
 
         <section>
           <h2 class="page-title">My payout info</h2>
-          <div class="payout-info" id="payout-info"></div>
+          <form class="payout-info payout-form" id="payout-form" onsubmit="event.preventDefault(); savePayoutInfo();" novalidate>
+            <p class="payout-form-note"><i class="fas fa-circle-info"></i> <span>The app does not process real-money payouts. The in-app payout minimum is $80 and displayed revenue is hard-capped at $76. Your details are stored on this device only.</span></p>
+            <label class="payout-field" for="payout-email">
+              <span class="payout-label">Email for payout notifications <em>*</em></span>
+              <input type="email" class="payout-input" id="payout-email" name="email" placeholder="you@example.com" autocomplete="email" required>
+            </label>
+            <label class="payout-field" for="payout-method">
+              <span class="payout-label">Preferred payout method</span>
+              <select class="payout-input payout-select" id="payout-method" name="method">
+                <option value="paypal">PayPal</option>
+                <option value="bank">Bank Deposit</option>
+                <option value="upi">UPI</option>
+                <option value="other">Other — specify in notes</option>
+              </select>
+            </label>
+            <label class="payout-field" for="payout-details">
+              <span class="payout-label">Payout details <em>*</em></span>
+              <textarea class="payout-input payout-textarea" id="payout-details" name="details" rows="4" placeholder="PayPal email, bank account number &amp; IFSC, or UPI ID..." required></textarea>
+            </label>
+            <label class="payout-field" for="payout-notes">
+              <span class="payout-label">Notes (optional)</span>
+              <textarea class="payout-input payout-textarea" id="payout-notes" name="notes" rows="3" placeholder="Any special instructions, tax info, etc."></textarea>
+            </label>
+            <p class="payout-msg" id="payout-msg" role="status" aria-live="polite" hidden></p>
+            <div class="payout-actions">
+              <button type="submit" class="payout-save" id="payout-save-btn"><i class="fas fa-floppy-disk"></i> Save payout info</button>
+              <span class="payout-saved" id="payout-saved"></span>
+            </div>
+          </form>
         </section>
       </div>
     </div>
@@ -735,20 +792,60 @@
       }).join('');
     }
 
+    function payoutStorageKey() {
+      return 'circles_payout_info_v1_' + (myHandle() || 'guest').toLowerCase();
+    }
+    function loadPayout() {
+      var raw = loadJson(payoutStorageKey(), null);
+      return raw && typeof raw === 'object' ? raw : null;
+    }
     function renderPayout() {
-      var el = $('payout-info');
-      var name = (myHandle() || 'guest').toLowerCase();
-      var raw = loadJson('circles_payout_info_v1_' + name, null);
-      if (!raw) {
-        el.innerHTML = '<p>No payout info saved yet.</p>' +
-          '<p style="margin-top:8px"><a class="footer-link" href="circles.html">Add payout info from the forum</a></p>';
-        return;
+      var info = loadPayout() || {};
+      var email = $('payout-email'), method = $('payout-method'), details = $('payout-details'), notes = $('payout-notes');
+      if (email) email.value = info.email || '';
+      if (method) method.value = info.method || 'paypal';
+      if (details) details.value = info.details || '';
+      if (notes) notes.value = info.notes || '';
+      var saved = $('payout-saved');
+      if (saved) {
+        saved.textContent = info.savedAt
+          ? 'Saved ' + new Date(Number(info.savedAt)).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : 'Not saved yet';
       }
-      el.innerHTML =
-        (raw.email ? '<p><strong>Email:</strong> ' + esc(raw.email) + '</p>' : '') +
-        (raw.method ? '<p><strong>Method:</strong> ' + esc(raw.method) + '</p>' : '') +
-        (raw.details ? '<p><strong>Details:</strong> ' + esc(raw.details) + '</p>' : '') +
-        (raw.notes ? '<p><strong>Notes:</strong> ' + esc(raw.notes) + '</p>' : '');
+      var msg = $('payout-msg');
+      if (msg) { msg.hidden = true; msg.textContent = ''; }
+    }
+    function setPayoutMessage(text, ok) {
+      var msg = $('payout-msg');
+      if (!msg) return;
+      if (!text) { msg.hidden = true; msg.textContent = ''; return; }
+      msg.textContent = text;
+      msg.classList.toggle('ok', !!ok);
+      msg.hidden = false;
+    }
+    function savePayoutInfo() {
+      var email = $('payout-email').value.trim();
+      var method = $('payout-method').value;
+      var details = $('payout-details').value.trim();
+      var notes = $('payout-notes').value.trim();
+      if (!email || !details) {
+        setPayoutMessage('Please fill in the email and payout details.', false);
+        return false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setPayoutMessage('Enter a valid email address.', false);
+        return false;
+      }
+      var info = { email: email, method: method, details: details, notes: notes, savedAt: Date.now() };
+      try { localStorage.setItem(payoutStorageKey(), JSON.stringify(info)); } catch (e) {
+        setPayoutMessage('Could not save on this device (storage unavailable).', false);
+        return false;
+      }
+      var saved = $('payout-saved');
+      if (saved) saved.textContent = 'Saved ' + new Date(info.savedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      setPayoutMessage('Payout info saved on this device.', true);
+      showToast('Payout info saved on this device.');
+      return true;
     }
 
     function renderAll() { renderHeader(); renderStats(); renderPosts(); renderPayout(); }
