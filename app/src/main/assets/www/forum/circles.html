@@ -312,13 +312,19 @@
       </button>
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <h1 class="brand-name" style="cursor:pointer" onclick="toggleMenu()">Dot Circles</h1>
+        <h1 class="brand-name" style="cursor:pointer" onclick="toggleHamburger(this)">Dot Circles</h1>
       </div>
-      <button type="button" class="icon-btn hamburger-toggle" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
+      <button type="button" class="icon-btn hamburger-toggle" onclick="toggleHamburger(this)" aria-label="Open menu" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
       </button>
+    <!-- Compose Button -->
+    <button class="compose-btn" onclick="openComposeModal()" aria-label="Start a new conversation">
+      <i class="fas fa-pen-to-square"></i> New post
+    </button>
+
+
     </header>
 
     <!-- Main Content -->
@@ -332,7 +338,60 @@
       </section>
     </main>
 
-    <!-- Footer -->
+    
+  <!-- ========== COMPOSE MODAL ========== -->
+  <div class="modal-overlay" id="compose-modal" onclick="if(event.target===this) closeComposeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fas fa-pen-to-square"></i> Start a conversation</h2>
+          <p>Share a journey, tool, or thought with a Circle</p>
+        </div>
+        <button class="modal-close" onclick="closeComposeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="compose-circle">Post to circle</label>
+        <select class="field-input field-select" id="compose-circle">
+          <option value="general">General</option>
+          <option value="journey">Journeys</option>
+          <option value="tools">Verified Tools &amp; Services</option>
+          <option value="coupons">Coupons, Early Access &amp; Free Trials</option>
+          <option value="testers_reviews">Testers &amp; Reviews</option>
+          <option value="lounge">The Lounge</option>
+          <option value="qa">Q&amp;A</option>
+        </select>
+
+        <label class="field-label" for="compose-title">Title</label>
+        <input type="text" class="field-input" id="compose-title" placeholder="Give your conversation a title" maxlength="120" autocomplete="off">
+
+        <label class="field-label" for="compose-body">What's on your mind?</label>
+        <style>
+        .rich-editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .rich-editor-btn { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-1); cursor: pointer; font-size: 12px; }
+        .rich-editor-btn:hover { background: var(--accent-soft); }
+        .rich-editor { min-height: 180px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; outline: none; cursor: text; line-height: 1.5; }
+        .rich-editor:focus { border-color: var(--accent); }
+        .rich-editor h1 { font-size: 1.5em; margin: 0.6em 0 0.3em; }
+        .rich-editor h2 { font-size: 1.25em; margin: 0.6em 0 0.3em; }
+        .rich-editor h3 { font-size: 1.1em; margin: 0.6em 0 0.3em; }
+        .rich-editor img { max-width: 100%; height: auto; }
+        </style>
+        <div class="rich-editor-toolbar">
+          <button type="button" class="rich-editor-btn" onclick="richExec('bold')" title="Bold">B</button>
+          <button type="button" class="rich-editor-btn" onclick="richExec('italic')" title="Italic"><em>I</em></button>
+          <button type="button" class="rich-editor-btn" onclick="richExec('underline')" title="Underline"><u>U</u></button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h1')" title="Heading 1">H1</button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h2')" title="Heading 2">H2</button>
+          <button type="button" class="rich-editor-btn" onclick="richHeading('h3')" title="Heading 3">H3</button>
+          <button type="button" class="rich-editor-btn" onclick="richInsertImage()" title="Insert image">Image</button>
+          <button type="button" class="rich-editor-btn" onclick="richInsertLink()" title="Insert link">Link</button>
+        </div>
+        <div id="compose-body" class="rich-editor" contenteditable="true" data-placeholder="What's on your mind? Add headings, images, links..."></div>
+
+        <p class="compose-limit" id="compose-limit">1 free post left today</p>
+  </div>
+
+<!-- Footer -->
     <footer class="app-footer">
       <p>Dot Circles • Conversations, karma and rewards</p>
     </footer>
@@ -378,6 +437,45 @@
         || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
     }
 
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('dotcircles_theme', next); } catch (e) {}
+    }
+    function togglePostLike(btn) {
+      var on = btn.classList.toggle('liked');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      showToast(on ? 'Liked. Thanks for the love.' : 'Like removed.');
+    }
+    function sharePostByIndex(btn) {
+      var i = Number(btn && btn.getAttribute('data-index'));
+      var list = window.__dcLocalPosts || [];
+      return sharePostLink(list[i]);
+    }
+    function sharePostLink(post) {
+      var title = post && post.title ? post.title : 'Dot Circles post';
+      var url = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function () {});
+        return;
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { showToast('Post link copied to clipboard.'); });
+        } else {
+          prompt('Copy this post link:', url);
+        }
+      } catch (e) { prompt('Copy this post link:', url); }
+    }
+    function toggleHamburger(toggle) {
+      var menu = document.getElementById('hamburger-menu');
+      if (!menu) return;
+      var isOpen = toggle.classList.toggle('active');
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      menu.classList.toggle('active', isOpen);
+      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
     function renderEmptyState() {
       var inApp = isNativeApp();
       var actions = inApp
@@ -410,41 +508,208 @@
         renderEmptyState();
         return;
       }
-      postsList.innerHTML = localPosts.map(function (post) {
+      window.__dcLocalPosts = localPosts;
+      postsList.innerHTML = localPosts.map(function (post, index) {
+        var cat = String(post.category || 'general');
         return '<article class="post-item">' +
           '<div class="post-meta">' +
             '<span class="post-author">' + escapeHtml(post.author || 'Guest') + '</span>' +
-            '<span class="post-date">' + getTimeAgo(post.createdAt) + '</span>' +
+            '<span class="post-date">' + escapeHtml(cat.replace('_', ' ')) + ' \u00b7 ' + getTimeAgo(post.createdAt) + '</span>' +
           '</div>' +
-          '<div class="post-content"><p>' + escapeHtml(post.body || 'No content').replace(/\n/g, '<br>') + '</p></div>' +
+          '<h3 class="post-title">' + escapeHtml(post.title || 'Untitled') + '</h3>' +
+          '<div class="post-content">' + (post.body || '<p>No content</p>') + '</div>' +
+          '<div class="post-actions">' +
+            '<button type="button" class="post-like-btn" onclick="togglePostLike(this)"><i class="fas fa-heart"></i> Like</button>' +
+            '<button type="button" class="post-share-btn" data-index="' + index + '" onclick="sharePostByIndex(this)"><i class="fas fa-share"></i> Share</button>' +
+          '</div>' +
         '</article>';
       }).join('');
     }
-
-    // Hamburger menu (left drawer) toggle
-    var hamburgerMenu = document.getElementById('hamburger-menu');
-
     function toggleMenu() {
-      if (!hamburgerMenu) return;
-      var isOpen = hamburgerMenu.classList.toggle('active');
+      var menu = document.getElementById('hamburger-menu');
+      if (!menu) return;
+      var isOpen = menu.classList.toggle('active');
+      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
       var btn = document.querySelector('.hamburger-toggle');
       if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      hamburgerMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     }
 
     function closeMenu() {
-      if (!hamburgerMenu) return;
-      hamburgerMenu.classList.remove('active');
+      var menu = document.getElementById('hamburger-menu');
+      if (!menu) return;
+      menu.classList.remove('active');
+      menu.setAttribute('aria-hidden', 'true');
       var btn = document.querySelector('.hamburger-toggle');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-      hamburgerMenu.setAttribute('aria-hidden', 'true');
+      if (btn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function requireIdentity() {
+      var name = '';
+      try { name = (localStorage.getItem('dotcircles_identity_name') || '').trim(); } catch (e) {}
+      if (name) return true;
+      showToast('Sign in to post or reply on Dot Circles.', true);
+      return false;
+    }
+
+    function authorName() {
+      try { return (localStorage.getItem('dotcircles_identity_name') || 'guest').trim(); } catch (e) { return 'guest'; }
+    }
+
+    function CATEGORY_ICONS_GET(key) {
+      var icons = {
+        general: 'fa-comments', journey: 'fa-route', tools: 'fa-toolbox',
+        coupons: 'fa-ticket', testers_reviews: 'fa-star', lounge: 'fa-mug-hot',
+        qa: 'fa-circle-question', competitions: 'fa-trophy'
+      };
+      return icons[key] || 'fa-comments';
+    }
+
+    function bodyToHtml(text) {
+      return String(text || '')
+        .split(/\n{2,}/)
+        .map(function (p) { return '<p>' + escapeHtml(p).replace(/\n/g, '<br>') + '</p>'; })
+        .join('');
+    }
+
+    function postsLeftToday() {
+      var key = 'dotcircles_posts_today_' + new Date().toDateString();
+      var used = 0;
+      try { used = Number(localStorage.getItem(key) || 0); } catch (e) {}
+      return Math.max(0, 1 - used);
+    }
+
+    function showToast(message) {
+      var el = document.getElementById('dc-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'dc-toast';
+        el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161618;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);';
+        document.body.appendChild(el);
+      }
+      el.textContent = message;
+      el.style.display = 'block';
+      clearTimeout(window._dcToastTimer);
+      window._dcToastTimer = setTimeout(function () { el.style.display = 'none'; }, 3200);
+    }
+
+    function richEditorEl() {
+      var el = document.getElementById('compose-body');
+      return (el && el.isContentEditable) ? el : null;
+    }
+    function richExec(cmd) {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      ed.focus();
+      try { document.execCommand(cmd, false, null); } catch (e) {}
+    }
+    function richHeading(tag) {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      ed.focus();
+      try { document.execCommand('formatBlock', false, tag); } catch (e) {}
+    }
+    function richInsertImage() {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      var url = prompt('Image URL (https://...)', 'https://');
+      if (!url) return;
+      ed.focus();
+      document.execCommand('insertHTML', false, '<img src="' + url.replace(/"/g, '&quot;') + '" alt="" style="max-width:100%;">');
+    }
+    function richInsertLink() {
+      var ed = richEditorEl();
+      if (!ed) { showToast('Click inside the post box first.'); return; }
+      var url = prompt('Link URL (https://...)', 'https://');
+      if (!url) return;
+      ed.focus();
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        try { document.execCommand('createLink', false, url); } catch (e) {}
+      } else {
+        try { document.execCommand('insertHTML', false, '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>'); } catch (e) {}
+      }
+    }
+    function richEditorHtml() {
+      var ed = richEditorEl();
+      if (!ed) return '';
+      var html = ed.innerHTML.trim();
+      if (!html) return '';
+      if (!/<[a-z]/i.test(html)) return bodyToHtml(ed.textContent.trim());
+      return html;
+    }
+    function clearComposeBody() {
+      var ed = document.getElementById('compose-body');
+      if (!ed) return;
+      if (ed.isContentEditable) ed.innerHTML = '';
+      else ed.value = '';
+    }
+    function openComposeModal() {
+      if (!requireIdentity()) return;
+      document.getElementById('compose-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeComposeModal() {
+      document.getElementById('compose-modal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function submitCompose() {
+      if (!requireIdentity()) return;
+      if (postsLeftToday() <= 0) {
+        showToast('Daily limit reached - 1 free post per day. Resets at midnight.');
+        return;
+      }
+      var circleEl = document.getElementById('compose-circle');
+      var titleEl  = document.getElementById('compose-title');
+      var bodyEl   = document.getElementById('compose-body');
+
+      var circle = circleEl.value;
+      var title  = titleEl.value.trim();
+      var bodyIsRich = !!(bodyEl && bodyEl.isContentEditable);
+      var body   = bodyIsRich ? richEditorHtml() : bodyEl.value.trim();
+
+      var ok = true;
+      if (!title) { titleEl.style.borderColor = '#d93025'; setTimeout(function () { titleEl.style.borderColor = ''; }, 800); ok = false; }
+      if (bodyIsRich && !(bodyEl.textContent || '').trim() || !bodyIsRich && !body) { bodyEl.style.borderColor  = '#d93025'; setTimeout(function () { bodyEl.style.borderColor  = ''; }, 800); ok = false; }
+      if (!ok) { showToast('Add a title and some content to post'); return; }
+
+      var newPost = {
+        id: 'u' + Date.now(),
+        category: circle,
+        icon: CATEGORY_ICONS_GET(circle),
+        title: title,
+        body: bodyIsRich ? body : bodyToHtml(body),
+        author: authorName(),
+        createdAt: Date.now()
+      };
+
+      try {
+        var posts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
+        posts.unshift(newPost);
+        localStorage.setItem('my_local_posts', JSON.stringify(posts));
+      } catch (e) {}
+
+      try {
+        var key = 'dotcircles_posts_today_' + new Date().toDateString();
+        localStorage.setItem(key, String(Number(localStorage.getItem(key) || 0) + 1));
+      } catch (e) {}
+
+      titleEl.value = '';
+      clearComposeBody();
+      closeComposeModal();
+      if (typeof loadPosts === 'function') loadPosts();
+      showToast('Posted to ' + circle.replace('_', ' ') + '.');
     }
 
     document.addEventListener('click', function (event) {
       if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle') || event.target.closest('.brand-name')) {
         return;
       }
-      if (hamburgerMenu) hamburgerMenu.classList.remove('active');
+      closeMenu();
     });
 
     document.addEventListener('DOMContentLoaded', loadPosts);
