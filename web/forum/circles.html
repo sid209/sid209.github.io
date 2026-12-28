@@ -8,187 +8,275 @@
   <meta http-equiv="Expires" content="0">
   <meta name="description" content="Dot Circles is a conversation platform where posts earn karma and revenue. Share journeys, tools, coupons and more.">
   <title>Dot Circles · converse — a conversation platform</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23f54e00'/%3E">
-  <link rel="stylesheet" href="css/forums.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23f54e00'/%3E%3C/svg%3E">
   <style>
-    /* Unified color palette */
     :root {
-      --primary: #e85d04;
-      --primary-soft: #fff7f2;
-      --primary-border: #e85d04;
-      --surface: #f8fafc;
-      --surface-elevated: #ffffff;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #1e293b;
-      --text-secondary: #64748b;
-      --muted: #94a3b8;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --info: #3b82f6;
-      --radius: 8px;
-      --radius-sm: 6px;
-      --radius-lg: 12px;
-      --spacing-xs: 4px;
-      --spacing-sm: 8px;
-      --spacing-md: 16px;
-      --spacing-lg: 24px;
-      --spacing-xl: 32px;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f5f5f5;
+      --border: #e7e7e7;
+      --border-strong: #d8d8d8;
+      --text: #161618;
+      --text-2: #5f5f64;
+      --text-3: #91919a;
+      --accent: #f54e00;
+      --accent-hover: #d94400;
+      --accent-soft: #fff1ea;
+      --accent-border: #ffd2bd;
+      --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
     }
-    .dark {
-      --primary: #f97316;
-      --primary-soft: #fff7f2;
-      --primary-border: #f97316;
-      --surface: #1e293b;
-      --surface-elevated: #0f172a;
-      --border: #334155;
-      --border-strong: #475569;
-      --text: #f8fafc;
-      --text-secondary: #94a3b8;
-      --muted: #94a3b8;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --info: #3b82f6;
-      --radius: 8px;
-      --radius-sm: 6px;
-      --radius-lg: 12px;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    [data-theme="dark"] {
+      --bg: #0c0c0d;
+      --surface: #141416;
+      --surface-2: #1a1a1d;
+      --border: #27272b;
+      --border-strong: #37373d;
+      --text: #f0f0f1;
+      --text-2: #a7a7ad;
+      --text-3: #8a8a93;
+      --accent: #ff6a2b;
+      --accent-hover: #ff8049;
+      --accent-soft: #2b1811;
+      --accent-border: #4a2a1a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
-    /* Category strip (horizontal slider, left to right on one line) */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; }
+
+    /* ====== HEADER ====== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 56px;
+      padding: 0 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .icon-btn {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    .icon-btn svg { width: 16px; height: 16px; display: block; }
+    .brand {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-mark {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.75px solid var(--text);
+      display: grid;
+      place-items: center;
+    }
+    .brand-mark::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .brand-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .avatar-btn {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .avatar-btn:hover { background: var(--accent); color: #fff; }
+    .avatar-btn svg { width: 17px; height: 17px; display: block; }
+
+    /* ====== CONTENT ====== */
+    .main-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 14px 14px 32px;
+    }
+
+    /* Horizontal category slider (left to right, one line) */
     .category-strip {
       display: flex;
       flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
       overflow-x: auto;
+      overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
-      gap: var(--spacing-sm);
-      padding: var(--spacing-sm) 0 var(--spacing-md);
-      margin-bottom: var(--spacing-md);
+      scrollbar-width: none;
+      padding: 2px 0 14px;
       white-space: nowrap;
     }
-    .category-strip-item {
-      flex: none;
-      padding: var(--spacing-sm) var(--spacing-md);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface-elevated);
+    .category-strip::-webkit-scrollbar { display: none; }
+    .category-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 14px;
+      background: var(--surface);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
       font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
+      font-weight: 600;
       white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
     }
-    .category-strip-item:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: var(--primary-border);
+    .category-chip:hover,
+    .category-chip:focus-visible {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      outline: none;
     }
-    /* Post items */
+    .category-chip:active { transform: scale(0.97); }
+
+    .section-title {
+      margin: 4px 2px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .posts-list { display: flex; flex-direction: column; gap: 10px; }
+    .loading-state {
+      margin: 0;
+      padding: 24px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .empty-state-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .empty-state-icon svg { width: 20px; height: 20px; display: block; }
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .empty-state p {
+      margin: 0 auto 16px;
+      max-width: 320px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-2);
+    }
+    .primary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 18px;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .primary-cta:hover { background: var(--accent-hover); }
+    .secondary-link {
+      display: block;
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      text-decoration: none;
+    }
+    .secondary-link:hover { color: var(--accent); }
+
     .post-item {
-      padding: var(--spacing-md) 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .post-item:last-child {
-      border-bottom: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
     }
     .post-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: var(--spacing-xs);
+      gap: 8px;
+      margin-bottom: 4px;
     }
-    .post-author {
-      color: var(--primary);
-      font-weight: 500;
-      font-size: 13px;
-    }
-    .post-date {
-      color: var(--text-secondary);
-      font-size: 11px;
-    }
-    .post-content {
-      color: var(--text);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    /* Payout info */
-    .payout-info {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: var(--spacing-md);
-    }
-    .payout-info h3 {
-      color: var(--text);
-      font-size: 16px;
-      margin: 0 0 var(--spacing-sm);
-    }
-    .payout-item {
-      margin: var(--spacing-xs) 0;
-    }
-    .payout-label {
-      color: var(--text-secondary);
-      font-size: 12px;
-      margin-right: var(--spacing-sm);
-    }
-    .payout-value {
-      color: var(--text);
-    }
-    /* Loading state */
-    .loading-state {
-      color: var(--text-secondary);
-      text-align: center;
-      padding: var(--spacing-lg);
-    }
-    /* Footer */
+    .post-author { color: var(--accent); font-weight: 650; font-size: 12.5px; }
+    .post-date { color: var(--text-3); font-size: 11px; }
+    .post-content { color: var(--text); font-size: 13px; line-height: 1.5; word-break: break-word; }
+    .post-content p { margin: 0; }
+
     .app-footer {
-      padding: var(--spacing-lg) 0;
-      border-top: 1px solid var(--border);
-      margin-top: var(--spacing-xl);
+      padding: 16px 14px 26px;
+      text-align: center;
     }
-    .footer-content {
-      max-width: 800px;
-      margin: 0 auto;
-    }
-    .footer-links {
-      display: flex;
-      gap: var(--spacing-md);
-    }
-    .footer-link {
-      color: var(--text-secondary);
-      font-size: 13px;
-      text-decoration: none;
-    }
-    .footer-link:hover {
-      color: var(--text);
-    }
-    /* Header */
-    .app-header {
-      padding: var(--spacing-lg) 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .app-header .header-left, .app-header .header-center, .app-header .header-right {
-      display: flex;
-      align-items: center;
-    }
-    .app-header .header-left .back-button {
-      margin-right: var(--spacing-md);
-    }
-    .app-header h1 {
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--text);
+    .app-footer p {
       margin: 0;
-    }
-    .profile-button {
-      margin-left: var(--spacing-md);
-      padding: var(--spacing-sm);
+      font-size: 11.5px;
+      color: var(--text-3);
     }
   </style>
 </head>
@@ -196,123 +284,119 @@
   <div class="app-container">
     <!-- Header -->
     <header class="app-header">
-      <div class="header-left">
-        <button class="back-button" onclick="goBack()">
-          <i class="fas fa-arrow-left"></i> Back
-        </button>
+      <button type="button" class="icon-btn back-button" onclick="goBack()" aria-label="Go back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="brand-name">Dot Circles</h1>
       </div>
-      <div class="header-center">
-        <h1>Dot Circles</h1>
-      </div>
-      <div class="header-right">
-        <button class="profile-button" onclick="openProfile()">
-          <i class="fas fa-user"></i>
-        </button>
-      </div>
+      <button type="button" class="avatar-btn" onclick="openProfile()" aria-label="Open profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
     </header>
-    
+
     <!-- Main Content -->
     <main class="main-content">
-      <!-- Category strip (horizontal slider, left to right on one line) -->
-      <div class="category-strip" id="category-strip">
-        <div class="category-strip-item" onclick="selectCategory('general')">General</div>
-        <div class="category-strip-item" onclick="selectCategory('journey')">Journey</div>
-        <div class="category-strip-item" onclick="selectCategory('tools')">Tools</div>
-        <div class="category-strip-item" onclick="selectCategory('coupons')">Coupons &amp; Trials</div>
-        <div class="category-strip-item" onclick="selectCategory('testers_reviews')">Testers &amp; Reviews</div>
-        <div class="category-strip-item" onclick="selectCategory('lounge')">Lounge</div>
-        <div class="category-strip-item" onclick="selectCategory('qa')">Q&amp;A</div>
-        <div class="category-strip-item" onclick="selectCategory('competitions')">Competitions &amp; Prizes</div>
-      </div>
+      <!-- Category strip: horizontal slider above the posts/activity section -->
+      <nav class="category-strip" id="category-strip" aria-label="Categories">
+        <button type="button" class="category-chip" onclick="selectCategory('general')">General</button>
+        <button type="button" class="category-chip" onclick="selectCategory('journey')">Journey</button>
+        <button type="button" class="category-chip" onclick="selectCategory('tools')">Tools</button>
+        <button type="button" class="category-chip" onclick="selectCategory('coupons')">Coupons &amp; Trials</button>
+        <button type="button" class="category-chip" onclick="selectCategory('testers_reviews')">Testers &amp; Reviews</button>
+        <button type="button" class="category-chip" onclick="selectCategory('lounge')">Lounge</button>
+        <button type="button" class="category-chip" onclick="selectCategory('qa')">Q&amp;A</button>
+        <button type="button" class="category-chip" onclick="selectCategory('competitions')">Competitions &amp; Prizes</button>
+      </nav>
+
       <!-- Posts section -->
-      <section class="posts-section">
-        <h2 class="section-title">Featured Posts</h2>
+      <section class="posts-section" aria-labelledby="posts-heading">
+        <h2 class="section-title" id="posts-heading">Featured Posts</h2>
         <div class="posts-list" id="posts-list">
           <p class="loading-state">Loading posts...</p>
         </div>
       </section>
     </main>
-    
+
     <!-- Footer -->
     <footer class="app-footer">
-      <div class="footer-content">
-        <p>Dot Circles • Conversations, karma and rewards</p>
-        <div class="footer-links">
-          <a href="javascript:history.back()" class="footer-link">Back to Forum</a>
-          <a href="circles.html" class="footer-link">Main Forum</a>
-        </div>
-      </div>
+      <p>Dot Circles • Conversations, karma and rewards</p>
     </footer>
   </div>
-  
-  <!-- Scripts -->
-  <script src="js/forums.js"></script>
+
   <script>
-    // Load posts
-    function loadPosts() {
-      if (typeof requireIdentity === 'function' && !requireIdentity()) {
-        var localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
-        var postsList = document.getElementById('posts-list');
-        
-        if (localPosts.length === 0) {
-          postsList.innerHTML = '<p class="loading-state">No posts found on this device.</p>';
-          return;
-        }
-        
-        var html = '';
-        localPosts.forEach(function(post) {
-          var date = new Date(post.createdAt);
-          var timeAgo = getTimeAgo(post.createdAt);
-          html += '<div class="post-item">';
-          html += '<div class="post-meta">';
-          html += '<span class="post-author">' + (post.author || 'Guest') + '</span>';
-          html += '<span class="post-date">' + timeAgo + '</span>';
-          html += '</div>';
-          html += '<div class="post-content">';
-          html += '<p>' + (post.body || 'No content').replace(/\n/g, '<br>') + '</p>';
-          html += '</div>';
-          html += '</div>';
-        });
-        postsList.innerHTML = html;
-      } else {
-        document.getElementById('posts-list').innerHTML = '<p>Your posts will appear here when signed in.</p>';
-      }
-    }
-    
-    function getTimeAgo(timestamp) {
-      var diffMs = Date.now() - timestamp;
-      var diffDays = Math.floor(diffMs / 86400000);
-      var diffHours = Math.floor((diffMs % 86400000) / 3600000);
-      var diffMinutes = Math.floor((diffMs % 3600000) / 60000);
-      
-      if (diffDays > 0) {
-        return diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
-      }
-      if (diffHours > 0) {
-        return diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
-      }
-      if (diffMinutes > 0) {
-        return diffMinutes + ' minute' + (diffMinutes > 1 ? 's' : '') + ' ago';
-      }
-      return 'just now';
-    }
-    
     function selectCategory(category) {
       window.location.href = 'category/' + category + '.html';
     }
-    
+
     function goBack() {
-      window.history.back();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = 'category/general.html';
+      }
     }
-    
+
     function openProfile() {
-      alert('Profile settings would open here');
+      window.location.href = 'myprofile.html';
     }
-    
-    // Initialize on page load
-    document.addEventListener('DOMContentLoaded', function() {
-      loadPosts();
-    });
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+
+    function getTimeAgo(timestamp) {
+      var diffMs = Date.now() - Number(timestamp || 0);
+      if (!isFinite(diffMs) || diffMs < 0) return 'just now';
+      var diffDays = Math.floor(diffMs / 86400000);
+      var diffHours = Math.floor((diffMs % 86400000) / 3600000);
+      var diffMinutes = Math.floor((diffMs % 3600000) / 60000);
+      if (diffDays > 0) return diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
+      if (diffHours > 0) return diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
+      if (diffMinutes > 0) return diffMinutes + ' minute' + (diffMinutes > 1 ? 's' : '') + ' ago';
+      return 'just now';
+    }
+
+    function renderEmptyState() {
+      document.getElementById('posts-list').innerHTML =
+        '<div class="empty-state">' +
+          '<div class="empty-state-icon" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+          '</div>' +
+          '<h3>Your activity will appear here</h3>' +
+          '<p>Sign in from the Android app to post, reply and earn karma on Dot Circles.</p>' +
+          '<a class="primary-cta" href="get-app.html">Get the Android app</a>' +
+          '<a class="secondary-link" href="category/general.html">Browse General posts</a>' +
+        '</div>';
+    }
+
+    function loadPosts() {
+      var postsList = document.getElementById('posts-list');
+      var localPosts = [];
+      try {
+        localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
+      } catch (e) {
+        localPosts = [];
+      }
+      if (!Array.isArray(localPosts) || localPosts.length === 0) {
+        renderEmptyState();
+        return;
+      }
+      postsList.innerHTML = localPosts.map(function (post) {
+        return '<article class="post-item">' +
+          '<div class="post-meta">' +
+            '<span class="post-author">' + escapeHtml(post.author || 'Guest') + '</span>' +
+            '<span class="post-date">' + getTimeAgo(post.createdAt) + '</span>' +
+          '</div>' +
+          '<div class="post-content"><p>' + escapeHtml(post.body || 'No content').replace(/\n/g, '<br>') + '</p></div>' +
+        '</article>';
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPosts);
   </script>
 </body>
 </html>
