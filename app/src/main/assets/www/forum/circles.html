@@ -441,7 +441,7 @@
     }
 
     document.addEventListener('click', function (event) {
-      if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle')) {
+      if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle') || event.target.closest('.brand-name')) {
         return;
       }
       if (hamburgerMenu) hamburgerMenu.classList.remove('active');

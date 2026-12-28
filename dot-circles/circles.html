@@ -385,7 +385,7 @@
         : '<a class="primary-cta" href="get-app.html">Get the Android app</a>' +
           '<a class="secondary-link" href="category/general.html">Browse General posts</a>';
       var body = inApp
-        ? 'Posts and replies you share will show up here. Pick a category above to join the conversation.'
+        ? 'Posts and replies you share will show up here. Pick a category from the menu to join the conversation.'
         : 'Sign in from the Android app to post, reply and earn karma on Dot Circles.';
       document.getElementById('posts-list').innerHTML =
         '<div class="empty-state">' +
@@ -441,7 +441,7 @@
     }
 
     document.addEventListener('click', function (event) {
-      if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle')) {
+      if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle') || event.target.closest('.brand-name')) {
         return;
       }
       if (hamburgerMenu) hamburgerMenu.classList.remove('active');
