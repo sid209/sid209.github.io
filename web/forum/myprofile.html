@@ -49,6 +49,7 @@
     #profile-sync-status { display: none; }
     /* the page toggles these with the hidden attribute; keep it authoritative */
     #profile-guest[hidden], #profile-account[hidden] { display: none !important; }
+    #profile-guest .btn.google[hidden] { display: none !important; }
     .topbar-avatar { width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer; }
     .topbar-avatar .user-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 14px; border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(245, 78, 0, 0.3); }
     .topbar-avatar .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -773,7 +774,11 @@
       if (acc) acc.hidden = !signed;
       var desktop = !signed && isDesktopWeb();
       var guestBtns = document.querySelectorAll('#profile-guest .btn.google');
-      guestBtns.forEach(function (b) { b.hidden = desktop; });
+      guestBtns.forEach(function (b) {
+        b.hidden = desktop;
+        // the desktop / native rules toggle the hidden attribute; CSS flex must not override it
+        if (desktop) { b.style.display = 'none'; } else { b.style.display = ''; }
+      });
       var guestHint = $('profile-guest-hint');
       if (guestHint) {
         if (desktop) guestHint.textContent = 'Sign in, sign up and posting happen in the Dot Circles Android app.';
