@@ -442,6 +442,9 @@
     .google-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-1); font-size: 13.5px; font-weight: 700; cursor: pointer; margin: 6px 0 10px; }
     .google-btn:hover { background: var(--surface-2); }
     .google-btn i { color: #4285F4; font-size: 15px; }
+    .account-cta-label { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 4px 0 0; }
+    .google-btn-signup { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .google-btn-signup:hover { background: var(--accent-soft); border-color: var(--accent); }
     .account-hint { font-size: 11px; color: var(--text-3); line-height: 1.5; margin: 8px 0 0; }
     .account-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
     .account-stats div { text-align: center; padding: 9px 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
@@ -1986,7 +1989,7 @@
           </div>
         </div>
         </div>
-        <div class="user-badge" id="user-badge" onclick="window.location.href='myprofile.html';">
+        <div class="user-badge" id="user-badge" onclick="window.location.href='../myprofile.html';">
           <span class="user-avatar" id="header-avatar"><i class="fas fa-user"></i></span>
         </div>
     </header>
@@ -2543,14 +2546,18 @@
             <span class="account-avatar"><i class="fas fa-user"></i></span>
             <div>
               <div class="account-title">You're browsing as a guest</div>
-              <div class="account-note">Posts stay on this device only. Sign in to save them to your account and see them on every device.</div>
+              <div class="account-note">Posts stay on this device only. Sign in or sign up with Google to save them to your account and see them on every device.</div>
             </div>
           </div>
-          <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle()">
-            <i class="fab fa-google"></i> Continue with Google
+          <p class="account-cta-label">Continue with your Google account</p>
+          <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle('signin')">
+            <i class="fab fa-google"></i> Sign in with Google
+          </button>
+          <button type="button" class="google-btn google-btn-signup" id="google-signup-btn" onclick="signInWithGoogle('signup')">
+            <i class="fab fa-google"></i> Sign up with Google
           </button>
           <p class="account-hint" id="google-hint"></p>
-          <p class="account-hint">Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays.</p>
+          <p class="account-hint">New Google accounts get a Dot Circles profile automatically. Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays.</p>
           <div class="account-guest-id">
             <span id="guest-id-value">Guest ID</span>
             <button type="button" class="account-link" onclick="copyUserId()">Copy</button>
@@ -2584,7 +2591,8 @@
             <button type="button" class="account-link" onclick="openCreatorProfile(currentAccountHandle())">View profile</button>
           </div>
           <div class="account-actions">
-            <button type="button" class="account-btn" onclick="syncNow(true)"><i class="fas fa-rotate"></i> Sync now</button>
+            <button type="button" class="account-btn" onclick="openMyProfile()"><i class="fas fa-id-card"></i> My profile</button>
+            <button type="button" class="account-btn secondary" onclick="syncNow(true)"><i class="fas fa-rotate"></i> Sync now</button>
             <button type="button" class="account-btn secondary" onclick="signOut()"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</button>
           </div>
           <button type="button" class="account-danger" onclick="deleteAccount()">Delete my account and server data</button>
@@ -5550,6 +5558,17 @@
         mobileMenuId.textContent = id;
         mobileMenuId.style.display = id ? 'block' : 'none';
       }
+      const acct = isSignedIn() && account.user ? account.user : null;
+      const shownName = acct ? ('@' + acct.handle) : ('@' + name);
+      const shownEmail = acct ? (acct.email || acct.name || 'Signed in with Google') : 'Local account';
+      if (menuName) menuName.textContent = acct ? (acct.name || acct.handle) : escapeHtml(name);
+      if (menuEmail) menuEmail.textContent = shownEmail;
+      if (mobileMenuName) mobileMenuName.textContent = acct ? (acct.name || acct.handle) : escapeHtml(name);
+      if (mobileMenuEmail) mobileMenuEmail.textContent = shownEmail;
+      if (headerAvatar) headerAvatar.innerHTML = avatarImgWithFallback(acct ? acct.handle : authorName(), acct ? acct.picture : '', 'avatar-img');
+      if (acct) {
+        document.querySelectorAll('.join-btn').forEach(btn => { btn.innerHTML = `<i class="fas fa-circle-check"></i> <span>@${escapeHtml(acct.handle)}</span>`; });
+      }
 
       document.querySelectorAll('.join-btn').forEach(btn => {
         btn.classList.toggle('is-member', isMember);
@@ -7323,6 +7342,11 @@
       }
     }
 
+    function openMyProfile() {
+      closeAccountSheet();
+      window.location.href = '../myprofile.html';
+    }
+
     function closeAccountSheet() {
       const modal = document.getElementById('account-modal');
       if (modal) modal.classList.remove('active');
@@ -7448,8 +7472,12 @@
       }));
     }
 
-    async function signInWithGoogle() {
-      const btn = document.getElementById('google-signin-btn');
+    // mode === 'signup' drives the "Sign up with Google" button. Google has one
+    // OAuth flow: a new Google account creates the Dot Circles profile, an
+    // existing one signs straight in.
+    async function signInWithGoogle(mode) {
+      const signup = mode === 'signup';
+      const btn = signup ? document.getElementById('google-signup-btn') : document.getElementById('google-signin-btn');
       const clientId = googleClientId();
       if (btn) { btn.disabled = true; }
       if (!clientId) {
@@ -7469,7 +7497,7 @@
           showToast(msg, true);
           return;
         }
-        await completeGoogleSignIn(result.idToken);
+        await completeGoogleSignIn(result.idToken, signup);
       } catch (e) {
         showToast('Google sign-in failed: ' + (e.message || 'unknown'), true);
       } finally {
@@ -7477,15 +7505,44 @@
       }
     }
 
-    async function completeGoogleSignIn(idToken) {
-      setSyncStatus('Signing in…');
+    async function completeGoogleSignIn(idToken, signup) {
+      setSyncStatus(signup ? 'Creating account…' : 'Signing in…');
       const data = await apiRequest('/v1/auth/google', { method: 'POST', auth: false, body: { idToken } });
       account = { token: data.token, user: data.user, counts: null };
       saveAccount();
       applyAccountIdentity();
-      renderAccountSheet();
       await syncNow(true);
-      showToast('Signed in as @' + (account.user ? account.user.handle : 'creator') + '.');
+      try { await refreshAccountFromServer(); } catch (e) {}
+      renderAccountSheet();
+      const handle = account.user ? account.user.handle : 'creator';
+      if (signup) {
+        showToast(data.isNew
+          ? 'Account created — welcome to Dot Circles, @' + handle + '!'
+          : 'You already have an account — signed in as @' + handle + '.');
+      } else {
+        showToast('Signed in as @' + handle + '.');
+      }
+    }
+
+    /** Pull the latest profile + my posts (used by the profile page and the sheet). */
+    async function refreshAccountFromServer() {
+      if (!isSignedIn()) return;
+      const me = await apiRequest('/v1/me');
+      if (me && me.user) { account.user = me.user; account.counts = me.counts || null; saveAccount(); }
+      const handle = account.user && account.user.handle;
+      if (!handle) return;
+      try {
+        const feed = await apiRequest('/v1/feed?limit=50&author=' + encodeURIComponent(handle));
+        const mine = (feed && Array.isArray(feed.posts) ? feed.posts : []).map(p => ({
+          id: p.id, category: p.category, title: p.title, body: p.body, createdAt: p.createdAt,
+          views: p.views, likes: p.likes, comments: p.replies || p.comments || 0,
+          _serverContent: true, _serverPostId: p.id,
+          author: (p.author && p.author.handle) || handle
+        }));
+        try { localStorage.setItem('dc_my_posts_v1', JSON.stringify(mine)); } catch (e) {}
+      } catch (e) {}
+      applyAccountIdentity();
+      renderAccountSheet();
     }
 
     /** Signed-in users post under their account handle instead of a device id. */
@@ -7603,6 +7660,23 @@
         // Only advance once the batch is actually on the server (see syncNow).
         nextCursor = cursor + Math.min(fresh.length, 200);
       } catch (e) {}
+
+      // Saves made while signed out on this device travel with the account too.
+      const savedIds = new Set(posts.map(p => p.clientId));
+      const serverSaves = null;
+      if (Array.isArray(serverSaves)) {
+        serverSaves.forEach(s => {
+          if (!s || !s.postId || savedIds.has(String(s.postId))) return;
+          savedIds.add(String(s.postId));
+          posts.push({
+            clientId: String(s.postId),
+            category: s.category || 'lounge',
+            title: s.title || 'Untitled',
+            body: s.body || '',
+            createdAt: Number(s.createdAt) || Date.now()
+          });
+        });
+      }
 
       return {
         posts,
