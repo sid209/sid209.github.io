@@ -49,7 +49,7 @@
       --border-strong: #475569;
       --text: #f8fafc;
       --text-secondary: #94a3b8;
-      --muted: #64748b;
+      --muted: #94a3b8;
       --success: #10b981;
       --warning: #f59e0b;
       --error: #ef4444;
@@ -57,77 +57,77 @@
       --radius: 8px;
       --radius-sm: 6px;
       --radius-lg: 12px;
-      --spacing-xs: 4px;
-      --spacing-sm: 8px;
-      --spacing-md: 16px;
-      --spacing-lg: 24px;
-      --spacing-xl: 32px;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
       --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
     }
-    /* Category grid removed - replaced with horizontal scroll menu */
-    .category-grid {
-      display: none;
-    }
-    /* Horizontal category menu */
-    .category-menu {
-      display: flex;
-      overflow-x: auto;
-      gap: var-spacing-sm;
-      padding: var-spacing-sm 0;
-      margin: var-spacing-md 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .category-menu::-webkit-scrollbar {
-      display: none;
-    }
-    .category-menu:hover {
-      overflow-x: auto;
-    }
-    .category-card {
-      white-space: nowrap;
-      padding: var-spacing-sm var-spacing-sm;
-      border-radius: var(--radius);
+    /* Hamburger menu on left side */
+    .hamburger-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 100vh;
       background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 500;
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-    .category-card:hover {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .category-card.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .category-icon {
-      width: 20px;
-      height: 20px;
-      margin-right: var-spacing-sm;
+      border-right: 1px solid var(--border);
+      z-index: 100;
+      transform: translateX(-260px);
+      transition: transform 0.3s ease;
       display: flex;
+      flex-direction: column;
+    }
+    .hamburger-menu.active {
+      transform: translateX(0);
+    }
+    .hamburger-toggle {
+      position: fixed;
+      top: var(--spacing-sm);
+      left: var(--spacing-sm);
+      width: 40px;
+      height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      gap: 4px;
     }
-    .category-title {
+    .hamburger-toggle span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 1px;
+    }
+
+    .hamburger-menu .close-menu {
+      display: none;
+    }
+    .hamburger-menu.active .close-menu {
+      display: block;
+    }
+    .hamburger-menu .menu-item {
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--border);
       color: var(--text);
-      font-size: 12px;
-      margin: 0;
+      font-size: 16px;
+      cursor: pointer;
     }
-    .category-count {
-      color: var(--text-secondary);
-      font-size: 11px;
+    .hamburger-menu .menu-item:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .hamburger-menu .menu-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
     }
     /* Post items */
     .post-item {
-      padding: var-spacing-md 0;
+      padding: var(--spacing-md) 0;
       border-bottom: 1px solid var(--border);
     }
     .post-item:last-child {
@@ -137,7 +137,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: var-spacing-xs;
+      margin-bottom: var(--spacing-xs);
     }
     .post-author {
       color: var(--primary);
@@ -158,20 +158,20 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: var-spacing-md;
+      padding: var(--spacing-md);
     }
     .payout-info h3 {
       color: var(--text);
       font-size: 16px;
-      margin: 0 0 var-spacing-sm;
+      margin: 0 0 var(--spacing-sm);
     }
     .payout-item {
-      margin: var-spacing-xs 0;
+      margin: var(--spacing-xs) 0;
     }
     .payout-label {
       color: var(--text-secondary);
       font-size: 12px;
-      margin-right: var-spacing-sm;
+      margin-right: var(--spacing-sm);
     }
     .payout-value {
       color: var(--text);
@@ -180,13 +180,13 @@
     .loading-state {
       color: var(--text-secondary);
       text-align: center;
-      padding: var-spacing-lg;
+      padding: var(--spacing-lg);
     }
     /* Footer */
     .app-footer {
-      padding: var-spacing-lg 0;
+      padding: var(--spacing-lg) 0;
       border-top: 1px solid var(--border);
-      margin-top: var-spacing-xl;
+      margin-top: var(--spacing-xl);
     }
     .footer-content {
       max-width: 800px;
@@ -194,7 +194,7 @@
     }
     .footer-links {
       display: flex;
-      gap: var-spacing-md;
+      gap: var(--spacing-md);
     }
     .footer-link {
       color: var(--text-secondary);
@@ -204,37 +204,9 @@
     .footer-link:hover {
       color: var(--text);
     }
-    /* Post item */
-    .post-item {
-      padding: var-spacing-md 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .post-item:last-child {
-      border-bottom: none;
-    }
-    .post-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var-spacing-xs;
-    }
-    .post-author {
-      color: var(--primary);
-      font-weight: 500;
-      font-size: 13px;
-    }
-    .post-date {
-      color: var(--text-secondary);
-      font-size: 11px;
-    }
-    .post-content {
-      color: var(--text);
-      font-size: 13px;
-      line-height: 1.5;
-    }
     /* Header */
     .app-header {
-      padding: var-spacing-lg 0;
+      padding: var(--spacing-lg) 0;
       border-bottom: 1px solid var(--border);
     }
     .app-header .header-left, .app-header .header-center, .app-header .header-right {
@@ -242,7 +214,7 @@
       align-items: center;
     }
     .app-header .header-left .back-button {
-      margin-right: var-spacing-md;
+      margin-right: var(--spacing-md);
     }
     .app-header h1 {
       font-size: 20px;
@@ -251,25 +223,54 @@
       margin: 0;
     }
     .profile-button {
-      margin-left: var-spacing-md;
-      padding: var-spacing-sm;
+      margin-left: var(--spacing-md);
+      padding: var(--spacing-sm);
     }
-    /* Old category grid removed */
-    .cat-general, .cat-tools, .cat-coupons, .cat-journey, .cat-lounge, .cat-qa, .cat-testers_reviews, .cat-competitions, .cat-games {
-      /* No category-specific colors */
-    }
-</style>
+  </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Category Menu (brought above activity) -->
-    <div class="category-menu" id="category-menu">
-      <!-- Categories will be injected by JavaScript -->
+  <!-- Hamburger menu toggle -->
+  <div class="hamburger-toggle" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="hamburger-menu" id="hamburger-menu">
+    <div class="menu">
+      <!-- Category menu items -->
+      <div class="menu-item" onclick="selectCategory('general')">General</div>
+      <div class="menu-item" onclick="selectCategory('journey')">Journey</div>
+      <div class="menu-item" onclick="selectCategory('tools')">Tools</div>
+      <div class="menu-item" onclick="selectCategory('coupons')">Coupons &amp; Trials</div>
+      <div class="menu-item" onclick="selectCategory('testers_reviews')">Testers &amp; Reviews</div>
+      <div class="menu-item" onclick="selectCategory('lounge')">Lounge</div>
+      <div class="menu-item" onclick="selectCategory('qa')">Q&amp;A</div>
+      <div class="menu-item" onclick="selectCategory('competitions')">Competitions &amp; Prizes</div>
     </div>
+    <button class="close-menu" onclick="closeMenu()">&times;</button>
+  </div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button class="back-button" onclick="goBack()">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+      </div>
+      <div class="header-center">
+        <h1>Dot Circles</h1>
+      </div>
+      <div class="header-right">
+        <button class="profile-button" onclick="openProfile()">
+          <i class="fas fa-user"></i>
+        </button>
+      </div>
+    </header>
     
     <!-- Main Content -->
     <main class="main-content">
-      <!-- Posts Section -->
+      <!-- Posts section -->
       <section class="posts-section">
         <h2 class="section-title">Featured Posts</h2>
         <div class="posts-list" id="posts-list">
@@ -293,37 +294,6 @@
   <!-- Scripts -->
   <script src="js/forums.js"></script>
   <script>
-    // Initialize on page load
-    document.addEventListener('DOMContentLoaded', function() {
-      initCategoryMenu();
-      loadPosts();
-    });
-    
-    // Initialize category menu
-    function initCategoryMenu() {
-      const categories = [
-        { name: 'General', count: 1, icon: '📚' },
-        { name: 'Journey', count: 5, icon: '🗺️' },
-        { name: 'Tools', count: 4, icon: '🔧' },
-        { name: 'Coupons', count: 5, icon: '🏷️' },
-        { name: 'Testers & Reviews', count: 4, icon: '📝' },
-        { name: 'Lounge', count: 8, icon: '💬' },
-        { name: 'Q&A', count: 1, icon: '❓' },
-        { name: 'Competitions', count: 0, icon: '🏆' }
-      ];
-      
-      const menu = document.getElementById('category-menu');
-      if (!menu) return;
-      
-      menu.innerHTML = categories.map(cat => `
-        <div class="category-card" onclick="selectCategory('${cat.name}')">
-          <div class="category-icon">${cat.icon}</div>
-          <div class="category-title">${cat.name}</div>
-          <div class="category-count">${cat.count} ${cat.count === 1 ? 'post' : 'posts'}</div>
-        </div>
-      `).join('');
-    }
-    
     // Load posts
     function loadPosts() {
       if (typeof requireIdentity === 'function' && !requireIdentity()) {
@@ -384,6 +354,30 @@
     function openProfile() {
       alert('Profile settings would open here');
     }
-</script>
+    
+    // Menu toggle functionality
+    const hamburgerMenu = document.getElementById('hamburger-menu');
+    
+    function toggleMenu() {
+      hamburgerMenu.classList.toggle('active');
+    }
+    
+    function closeMenu() {
+      hamburgerMenu.classList.remove('active');
+    }
+    
+    // Close menu when clicking outside
+    document.addEventListener('click', function(event) {
+      if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle')) {
+        return;
+      }
+      hamburgerMenu.classList.remove('active');
+    });
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadPosts();
+    });
+  </script>
 </body>
 </html>
