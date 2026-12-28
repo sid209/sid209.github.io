@@ -16,14 +16,14 @@ android {
         // AdMob IDs default to Google's test IDs for development. For a production
         // release, replace them (for example with -PADMOB_APP_ID=ca-app-pub-...).
         manifestPlaceholders = [
-                admobAppId: (project.findProperty('ADMOB_APP_ID')
+                admobAppId: (project.findProperty('PADMOB_APP_ID')
                         ?: 'ca-app-pub-3940256099942544~3347511717')
         ]
         resValue "string", "admob_interstitial_ad_unit_id",
-                (project.findProperty('ADMOB_INTERSTITIAL_AD_UNIT_ID')
+                (project.findProperty('PADMOB_INTERSTITIAL_AD_UNIT_ID')
                         ?: 'ca-app-pub-3940256099942544/1033173712')
         resValue "string", "admob_rewarded_interstitial_ad_unit_id",
-                (project.findProperty('ADMOB_REWARDED_INTERSTITIAL_AD_UNIT_ID')
+                (project.findProperty('PADMOB_REWARDED_INTERSTITIAL_AD_UNIT_ID')
                         ?: 'ca-app-pub-3940256099942544/5354046379')
     }
 
@@ -32,16 +32,16 @@ android {
 
     // Play rejects uploads built with Google's test ad IDs, so a production build
     // must supply real AdMob IDs (see release/PLAY_RELEASE.md).
-    def admobAppId = project.findProperty('ADMOB_APP_ID') ?: ''
-    def admobInterstitial = project.findProperty('ADMOB_INTERSTITIAL_AD_UNIT_ID') ?: ''
-    def admobRewarded = project.findProperty('ADMOB_REWARDED_INTERSTITIAL_AD_UNIT_ID') ?: ''
+    def admobAppId = project.findProperty('PADMOB_APP_ID') ?: ''
+    def admobInterstitial = project.findProperty('PADMOB_INTERSTITIAL_AD_UNIT_ID') ?: ''
+    def admobRewarded = project.findProperty('PADMOB_REWARDED_INTERSTITIAL_AD_UNIT_ID') ?: ''
     def productionAdIds = admobAppId.startsWith('ca-app-pub-')
             && !admobAppId.contains('3940256099942544')
             && admobInterstitial.startsWith('ca-app-pub-')
             && !admobInterstitial.contains('3940256099942544')
             && admobRewarded.startsWith('ca-app-pub-')
             && !admobRewarded.contains('3940256099942544')
-    def bannerId = project.findProperty('ADMOB_BANNER_AD_UNIT_ID') ?: ''
+    def bannerId = project.findProperty('PADMOB_BANNER_AD_UNIT_ID') ?: ''
 
     signingConfigs {
         release {
@@ -58,7 +58,7 @@ android {
             signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             resValue "string", "admob_banner_ad_unit_id",
-                    (project.findProperty('ADMOB_BANNER_AD_UNIT_ID')
+                    (project.findProperty('PADMOB_BANNER_AD_UNIT_ID')
                             ?: 'ca-app-pub-3940256099942544/9214589741')
         }
     }
