@@ -114,21 +114,70 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .avatar-btn {
+    /* Left-side hamburger menu (category drawer) */
+    .hamburger-toggle {
       flex: none;
       width: 36px;
       height: 36px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .hamburger-toggle span {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: var(--text-2);
+      border-radius: 1px;
+    }
+    .hamburger-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 100;
+      transform: translateX(-260px);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .hamburger-menu.active {
+      transform: translateX(0);
+    }
+    .hamburger-menu .close-menu {
+      display: none;
+      margin: 8px 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-2);
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .hamburger-menu.active .close-menu {
+      display: inline-block;
+    }
+    .hamburger-menu .menu-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .hamburger-menu .menu-item:hover {
       background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid var(--accent-border);
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
-    .avatar-btn:hover { background: var(--accent); color: #fff; }
-    .avatar-btn svg { width: 17px; height: 17px; display: block; }
 
     /* ====== CONTENT ====== */
     .main-content {
@@ -136,45 +185,6 @@
       margin: 0 auto;
       padding: 14px 14px 32px;
     }
-
-    /* Horizontal category slider (left to right, one line) */
-    .category-strip {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: 2px 0 14px;
-      white-space: nowrap;
-    }
-    .category-strip::-webkit-scrollbar { display: none; }
-    .category-chip {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      height: 36px;
-      padding: 0 14px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
-    }
-    .category-chip:hover,
-    .category-chip:focus-visible {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent-border);
-      outline: none;
-    }
-    .category-chip:active { transform: scale(0.97); }
 
     .section-title {
       margin: 4px 2px 10px;
@@ -281,6 +291,19 @@
   </style>
 </head>
 <body>
+  <div class="hamburger-menu" id="hamburger-menu" aria-hidden="true">
+    <div class="menu">
+      <div class="menu-item" onclick="selectCategory('general')">General</div>
+      <div class="menu-item" onclick="selectCategory('journey')">Journey</div>
+      <div class="menu-item" onclick="selectCategory('tools')">Tools</div>
+      <div class="menu-item" onclick="selectCategory('coupons')">Coupons &amp; Trials</div>
+      <div class="menu-item" onclick="selectCategory('testers_reviews')">Testers &amp; Reviews</div>
+      <div class="menu-item" onclick="selectCategory('lounge')">Lounge</div>
+      <div class="menu-item" onclick="selectCategory('qa')">Q&amp;A</div>
+      <div class="menu-item" onclick="selectCategory('competitions')">Competitions &amp; Prizes</div>
+    </div>
+    <button class="close-menu" onclick="closeMenu()">&times;</button>
+  </div>
   <div class="app-container">
     <!-- Header -->
     <header class="app-header">
@@ -289,27 +312,17 @@
       </button>
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <h1 class="brand-name">Dot Circles</h1>
+        <h1 class="brand-name" style="cursor:pointer" onclick="toggleMenu()">Dot Circles</h1>
       </div>
-      <button type="button" class="avatar-btn" onclick="openProfile()" aria-label="Open profile">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <button type="button" class="icon-btn hamburger-toggle" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
       </button>
     </header>
 
     <!-- Main Content -->
     <main class="main-content">
-      <!-- Category strip: horizontal slider above the posts/activity section -->
-      <nav class="category-strip" id="category-strip" aria-label="Categories">
-        <button type="button" class="category-chip" onclick="selectCategory('general')">General</button>
-        <button type="button" class="category-chip" onclick="selectCategory('journey')">Journey</button>
-        <button type="button" class="category-chip" onclick="selectCategory('tools')">Tools</button>
-        <button type="button" class="category-chip" onclick="selectCategory('coupons')">Coupons &amp; Trials</button>
-        <button type="button" class="category-chip" onclick="selectCategory('testers_reviews')">Testers &amp; Reviews</button>
-        <button type="button" class="category-chip" onclick="selectCategory('lounge')">Lounge</button>
-        <button type="button" class="category-chip" onclick="selectCategory('qa')">Q&amp;A</button>
-        <button type="button" class="category-chip" onclick="selectCategory('competitions')">Competitions &amp; Prizes</button>
-      </nav>
-
       <!-- Posts section -->
       <section class="posts-section" aria-labelledby="posts-heading">
         <h2 class="section-title" id="posts-heading">Featured Posts</h2>
@@ -372,7 +385,7 @@
         : '<a class="primary-cta" href="get-app.html">Get the Android app</a>' +
           '<a class="secondary-link" href="category/general.html">Browse General posts</a>';
       var body = inApp
-        ? 'Posts and replies you share will show up here. Pick a category above to join the conversation.'
+        ? 'Posts and replies you share will show up here. Pick a category from the menu to join the conversation.'
         : 'Sign in from the Android app to post, reply and earn karma on Dot Circles.';
       document.getElementById('posts-list').innerHTML =
         '<div class="empty-state">' +
@@ -407,6 +420,32 @@
         '</article>';
       }).join('');
     }
+
+    // Hamburger menu (left drawer) toggle
+    var hamburgerMenu = document.getElementById('hamburger-menu');
+
+    function toggleMenu() {
+      if (!hamburgerMenu) return;
+      var isOpen = hamburgerMenu.classList.toggle('active');
+      var btn = document.querySelector('.hamburger-toggle');
+      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      hamburgerMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
+
+    function closeMenu() {
+      if (!hamburgerMenu) return;
+      hamburgerMenu.classList.remove('active');
+      var btn = document.querySelector('.hamburger-toggle');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      hamburgerMenu.setAttribute('aria-hidden', 'true');
+    }
+
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('.hamburger-menu') || event.target.closest('.hamburger-toggle')) {
+        return;
+      }
+      if (hamburgerMenu) hamburgerMenu.classList.remove('active');
+    });
 
     document.addEventListener('DOMContentLoaded', loadPosts);
   </script>
