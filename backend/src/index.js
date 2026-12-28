@@ -339,14 +339,13 @@ async function handleAdminItemAction(request, env, id, kind) {
   if (!row) return json({ error: 'not_found' }, 404);
   const status = String(row.status || '');
 
-  // --- Stage 1: harmful-content review ---
-  // "Approve for monetization" removes the post from the review queue, holds it
-  // until the reviewer approves the content (status stays 'under_review' with
-  // approval_mode = 'content_passed').
+  // --- Stage 1: general review (harmful content) ---
+  // Approving the content moves the item to Stage 2: it stays in the pending queue
+  // as status 'under_review' with approval_mode 'monetization'.
   if (action === 'approved') {
     if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
-    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('approved', 'content_passed', id).run();
-    return json({ ok: true, id, status: 'approved', approvalMode: 'content_passed' });
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('under_review', 'monetization', id).run();
+    return json({ ok: true, id, status: 'under_review', approvalMode: 'monetization', reviewStage: 'monetization' });
   }
   if (action === 'reject-content') {
     if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
