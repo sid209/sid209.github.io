@@ -303,6 +303,7 @@
     .profile-round-btn { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; }
     .profile-round-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 14px; border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(245, 78, 0, 0.3); }
     .profile-round-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-round-avatar svg { width: 20px; height: 20px; display: block; }
     .profile-round-btn:hover .profile-round-avatar { background: var(--accent-hover); border-color: var(--accent-hover); }
     .header-account-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
 
@@ -414,10 +415,10 @@
         <h1 class="brand-name" style="cursor:pointer" onclick="toggleMenu()">Dot Circles</h1>
       </div>
       <a class="profile-round-btn" href="https://dreamersanddoersdevs.com/dot-circles/myprofile.html" aria-label="My profile" title="My profile">
-        <span class="profile-round-avatar" id="circles-profile-avatar"><i class="fas fa-user"></i></span>
+        <span class="profile-round-avatar" id="circles-profile-avatar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v1H4z"/></svg></span>
       </a>
       <button type="button" class="header-account-btn" id="circles-account-btn" onclick="openAccountSheet()" aria-label="Sign in or your account">
-        <span class="acct-avatar" id="circles-acct-avatar"><i class="fas fa-user"></i></span>
+        <span class="acct-avatar" id="circles-acct-avatar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v1H4z"/></svg></span>
         <span id="circles-acct-label">Sign in</span>
       </button>
       <button type="button" class="icon-btn hamburger-toggle" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
@@ -668,7 +669,7 @@
       if (label) label.textContent = signed ? ('@' + (account.user && account.user.handle ? account.user.handle : 'you')) : 'Sign in';
       if (avatar && signed) {
         if (account.user && account.user.picture) avatar.innerHTML = '<img src="' + escapeHtml(account.user.picture) + '" alt="">';
-        else avatar.innerHTML = '<i class="fas fa-user"></i>';
+        else avatar.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v1H4z"/></svg>';
       }
       var profAv = document.getElementById('circles-profile-avatar');
       if (profAv && signed && account.user && account.user.picture) {
