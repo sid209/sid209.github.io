@@ -111,13 +111,13 @@
           <div class="profile-avatar" id="profile-avatar"><i class="fas fa-user"></i></div>
           <div class="profile-id">
             <h1 class="profile-handle" id="profile-handle">@guest</h1>
-            <p class="profile-sub" id="profile-sub">Sign in or sign up with Google to save your profile.</p>
+            <p class="profile-sub" id="profile-sub">Sign in with Google to save your profile.</p>
           </div>
           <button class="compose-btn" id="profile-change-btn" onclick="openAccountSheet()"><i class="fas fa-user-edit"></i> <span>Account</span></button>
         </div>
 
         <div class="profile-card" id="profile-guest">
-          <p id="profile-guest-text">You're browsing as a guest. Sign in or create an account with Google to keep your posts, karma and profile on every device.</p>
+          <p id="profile-guest-text">You're browsing as a guest. Sign in with Google to keep your posts, karma and profile on every device.</p>
           <div class="profile-actions">
             <button type="button" class="btn google" onclick="signInWithGoogle('signin')"><i class="fab fa-google"></i> Sign in with Google</button>
           </div>
@@ -233,7 +233,7 @@
             <span class="account-avatar"><i class="fas fa-user"></i></span>
             <div>
               <div class="account-title">You're browsing as a guest</div>
-              <div class="account-note">Posts stay on this device only. Sign in or sign up with Google to save them to your account and see them on every device.</div>
+              <div class="account-note">Posts stay on this device only. Sign in with Google to save them to your account and see them on every device.</div>
             </div>
           </div>
           <p class="account-cta-label" id="account-cta-label">Continue with your Google account</p>
@@ -572,7 +572,7 @@
       }
       var clientId = googleClientId();
       if (!clientId) { showToast('Google sign-in is not configured yet.', true); return; }
-      var btns = document.querySelectorAll('#google-signin-btn, #google-signup-btn, .profile-actions .btn.google');
+      var btns = document.querySelectorAll('#google-signin-btn, .profile-actions .btn.google');
       btns.forEach(function (b) { b.disabled = true; });
       try {
         var result = isNativeAuth() ? await nativeGoogleSignIn() : await webGoogleSignIn(clientId);
@@ -755,8 +755,8 @@
         $('profile-sub').textContent = (name && name.toLowerCase() !== handle.toLowerCase() ? name + ' · ' : '') + 'Signed in with Google';
       } else {
         $('profile-sub').textContent = handle && handle !== 'guest'
-          ? 'Guest · sign in or sign up with Google to sync your profile.'
-          : 'Sign in or sign up with Google to save your profile.';
+          ? 'Guest · sign in with Google to sync your profile.'
+          : 'Sign in with Google to save your profile.';
       }
       $('profile-avatar').innerHTML = (signed && currentPicture())
         ? avatarImgWithFallback(handle || 'guest', currentPicture(), 'avatar-img')
@@ -777,12 +777,12 @@
       });
       var guestHint = $('profile-guest-hint');
       if (guestHint) {
-        if (desktop) guestHint.textContent = 'Sign in, sign up and posting happen in the Dot Circles Android app.';
+        if (desktop) guestHint.textContent = 'Signing in and posting happen in the Dot Circles Android app.';
       }
       var guestText = $('profile-guest-text');
       if (guestText) {
         guestText.textContent = 'You\'re browsing as a guest' + (handle && handle !== 'guest' ? ' (@' + handle + ')' : '')
-          + '. Sign in or create an account with Google to keep your posts, karma and profile on every device.';
+          + '. Sign in with Google to keep your posts, karma and profile on every device.';
       }
       var hint = $('profile-guest-hint');
       if (hint && !desktop) {

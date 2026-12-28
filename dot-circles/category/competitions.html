@@ -2625,13 +2625,13 @@
             <span class="acct-avatar"><i class="fas fa-user"></i></span>
             <div class="acct-hero-text">
               <div class="acct-title">You're browsing as a guest</div>
-              <div class="acct-note">Posts stay on this device only. Sign in or sign up with Google to save them to your account and see them on every device.</div>
+              <div class="acct-note">Posts stay on this device only. Sign in with Google to save them to your account and see them on every device.</div>
             </div>
           </div>
 
           <div class="acct-desktop-note" id="acct-desktop-note" hidden>
             <p class="acct-cta-label">Get the app to sign in</p>
-            <p class="acct-desktop-text">Sign in, sign up and posting happen in the Dot Circles Android app. It's free.</p>
+            <p class="acct-desktop-text">Signing in and posting happen in the Dot Circles Android app. It's free.</p>
             <a class="google-btn google-btn-signup acct-desktop-cta" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener">
               <i class="fas fa-mobile-screen-button"></i> <span>Get the Android app</span>
             </a>
@@ -7483,7 +7483,7 @@
         const clientId = googleClientId();
         const native = !!(window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function');
         if (isDesktopWeb()) {
-          hint.textContent = 'Signing in and signing up happen in the Dot Circles Android app.';
+          hint.textContent = 'Signing in happens in the Dot Circles Android app.';
         } else if (!clientId) {
           hint.textContent = native
             ? 'Google sign-in is not configured yet. Add your Google Web client ID to strings.xml (google_web_client_id).'
@@ -7584,12 +7584,11 @@
       }));
     }
 
-    // mode === 'signup' drives the "Sign up with Google" button. Google has one
-    // OAuth flow: a new Google account creates the Dot Circles profile, an
-    // existing one signs straight in.
+    // Google has one OAuth flow: a new Google account creates the Dot Circles
+    // profile, an existing one signs straight in. There is no separate sign-up button.
     async function signInWithGoogle(mode) {
       const signup = mode === 'signup';
-      const btn = signup ? document.getElementById('google-signup-btn') : document.getElementById('google-signin-btn');
+      const btn = document.getElementById('google-signin-btn');
       // Desktop website: no accounts here — send people to the Android app.
       if (isDesktopWeb()) {
         closeAccountSheet();
