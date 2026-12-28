@@ -64,10 +64,10 @@ public class MainActivity extends AppCompatActivity {
     private static final String LOCAL_HOST = "appassets.androidplatform.net";
     private static final String LOCAL_ORIGIN = "https://" + LOCAL_HOST;
     private static final String FORUM_ROOT = "www/forum";
-    private static final String LOCAL_ENTRY_URL = LOCAL_ORIGIN + "/forum/circles.html";
+    private static final String LOCAL_ENTRY_URL = LOCAL_ORIGIN + "/forum/category/home.html";
     /* Dot Circles hosted read-only on sid209/sid209.github.io under dot-circles/.
        GitHub Pages custom domain discovered from repo CNAME. No user data is added. */
-    private static final String GITHUB_WEBAPP_URL = "https://dreamersanddoersdevs.com/dot-circles/circles.html";
+    private static final String GITHUB_WEBAPP_URL = "https://dreamersanddoersdevs.com/dot-circles/category/home.html";
     private static final String ENTRY_URL = GITHUB_WEBAPP_URL.trim().isEmpty()
             ? LOCAL_ENTRY_URL : GITHUB_WEBAPP_URL.trim();
     private static final String MAINTENANCE_URL = "file:///android_res/raw/maintenance.html";
@@ -283,7 +283,7 @@ public class MainActivity extends AppCompatActivity {
         if (path == null || !path.startsWith("/forum/") || path.contains("..")) return blockedResponse();
 
         String assetPath = FORUM_ROOT + path.substring("/forum".length());
-        if (assetPath.endsWith("/")) assetPath += "circles.html";
+        if (assetPath.endsWith("/")) assetPath += "category/home.html";
 
         try {
             InputStream input = getAssets().open(assetPath);

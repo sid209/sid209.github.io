@@ -1818,6 +1818,9 @@
     /* Full-screen surfaces take the banner's space (native hides it there). */
     body.game-open .app-tabbar,
     body.game-open .compose-fab { display: none; }
+    /* The Home view already has the activity card's New post button, so the
+       floating compose button is hidden there and shown only in category feeds. */
+    body:not(.feed-open) .compose-fab { display: none !important; }
 
     @keyframes sheet-up {
       from { transform: translateY(24px); opacity: 0.6; }
