@@ -23,7 +23,9 @@
     competitions: 'fa-trophy', games: 'fa-dice'
   };
   const KARMA_WEIGHTS = { views: 1, likes: 5, replies: 10 };
-  const REVENUE_PER_KARMA = 22 / 1000;
+  // Karma to revenue: 10,000 karma = $10 (karma x 0.001). Matches the
+  // category pages and the Android revenue notification.
+  const REVENUE_PER_KARMA = 10 / 10000;
   const PAYOUT_TARGET = 80;
   const POSTS_KEY = 'my_local_posts';
   const IDENTITY_KEY = 'dotcircles_identity_name';
