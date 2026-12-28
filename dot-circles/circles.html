@@ -436,11 +436,10 @@
         <div class="signin-panel" id="circles-signin-panel" hidden>
           <div class="signin-copy">
             <strong>Welcome to Dot Circles</strong>
-            <span>Sign in or sign up with Google to post, reply and earn karma.</span>
+            <span>Sign in with Google to post, reply and earn karma.</span>
           </div>
           <div class="signin-actions">
             <button type="button" class="signin-btn primary" onclick="signInWithGoogle('signin')"><i class="fab fa-google"></i> Sign in</button>
-            <button type="button" class="signin-btn" onclick="signInWithGoogle('signup')"><i class="fab fa-google"></i> Sign up</button>
           </div>
         </div>
         <div class="posts-list" id="posts-list">
@@ -478,9 +477,6 @@
           <p class="account-cta-label">Continue with your Google account</p>
           <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle('signin')">
             <i class="fab fa-google"></i> Sign in with Google
-          </button>
-          <button type="button" class="google-btn google-btn-signup" id="google-signup-btn" onclick="signInWithGoogle('signup')">
-            <i class="fab fa-google"></i> Sign up with Google
           </button>
           <p class="account-hint" id="google-hint"></p>
         </div>
@@ -757,7 +753,7 @@
           '<a class="secondary-link" href="category/home.html">Browse all posts</a>';
       var body = inApp
         ? 'Posts and replies you share will show up here. Pick a category from the menu to join the conversation.'
-        : 'Sign in or sign up with Google to post, reply and earn karma on Dot Circles.';
+        : 'Sign in with Google to post, reply and earn karma on Dot Circles.';
       document.getElementById('posts-list').innerHTML =
         '<div class="empty-state">' +
           '<div class="empty-state-icon" aria-hidden="true">' +
