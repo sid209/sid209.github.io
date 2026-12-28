@@ -49,6 +49,10 @@
     #profile-sync-status { display: none; }
     /* the page toggles these with the hidden attribute; keep it authoritative */
     #profile-guest[hidden], #profile-account[hidden] { display: none !important; }
+    .topbar-avatar { width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer; }
+    .topbar-avatar .user-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 14px; border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(245, 78, 0, 0.3); }
+    .topbar-avatar .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .topbar-avatar:hover .user-avatar { background: var(--accent-hover); border-color: var(--accent-hover); }
   </style>
 </head>
 <body>
@@ -64,6 +68,9 @@
       <div class="topbar-actions">
         <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
           <i class="fas fa-moon"></i>
+        </button>
+        <button type="button" class="topbar-avatar" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); openAccountSheet()" aria-label="My profile" title="My profile">
+          <span class="user-avatar" id="profile-top-avatar"><i class="fas fa-user"></i></span>
         </button>
       </div>
     </header>
@@ -652,7 +659,13 @@
           ? 'Guest · sign in or sign up with Google to sync your profile.'
           : 'Sign in or sign up with Google to save your profile.';
       }
-      $('profile-avatar').innerHTML = avatarImgWithFallback(handle || 'guest', currentPicture(), 'avatar-img');
+      $('profile-avatar').innerHTML = (signed && currentPicture())
+        ? avatarImgWithFallback(handle || 'guest', currentPicture(), 'avatar-img')
+        : (signed ? avatarImgWithFallback(handle || 'guest', '', 'avatar-img') : '<i class="fas fa-user"></i>');
+      var topAv = $('profile-top-avatar');
+      if (topAv) topAv.innerHTML = (signed && currentPicture())
+        ? avatarImgWithFallback(handle || 'guest', currentPicture(), '')
+        : (signed ? avatarImgWithFallback(handle || 'guest', '', '') : '<i class="fas fa-user"></i>');
       var guest = $('profile-guest'), acc = $('profile-account');
       if (guest) guest.hidden = signed;
       if (acc) acc.hidden = !signed;
