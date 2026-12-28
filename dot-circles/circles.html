@@ -347,7 +347,7 @@
       if (window.history.length > 1) {
         window.history.back();
       } else {
-        window.location.href = 'category/general.html';
+        window.location.href = 'category/home.html';
       }
     }
 
@@ -381,9 +381,9 @@
     function renderEmptyState() {
       var inApp = isNativeApp();
       var actions = inApp
-        ? '<a class="primary-cta" href="category/general.html">Browse General posts</a>'
+        ? '<a class="primary-cta" href="category/home.html">Browse all posts</a>'
         : '<a class="primary-cta" href="get-app.html">Get the Android app</a>' +
-          '<a class="secondary-link" href="category/general.html">Browse General posts</a>';
+          '<a class="secondary-link" href="category/home.html">Browse all posts</a>';
       var body = inApp
         ? 'Posts and replies you share will show up here. Pick a category from the menu to join the conversation.'
         : 'Sign in from the Android app to post, reply and earn karma on Dot Circles.';
