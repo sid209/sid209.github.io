@@ -373,16 +373,28 @@
       return 'just now';
     }
 
+    function isNativeApp() {
+      return document.documentElement.classList.contains('native-app')
+        || !!(window.AndroidGame || window.AndroidPostQueue || window.AndroidAuth);
+    }
+
     function renderEmptyState() {
+      var inApp = isNativeApp();
+      var actions = inApp
+        ? '<a class="primary-cta" href="category/general.html">Browse General posts</a>'
+        : '<a class="primary-cta" href="get-app.html">Get the Android app</a>' +
+          '<a class="secondary-link" href="category/general.html">Browse General posts</a>';
+      var body = inApp
+        ? 'Posts and replies you share will show up here. Pick a category above to join the conversation.'
+        : 'Sign in from the Android app to post, reply and earn karma on Dot Circles.';
       document.getElementById('posts-list').innerHTML =
         '<div class="empty-state">' +
           '<div class="empty-state-icon" aria-hidden="true">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
           '</div>' +
           '<h3>Your activity will appear here</h3>' +
-          '<p>Sign in from the Android app to post, reply and earn karma on Dot Circles.</p>' +
-          '<a class="primary-cta" href="get-app.html">Get the Android app</a>' +
-          '<a class="secondary-link" href="category/general.html">Browse General posts</a>' +
+          '<p>' + body + '</p>' +
+          actions +
         '</div>';
     }
 
