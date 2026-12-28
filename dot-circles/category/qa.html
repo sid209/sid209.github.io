@@ -464,6 +464,14 @@
       padding: 14px; border-radius: 14px;
       border: 1px solid var(--accent-border); background: var(--accent-soft);
     }
+    .acct-desktop-note {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; border-radius: 14px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft);
+    }
+    .acct-desktop-note[hidden], .acct-cta[hidden] { display: none !important; }
+    .acct-desktop-text { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+    .acct-desktop-cta { margin: 0 !important; }
     .acct-cta-label {
       margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
     }
@@ -2619,6 +2627,14 @@
               <div class="acct-title">You're browsing as a guest</div>
               <div class="acct-note">Posts stay on this device only. Sign in or sign up with Google to save them to your account and see them on every device.</div>
             </div>
+          </div>
+
+          <div class="acct-desktop-note" id="acct-desktop-note" hidden>
+            <p class="acct-cta-label">Get the app to sign in</p>
+            <p class="acct-desktop-text">Sign in, sign up and posting happen in the Dot Circles Android app. It's free.</p>
+            <a class="google-btn google-btn-signup acct-desktop-cta" href="https://play.google.com/store/apps/details?id=com.dotcircles.app" target="_blank" rel="noopener">
+              <i class="fas fa-mobile-screen-button"></i> <span>Get the Android app</span>
+            </a>
           </div>
 
           <div class="acct-cta">
@@ -7423,6 +7439,14 @@
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
       }
+      // Desktop: the signed-out sheet only offers the app download, so replace
+      // the Google buttons block with the desktop note on first open as well.
+      if (modal && !isSignedIn() && isDesktopWeb()) {
+        const cta = modal.querySelector('#account-signed-out .acct-cta');
+        if (cta) cta.hidden = true;
+        const note = document.getElementById('acct-desktop-note');
+        if (note) note.hidden = false;
+      }
     }
 
     function openMyProfile() {
@@ -7448,6 +7472,12 @@
       if (!signedOut || !signedIn) return;
       signedOut.hidden = isSignedIn();
       signedIn.hidden = !isSignedIn();
+      // On desktop the sheet does not offer accounts; it points to the app.
+      const desktop = !isSignedIn() && isDesktopWeb();
+      const desktopNote = document.getElementById('acct-desktop-note');
+      if (desktopNote) desktopNote.hidden = !desktop;
+      const cta = signedOut.querySelector('.acct-cta');
+      if (cta) cta.hidden = desktop;
 
       const hint = document.getElementById('google-hint');
       const guestId = document.getElementById('guest-id-value');
@@ -7455,7 +7485,9 @@
       if (hint && !isSignedIn()) {
         const clientId = googleClientId();
         const native = !!(window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function');
-        if (!clientId) {
+        if (isDesktopWeb()) {
+          hint.textContent = 'Signing in and signing up happen in the Dot Circles Android app.';
+        } else if (!clientId) {
           hint.textContent = native
             ? 'Google sign-in is not configured yet. Add your Google Web client ID to strings.xml (google_web_client_id).'
             : 'Google sign-in is not configured yet. Add your Google Web client ID to remote-config.js.';
@@ -7561,6 +7593,14 @@
     async function signInWithGoogle(mode) {
       const signup = mode === 'signup';
       const btn = signup ? document.getElementById('google-signup-btn') : document.getElementById('google-signin-btn');
+      // Desktop website: no accounts here — send people to the Android app.
+      if (isDesktopWeb()) {
+        closeAccountSheet();
+        promptForApp(signup
+          ? 'Creating an account happens in the Android app.'
+          : 'Signing in happens in the Android app.');
+        return;
+      }
       const clientId = googleClientId();
       if (btn) { btn.disabled = true; }
       if (!clientId) {
@@ -7576,7 +7616,11 @@
           result = await webGoogleSignIn(clientId);
         }
         if (!result || !result.idToken) {
-          const msg = result && result.error === 'sign_in_cancelled' ? 'Sign-in cancelled.' : 'Could not sign in with Google.';
+          const errCode = result && result.error;
+          const msg = errCode === 'sign_in_cancelled' ? 'Sign-in cancelled.'
+            : (errCode === 'sign_in_failed' && result.message && /not registered|DEVELOPER_ERROR|10:/i.test(result.message))
+              ? 'Google sign-in is not fully set up for this build yet (debug signing key). Please try again in the Play version.'
+              : 'Could not sign in with Google.' + (result && result.message ? ' (' + result.message + ')' : '');
           showToast(msg, true);
           return;
         }
