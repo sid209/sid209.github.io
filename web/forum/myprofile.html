@@ -7,8 +7,30 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>My Profile - Dot Circles</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root { --bg:#f6f7f9; --surface-1:#ffffff; --surface-2:#f1f2f4; --border:#e4e6ea; --text-1:#161618; --text-2:#3f4146; --text-3:#7a7d84; --accent:#f54e00; --accent-soft:#fff1ea; }
+    [data-theme="dark"] { --bg:#0f0f11; --surface-1:#18181b; --surface-2:#212124; --border:#2c2c31; --text-1:#f4f4f5; --text-2:#c7c8cc; --text-3:#8d9097; --accent:#ff6b2c; --accent-soft:#2a1a12; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text-1); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    .app-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:var(--surface-1); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:5; }
+    .app-header h1 { font-size:16px; margin:0; }
+    .back-button, .profile-button { border:1px solid var(--border); background:var(--surface-2); color:var(--text-1); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; }
+    .main-content { max-width:760px; margin:0 auto; padding:16px; }
+    .posts-section, .payout-section { margin-bottom:24px; }
+    .posts-section h2, .payout-section h2 { font-size:15px; margin:0 0 10px; }
+    .post-item { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; }
+    .post-meta { display:flex; gap:10px; font-size:12px; color:var(--text-3); margin-bottom:6px; }
+    .post-author { font-weight:600; color:var(--text-1); }
+    .post-title { font-size:15px; margin:0 0 6px; }
+    .post-content { font-size:14px; line-height:1.5; color:var(--text-2); }
+    .post-content img { max-width:100%; height:auto; border-radius:8px; }
+    .payout-info { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:14px; font-size:14px; color:var(--text-2); }
+    .app-footer { text-align:center; font-size:12px; color:var(--text-3); padding:20px 16px; }
+    .footer-links { display:flex; gap:14px; justify-content:center; margin-top:6px; }
+    .footer-link { color:var(--accent); text-decoration:none; }
+  </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23f54e00'/%3E">
-  <link rel="stylesheet" href="css/forums.css">
 </head>
 <body>
   <div class="app-container">
@@ -23,8 +45,8 @@
         <h1>My Profile</h1>
       </div>
       <div class="header-right">
-        <button class="profile-button" onclick="openProfile()">
-          <i class="fas fa-user"></i>
+        <button class="profile-button" onclick="window.location.href='circles.html'">
+          <i class="fas fa-comments"></i> Forum
         </button>
       </div>
     </header>
@@ -61,114 +83,88 @@
   </div>
   
   <!-- Scripts -->
-  <script src="js/forums.js"></script>
   <script>
-    // Initialize on page load
-    document.addEventListener('DOMContentLoaded', function() {
+    function timeAgo(ts) {
+      var diff = Date.now() - Number(ts || 0);
+      if (!isFinite(diff) || diff < 0) return 'just now';
+      var d = Math.floor(diff / 86400000);
+      var h = Math.floor((diff % 86400000) / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      if (d > 0) return d + ' day' + (d > 1 ? 's' : '') + ' ago';
+      if (h > 0) return h + ' hour' + (h > 1 ? 's' : '') + ' ago';
+      if (m > 0) return m + ' minute' + (m > 1 ? 's' : '') + ' ago';
+      return 'just now';
+    }
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function identityName() {
+      try { return (localStorage.getItem('dotcircles_identity_name') || '').trim(); } catch (e) { return ''; }
+    }
+
+    function loadMyPosts() {
+      var list = document.getElementById('my-posts-list');
+      var posts = [];
+      try { posts = JSON.parse(localStorage.getItem('my_local_posts') || '[]'); } catch (e) { posts = []; }
+      if (!Array.isArray(posts) || posts.length === 0) {
+        list.innerHTML = '<div class="payout-info">No posts yet. Use "New post" on the forum to start a conversation.</div>';
+        return;
+      }
+      var me = identityName();
+      if (me) {
+        posts = posts.filter(function (p) { return String(p.author || '').toLowerCase() === me.toLowerCase(); });
+      }
+      if (!posts.length) {
+        list.innerHTML = '<div class="payout-info">No posts yet for this account.</div>';
+        return;
+      }
+      list.innerHTML = posts.map(function (post) {
+        return '<div class="post-item">' +
+          '<div class="post-meta">' +
+            '<span class="post-author">' + esc(post.author || 'Guest') + '</span>' +
+            '<span class="post-date">' + esc(String(post.category || 'general').replace('_', ' ')) + ' \u00b7 ' + timeAgo(post.createdAt) + '</span>' +
+          '</div>' +
+          '<h3 class="post-title">' + esc(post.title || 'Untitled') + '</h3>' +
+          '<div class="post-content">' + (post.body || '') + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function loadPayoutInfo() {
+      var el = document.getElementById('payout-info');
+      var name = identityName().toLowerCase() || 'guest';
+      var raw = null;
+      try { raw = localStorage.getItem('circles_payout_info_v1_' + name); } catch (e) {}
+      if (!raw) {
+        el.innerHTML = '<p>No payout info saved on this device yet.</p>' +
+          '<p style="margin-top:8px;"><a class="footer-link" href="circles.html">Add payout info from the forum</a></p>';
+        return;
+      }
+      try {
+        var info = JSON.parse(raw);
+        el.innerHTML =
+          (info.email ? '<p><strong>Email:</strong> ' + esc(info.email) + '</p>' : '') +
+          (info.method ? '<p><strong>Method:</strong> ' + esc(info.method) + '</p>' : '') +
+          (info.details ? '<p><strong>Details:</strong> ' + esc(info.details) + '</p>' : '') +
+          (info.notes ? '<p><strong>Notes:</strong> ' + esc(info.notes) + '</p>' : '');
+      } catch (e) {
+        el.innerHTML = '<p>Payout info could not be read.</p>';
+      }
+    }
+
+    function goBack() {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = 'circles.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
       loadMyPosts();
       loadPayoutInfo();
     });
-    
-    // Load user's posts
-    function loadMyPosts() {
-      // Check if user identity is available
-      if (typeof requireIdentity === 'function' && !requireIdentity()) {
-        // User is a guest - show local posts
-        // Try to load posts from local storage
-        var localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
-        var postsList = document.getElementById('my-posts-list');
-        
-        if (localPosts.length === 0) {
-          postsList.innerHTML = '<p>No posts found on this device.</p>';
-          return;
-        }
-        
-        // Display posts
-        var html = '';
-        localPosts.forEach(function(post) {
-          var date = new Date(post.createdAt);
-          var timeAgo = getTimeAgo(post.createdAt);
-          html += '<div class="post-item">';
-          html += '<div class="post-meta">';
-          html += '<span class="post-author">' + (post.author || 'Guest') + '</span>';
-          html += '<span class="post-date">' + timeAgo + '</span>';
-          html += '</div>';
-          html += '<div class="post-content">';
-          html += '<p>' + (post.body || 'No content') + '</p>';
-          html += '</div>';
-          html += '</div>';
-        });
-        postsList.innerHTML = html;
-      } else {
-        // User is signed in - fetch from server
-        // This would use the API, but for now show placeholder
-        var postsList = document.getElementById('my-posts-list');
-        postsList.innerHTML = '<p>Your posts will appear here when signed in.</p>';
-      }
-    }
-    
-    // Load payout info
-    function loadPayoutInfo() {
-      var el = document.getElementById('payout-info');
-      var name = 'guest';
-      try { if (typeof displayName !== 'undefined' && displayName) name = String(displayName).toLowerCase(); } catch(e){}
-      var key = 'circles_payout_info_v1_' + name;
-      
-      try {
-        var raw = localStorage.getItem(key);
-        if (raw) {
-          var info = JSON.parse(raw);
-          var payoutEl = document.getElementById('payout-info');
-          payoutEl.innerHTML = '';
-          if (info.email) {
-            payoutEl.innerHTML += '<p><strong>Email:</strong> ' + info.email + '</p>';
-          }
-          if (info.method) {
-            payoutEl.innerHTML += '<p><strong>Method:</strong> ' + info.method + '</p>';
-          }
-          if (info.details) {
-            payoutEl.innerHTML += '<p><strong>Details:</strong> ' + info.details + '</p>';
-          }
-          if (info.notes) {
-            payoutEl.innerHTML += '<p><strong>Notes:</strong> ' + info.notes + '</p>';
-          }
-        } else {
-          document.getElementById('payout-info').innerHTML = '<p>No payout info saved on this device.</p>';
-        }
-      } catch(e) {
-        document.getElementById('payout-info').innerHTML = '<p>Error loading payout info.</p>';
-      }
-    }
-    
-    // Format date to time ago
-    function getTimeAgo(timestamp) {
-      var diffMs = Date.now() - timestamp;
-      var diffDays = Math.floor(diffMs / 86400000);
-      var diffHours = Math.floor((diffMs % 86400000) / 3600000);
-      var diffMinutes = Math.floor((diffMs % 3600000) / 60000);
-      
-      if (diffDays > 0) {
-        return diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
-      }
-      if (diffHours > 0) {
-        return diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
-      }
-      if (diffMinutes > 0) {
-        return diffMinutes + ' minute' + (diffMinutes > 1 ? 's' : '') + ' ago';
-      }
-      return 'just now';
-    }
-    
-    // Go back to previous page
-    function goBack() {
-      window.history.back();
-    }
-    
-    // Open profile sheet
-    function openProfile() {
-      // This would open the profile sheet - for now just alert
-      alert('Profile settings would open here');
-    }
-</script>
+  </script>
 </body>
 </html>
