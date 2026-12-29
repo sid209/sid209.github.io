@@ -1,47 +1,562 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dreamers and Doers — a development team building websites, software, games, and mobile apps.">
   <title>Dreamers and Doers</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161618'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23f54e00'/%3E%3C/svg%3E">
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; background: #fff; color: #222; line-height: 1.6; margin: 0; }
-    .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
-    header { border-bottom: 1px solid #ddd; padding-bottom: 20px; margin-bottom: 40px; }
-    h1 { font-size: 28px; margin: 0 0 10px; color: #000; }
-    h2 { font-size: 20px; margin: 40px 0 15px; color: #000; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-    p { margin: 0 0 15px; color: #333; }
-    ul { margin: 0 0 20px 20px; padding: 0; }
-    li { margin-bottom: 10px; }
-    a { color: #05c; text-decoration: underline; }
-    a:hover { color: #038; }
-    footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 14px; color: #666; }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f5f5f5;
+      --surface-3: #ececec;
+      --border: #e7e7e7;
+      --border-strong: #d8d8d8;
+      --text: #161618;
+      --text-2: #5f5f64;
+      --text-3: #91919a;
+      --accent: #f54e00;
+      --accent-hover: #d94400;
+      --accent-soft: #fff1ea;
+      --accent-border: #ffd2bd;
+      --green: #1a7f37;
+      --green-soft: #e9f5ec;
+      --revenue: #22a95a;
+      --revenue-soft: #e8f9ee;
+      --revenue-border: #b9ebc9;
+      --cat-coupons: #1e88e5;
+      --cat-tools: #8e4ec6;
+      --cat-games: #16a34a;
+      --cat-tech: #06b6d4;
+      --cat-journey: #e5484d;
+      --cat-testers: #0d9488;
+      --cat-lounge: #ec4899;
+      --cat-review: #f59e0b;
+      --cat-qa: #4f46e5;
+      --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
+      --shadow-md: 0 8px 24px rgba(16, 16, 20, 0.07);
+      --shadow-lg: 0 24px 60px rgba(16, 16, 20, 0.10);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c0c0d;
+      --surface: #141416;
+      --surface-2: #1a1a1d;
+      --surface-3: #232327;
+      --border: #27272b;
+      --border-strong: #37373d;
+      --text: #f0f0f1;
+      --text-2: #a7a7ad;
+      --text-3: #8a8a93;
+      --accent: #ff6a2b;
+      --accent-hover: #ff8049;
+      --accent-soft: #2b1811;
+      --accent-border: #4a2a1a;
+      --green: #4ade80;
+      --green-soft: #142519;
+      --revenue: #5ee89a;
+      --revenue-soft: #10281a;
+      --revenue-border: #1f4a30;
+      --cat-coupons: #5aa9f5;
+      --cat-tools: #b07df0;
+      --cat-games: #4ade80;
+      --cat-tech: #22d3ee;
+      --cat-journey: #ff6369;
+      --cat-testers: #2dd4bf;
+      --cat-lounge: #f472b6;
+      --cat-review: #fbbf24;
+      --cat-qa: #818cf8;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* ====== TOP BAR ====== */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1080px; margin: 0 auto; padding: 0 24px;
+      height: 62px; display: flex; align-items: center; gap: 20px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--surface);
+      border: 1.75px solid var(--text);
+      display: grid; place-items: center;
+      position: relative; flex: none;
+    }
+    .brand-mark::after {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+    }
+    .brand-mark .dot {
+      position: absolute; width: 3.5px; height: 3.5px; border-radius: 50%;
+      background: var(--text); opacity: 0.5;
+    }
+    .brand-mark .d1 { top: 3px; left: 50%; transform: translateX(-50%); }
+    .brand-mark .d2 { bottom: 3px; right: 7px; }
+    .brand-mark .d3 { bottom: 3px; left: 7px; }
+    .brand-name { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
+    .nav { display: flex; align-items: center; gap: 22px; margin-left: 16px; }
+    .nav a { font-size: 13.5px; font-weight: 550; color: var(--text-2); transition: color 0.15s; }
+    .nav a:hover { color: var(--accent); }
+    .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface);
+      display: grid; place-items: center; cursor: pointer; color: var(--text-2);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    /* ====== BUTTONS ====== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 42px; padding: 0 18px; border-radius: 9px;
+      font-size: 13.5px; font-weight: 650; white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { height: 36px; padding: 0 14px; font-size: 12.5px; }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 2px 10px rgba(245, 78, 0, 0.22);
+    }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 16px rgba(245, 78, 0, 0.28); }
+    .btn-secondary {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .btn svg { width: 14px; height: 14px; }
+
+    /* ====== HERO ====== */
+    .hero {
+      position: relative; overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse 720px 420px at 82% 18%, var(--accent-soft), transparent 70%),
+        radial-gradient(ellipse 520px 360px at 12% 90%, var(--green-soft), transparent 72%),
+        var(--bg);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(var(--border-strong) 0.75px, transparent 0.75px);
+      background-size: 22px 22px; opacity: 0.45;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 85%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 85%);
+    }
+    .hero-inner {
+      position: relative;
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+      align-items: center; gap: 48px;
+      padding-top: 82px; padding-bottom: 88px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--accent);
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .hero h1 {
+      margin-top: 18px;
+      font-size: clamp(40px, 6vw, 66px);
+      line-height: 1.06; letter-spacing: -0.045em; font-weight: 800;
+    }
+    .hero h1 .accent { color: var(--accent); }
+    .hero-lead {
+      margin-top: 20px;
+      font-size: clamp(17px, 2vw, 20px);
+      color: var(--text-2); max-width: 480px; line-height: 1.55;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+    /* Decorative Dot Circles motif */
+    .hero-art { display: grid; place-items: center; }
+    .orbit {
+      position: relative; width: min(310px, 74vw); aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: grid; place-items: center;
+    }
+    .orbit::before, .orbit::after {
+      content: ""; position: absolute; border-radius: 50%; border: 1px solid var(--border);
+    }
+    .orbit::before { inset: 24px; }
+    .orbit::after { inset: 56px; border-color: var(--accent-border); }
+    .orbit-core {
+      width: 74px; height: 74px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center;
+      box-shadow: 0 10px 32px rgba(245, 78, 0, 0.35);
+      z-index: 1;
+    }
+    .orbit-core svg { width: 34px; height: 34px; }
+    .orbit-sat {
+      position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      border: 3px solid var(--surface); box-shadow: var(--shadow-sm);
+    }
+    .s1 { top: 26px; left: 50%; transform: translateX(-50%); background: var(--cat-coupons); }
+    .s2 { top: 42%; right: 18px; background: var(--cat-tools); }
+    .s3 { bottom: 38px; left: 46px; background: var(--cat-games); }
+    .s4 { bottom: 60px; right: 64px; background: var(--cat-tech); }
+    .s5 { top: 64px; left: 62px; background: var(--cat-review); width: 12px; height: 12px; }
+
+    /* ====== SECTIONS ====== */
+    .section { padding: 84px 0; }
+    .section-alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-head { max-width: 600px; margin-bottom: 38px; }
+    .section-head h2, .about-copy h2, .community-card h2 {
+      margin-top: 12px;
+      font-size: clamp(26px, 3.4vw, 34px);
+      letter-spacing: -0.03em; line-height: 1.2; font-weight: 750;
+    }
+    .section-head p, .about-copy p, .community-card p, .contact-copy p {
+      margin-top: 12px; color: var(--text-2); font-size: 15.5px;
+    }
+
+    /* What We Do cards */
+    .work-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .work-card {
+      position: relative; overflow: hidden;
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+    }
+    .work-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-color);
+      box-shadow: var(--shadow-md);
+    }
+    .work-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--card-color);
+    }
+    .work-icon {
+      width: 46px; height: 46px; border-radius: 12px; flex: none;
+      display: grid; place-items: center;
+      background: color-mix(in srgb, var(--card-color) 12%, var(--surface));
+      color: var(--card-color);
+    }
+    .work-icon svg { width: 22px; height: 22px; }
+    .work-body { color: var(--text-2); font-size: 14px; }
+    .work-body strong { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+
+    /* About Us */
+    .about-grid {
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 48px; align-items: center;
+    }
+    .about-copy p { font-size: 16.5px; line-height: 1.75; }
+    .values-panel {
+      display: grid; gap: 12px;
+      padding: 26px;
+      background: var(--bg);
+      border: 1px solid var(--border); border-radius: 16px;
+    }
+    .value-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 13.5px; font-weight: 600;
+    }
+    .value-badge {
+      width: 30px; height: 30px; border-radius: 8px; flex: none;
+      display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff;
+    }
+    .value-row small { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+
+    /* Community */
+    .community-card {
+      position: relative; overflow: hidden;
+      padding: 42px 44px;
+      background:
+        radial-gradient(ellipse 420px 260px at 100% 0%, var(--accent-soft), transparent 72%),
+        var(--surface);
+      border: 1px solid var(--accent-border); border-radius: 18px;
+      box-shadow: var(--shadow-md);
+    }
+    .community-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .community-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px 5px 8px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      color: var(--accent); font-size: 12px; font-weight: 700;
+    }
+    .community-pill .brand-mark { width: 20px; height: 20px; border-width: 1.5px; }
+    .community-pill .brand-mark::after { width: 5px; height: 5px; }
+    .community-pill .dot { display: none; }
+    .community-card p { max-width: 560px; }
+    .community-card .btn { margin-top: 24px; }
+
+    /* Contact */
+    .contact-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+    .contact-card {
+      display: flex; align-items: center; gap: 16px;
+      padding: 22px 24px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: 14px;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    .contact-card:hover {
+      border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md);
+    }
+    .contact-icon {
+      width: 46px; height: 46px; border-radius: 12px; flex: none;
+      display: grid; place-items: center;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .contact-icon svg { width: 21px; height: 21px; }
+    .contact-card .label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+    .contact-card .mail { display: block; font-size: 16px; font-weight: 700; color: var(--text); }
+    .contact-card:hover .mail { color: var(--accent); }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 28px 0; }
+    .footer-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13px; color: var(--text-3);
+    }
+    .footer-inner a { color: var(--accent); font-weight: 600; }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    @media (max-width: 840px) {
+      .nav { display: none; }
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; padding-top: 56px; padding-bottom: 64px; }
+      .hero-art { justify-items: start; }
+      .about-grid, .contact-wrap { grid-template-columns: 1fr; gap: 28px; }
+      .section { padding: 60px 0; }
+      .community-card { padding: 32px 26px; }
+    }
+    @media (max-width: 600px) {
+      .container, .topbar-inner { padding-left: 18px; padding-right: 18px; }
+      .brand-name { font-size: 14px; }
+      .topbar .btn-sm { display: none; }
+      .work-grid { grid-template-columns: 1fr; }
+      .hero-actions .btn { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Dreamers and Doers</h1>
-      <p>A development team building digital products.</p>
-    </header>
-    <main>
-      <h2>What We Do</h2>
-      <p>We are a group of developers who specialize in building:</p>
-      <ul>
-        <li><strong>Websites</strong> — Custom sites, web apps, and online platforms.</li>
-        <li><strong>Software</strong> — Desktop applications and business tools.</li>
-        <li><strong>Games</strong> — Interactive experiences and game development.</li>
-        <li><strong>Mobile Apps</strong> — Applications for iOS and Android devices.</li>
-      </ul>
-      <h2>About Us</h2>
-      <p>We believe in both creative ideas and the hard work it takes to bring them to life. We are a dedicated team building useful digital products.</p>
-      <h2>Community</h2>
-      <p>Visit the <a href="/dotcircles/">225T forum</a> to explore discussions and community features.</p>
-      <h2>Contact Us</h2>
-      <p>If you have a project in mind or just want to say hello, please reach out to us.</p>
-      <p>Email: <a href="mailto:urtop5o@gmail.com">urtop5o@gmail.com</a></p>
-    </main>
-    <footer><p>&copy; 2026 Dreamers and Doers. All rights reserved.</p></footer>
-  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="Dreamers and Doers home">
+        <span class="brand-mark" aria-hidden="true"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i></span>
+        <span class="brand-name">Dreamers and Doers</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#what-we-do">What We Do</a>
+        <a href="#about">About Us</a>
+        <a href="#community">Community</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="/dotcircles/">Open the forum
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Independent development team</span>
+          <h1>Dreamers <span class="accent">and</span> Doers</h1>
+          <p class="hero-lead">A development team building digital products.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/dotcircles/">Explore the 225T forum
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <a class="btn btn-secondary" href="#contact">Get in touch</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit">
+            <span class="orbit-sat s1"></span>
+            <span class="orbit-sat s2"></span>
+            <span class="orbit-sat s3"></span>
+            <span class="orbit-sat s4"></span>
+            <span class="orbit-sat s5"></span>
+            <span class="orbit-core">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="what-we-do">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Capabilities</span>
+          <h2>What We Do</h2>
+          <p>We are a group of developers who specialize in building:</p>
+        </div>
+        <ul class="work-grid">
+          <li class="work-card" style="--card-color: var(--cat-coupons);">
+            <span class="work-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </span>
+            <div class="work-body"><strong>Websites</strong> — Custom sites, web apps, and online platforms.</div>
+          </li>
+          <li class="work-card" style="--card-color: var(--cat-tools);">
+            <span class="work-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <div class="work-body"><strong>Software</strong> — Desktop applications and business tools.</div>
+          </li>
+          <li class="work-card" style="--card-color: var(--cat-games);">
+            <span class="work-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+            </span>
+            <div class="work-body"><strong>Games</strong> — Interactive experiences and game development.</div>
+          </li>
+          <li class="work-card" style="--card-color: var(--cat-tech);">
+            <span class="work-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+            </span>
+            <div class="work-body"><strong>Mobile Apps</strong> — Applications for iOS and Android devices.</div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="about">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Who we are</span>
+          <h2>About Us</h2>
+          <p>We believe in both creative ideas and the hard work it takes to bring them to life. We are a dedicated team building useful digital products.</p>
+        </div>
+        <div class="values-panel" aria-hidden="true">
+          <div class="value-row">
+            <span class="value-badge" style="background: var(--accent);">D</span>
+            <div>Dream it<small>Ideas worth building</small></div>
+          </div>
+          <div class="value-row">
+            <span class="value-badge" style="background: var(--cat-tools);">B</span>
+            <div>Build it<small>Crafted with care</small></div>
+          </div>
+          <div class="value-row">
+            <span class="value-badge" style="background: var(--revenue);">S</span>
+            <div>Ship it<small>Useful digital products</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="community">
+      <div class="container">
+        <div class="community-card">
+          <div class="community-top">
+            <span class="community-pill"><span class="brand-mark" aria-hidden="true"></span> Dot Circles · 225T forum</span>
+          </div>
+          <h2>Community</h2>
+          <p>Visit the <a href="/dotcircles/" style="color: var(--accent); font-weight: 700;">225T forum</a> to explore discussions and community features.</p>
+          <a class="btn btn-primary" href="/dotcircles/">Join the conversation
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="contact">
+      <div class="container contact-wrap">
+        <div class="contact-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Get in touch</span>
+          <h2 style="margin-top: 12px; font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -0.03em; line-height: 1.2;">Contact Us</h2>
+          <p>If you have a project in mind or just want to say hello, please reach out to us.</p>
+        </div>
+        <a class="contact-card" href="mailto:urtop5o@gmail.com">
+          <span class="contact-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          </span>
+          <span>
+            <span class="label">Email</span>
+            <span class="mail">Email: urtop5o@gmail.com</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <p>&copy; 2026 Dreamers and Doers. All rights reserved.</p>
+      <a href="/dotcircles/">Visit the 225T forum</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var key = 'circles_theme';
+      var root = document.documentElement;
+      var icon = document.getElementById('theme-icon');
+      var btn = document.getElementById('theme-btn');
+      var sun = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+      var moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      try {
+        var saved = localStorage.getItem(key);
+        if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      } catch (e) {}
+      function sync() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        icon.innerHTML = dark ? sun : moon;
+      }
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem(key, next); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>
