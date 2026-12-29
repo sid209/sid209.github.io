@@ -35,7 +35,7 @@ Repeat abuse is handled by removing the account, which cascades to all of its co
 | Signed-in user | Account sheet → *Delete my account and server data* | `DELETE /v1/me` |
 | Guest | Account sheet → *Delete everything stored on this device* | clears all local storage |
 
-Privacy page: `https://dreamersanddoersdevs.com/dot-circles/privacy.html`
+Privacy page: `https://dreamersanddoersdevs.com/dotcircles/privacy.html`
 
 ## Content
 

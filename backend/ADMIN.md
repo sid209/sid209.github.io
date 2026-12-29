@@ -1,6 +1,6 @@
 # Admin notes: moderation console
 
-Console URL: **https://dreamersanddoersdevs.com/dot-circles/admin.html**
+Console URL: **https://dreamersanddoersdevs.com/dotcircles/admin.html**
 
 ## Access
 
