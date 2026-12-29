@@ -15,5 +15,12 @@
   "dependencies": {
     "express": "^4.21.2",
     "fast-xml-parser": "^4.5.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true
   }
 }

@@ -40,5 +40,5 @@ Features:
 - Privacy policy URL (required: location permission, opinions, wallet)
 
 ## Notes
-- Backend API: https://sid209-github-io.onrender.com (or local http://127.0.0.1:4599)
+- Backend API: https://knowin-api.dotcircles-proxy.workers.dev (or local http://127.0.0.1:4599)
 - The `.aab` is `android-app/app/build/outputs/bundle/release/app-release.aab`

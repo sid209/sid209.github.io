@@ -17,7 +17,7 @@ use it, and the choices you have.
 - Saved stories and read/hidden story IDs.
 
 **From the backend API (when the app is used with the hosted service at
-https://sid209-github-io.onrender.com):**
+https://knowin-api.dotcircles-proxy.workers.dev):**
 - News articles (title, body, category, source, image URLs, timestamps) and
   sources metadata.
 - User-generated content you submit: "Your opinion" comments and prompts
@@ -46,8 +46,8 @@ Local screen without granting location (pick a state and city manually).
 
 ## Data sharing
 We do not sell your data. Data is sent only to the backend API we host
-(https://sid209-github-io.onrender.com) and stored on that service's
-infrastructure (Render). No third parties.
+(https://knowin-api.dotcircles-proxy.workers.dev) and stored in our Cloudflare
+D1 database on Cloudflare's infrastructure. No third parties.
 
 ## Retention & deletion
 - Local preferences can be cleared from the app's settings.

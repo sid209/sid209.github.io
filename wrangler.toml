@@ -1,0 +1,16 @@
+name = "knowin-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-29"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "knowin-db"
+database_id = "57f4717a-41d2-4f7c-a88d-37d18e6ce96e"
+migrations_dir = "worker/migrations"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[observability]
+enabled = true

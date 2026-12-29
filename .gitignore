@@ -30,3 +30,9 @@ Thumbs.db
 
 # Stray logs
 tmp-server*.log
+
+.dev.vars
+
+
+.wrangler/
+

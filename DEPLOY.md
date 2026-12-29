@@ -8,26 +8,43 @@ From "works on my PC" to "works on any phone" and into the Play Store.
 
 ## 1. Host the backend
 
-The app needs a public HTTPS API. Any Node 18+ host works.
+The app needs a public HTTPS API.
 
-### Render (recommended for a first deploy)
+### Cloudflare Workers + D1 (current production backend)
+
+The live API is `https://knowin-api.dotcircles-proxy.workers.dev`, backed by a
+Cloudflare D1 database (`knowin-db`). The Worker source is in `worker/`,
+configuration in `wrangler.toml`, and the schema/migration in
+`worker/migrations/0001_init.sql`. The original Express server in `server/`
+remains available for local development (`npm start` on port 4599).
+
+First-time setup:
+
+```powershell
+npm install
+npx wrangler d1 create knowin-db          # put the returned database_id in wrangler.toml
+npx wrangler d1 migrations apply knowin-db --remote
+npx wrangler secret put ADMIN_KEY         # long random secret for moderation
+npx wrangler deploy
+```
+
+A cron trigger (`*/10 * * * *`) refreshes news feeds, paid-opinion prompts and
+notification digests. Local testing: `npx wrangler dev --local` (with `.dev.vars`
+containing `ADMIN_KEY`).
+
+### Render / Railway / Fly.io (legacy Express server)
+
+The Express server in `server/` can still run on any Node 18+ host with a
+persistent disk:
 
 1. Push this repo to GitHub.
 2. [render.com](https://render.com) → **New → Web Service** → pick the repo.
-3. Settings:
-   - Runtime: **Node**
-   - Build: `npm install`
-   - Start: `npm start`
-4. Environment variables:
-   - `HOST=0.0.0.0` (Render sets `PORT` itself)
-   - `ADMIN_KEY=<a long random secret>` (see §3)
-   - `DATA_DIR=/var/data` (see next step)
-5. Add a **persistent disk** (Render → Disks) mounted at `/var/data` and set
-   `DATA_DIR=/var/data`. Without this, wallets reset on every deploy.
-6. Deploy, then open `https://<your-service>.onrender.com/api/health` — expect JSON.
+3. Settings: Runtime **Node**, Build `npm install`, Start `npm start`.
+4. Environment variables: `HOST=0.0.0.0`, `ADMIN_KEY=<secret>`, `DATA_DIR=/var/data`.
+5. Add a **persistent disk** mounted at `/var/data`; without it wallets reset on deploy.
 
 > Render's free plan spins down after ~15 min idle; the first request after that is slow.
-> Railway / Fly.io / a VPS work the same way: run `npm start` with `DATA_DIR` on a volume.
+> The Cloudflare Worker has no spin-down and no filesystem dependency.
 
 ## 2. Point the app at it
 
@@ -36,7 +53,7 @@ Rebuild with the hosted URL (HTTPS, no cleartext needed):
 ```powershell
 cd android-app
 $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot"
-.\gradlew.bat assembleDebug -PBASE_URL=https://<your-service>.onrender.com/
+.\gradlew.bat assembleDebug -PBASE_URL=https://knowin-api.dotcircles-proxy.workers.dev/
 ```
 
 Install `app\build\outputs\apk\debug\app-debug.apk` on a phone on a different network and check news, wallet, and notifications.
@@ -60,7 +77,7 @@ Moderation and demo tooling are admin-gated:
 Example:
 
 ```bash
-curl -X POST https://<your-service>.onrender.com/api/opinions/<id>/review \
+curl -X POST https://knowin-api.dotcircles-proxy.workers.dev/api/opinions/<id>/review \
   -H "Content-Type: application/json" \
   -H "x-admin-key: $ADMIN_KEY" \
   -d '{"action":"approve"}'
@@ -88,7 +105,7 @@ Back up the keystore **and** passwords. Losing them means you can never update t
 
 ```powershell
 cd android-app
-.\gradlew.bat bundleRelease -PBASE_URL=https://<your-service>.onrender.com/
+.\gradlew.bat bundleRelease -PBASE_URL=https://knowin-api.dotcircles-proxy.workers.dev/
 ```
 
 Output: `app\build\outputs\bundle\release\app-release.aab`
@@ -110,7 +127,7 @@ Output: `app\build\outputs\bundle\release\app-release.aab`
 ## 7. Share without the Play Store
 
 ```powershell
-.\gradlew.bat assembleRelease -PBASE_URL=https://<your-service>.onrender.com/
+.\gradlew.bat assembleRelease -PBASE_URL=https://knowin-api.dotcircles-proxy.workers.dev/
 ```
 
 Attach the APK to a GitHub Release (or send it directly). Users must allow
