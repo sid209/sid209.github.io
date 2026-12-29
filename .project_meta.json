@@ -4,7 +4,7 @@
     "package_name": "com.dotcircles.app",
     "source_type": "bundled",
     "url": "",
-    "html_folder": "web/forum",
+    "html_folder": "dotcircles",
     "entry_file": "circles.html",
     "version_name": "1.11.0",
     "version_code": 22,

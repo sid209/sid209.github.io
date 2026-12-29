@@ -64,10 +64,10 @@ public class MainActivity extends AppCompatActivity {
     private static final String LOCAL_HOST = "appassets.androidplatform.net";
     private static final String LOCAL_ORIGIN = "https://" + LOCAL_HOST;
     private static final String FORUM_ROOT = "www/forum";
-    private static final String LOCAL_ENTRY_URL = LOCAL_ORIGIN + "/forum/circles.html";
-    /* Dot Circles hosted read-only on sid209/sid209.github.io under dot-circles/.
+    private static final String LOCAL_ENTRY_URL = LOCAL_ORIGIN + "/forum/category/home.html";
+    /* Dot Circles hosted read-only on sid209/sid209.github.io under dotcircles/.
        GitHub Pages custom domain discovered from repo CNAME. No user data is added. */
-    private static final String GITHUB_WEBAPP_URL = "https://dreamersanddoersdevs.com/dot-circles/circles.html";
+    private static final String GITHUB_WEBAPP_URL = "https://dreamersanddoersdevs.com/dotcircles/category/home.html";
     private static final String ENTRY_URL = GITHUB_WEBAPP_URL.trim().isEmpty()
             ? LOCAL_ENTRY_URL : GITHUB_WEBAPP_URL.trim();
     private static final String MAINTENANCE_URL = "file:///android_res/raw/maintenance.html";
@@ -260,6 +260,7 @@ public class MainActivity extends AppCompatActivity {
             showSystemUI();
             injectDownloadShim();
             injectNativeSafeAreaFix();
+            injectPullToRefresh();
             pushBannerHeightToPage(bannerHeightPx);
             gameLifecycleReady = true;
             String u = url == null ? "" : url;
@@ -283,7 +284,7 @@ public class MainActivity extends AppCompatActivity {
         if (path == null || !path.startsWith("/forum/") || path.contains("..")) return blockedResponse();
 
         String assetPath = FORUM_ROOT + path.substring("/forum".length());
-        if (assetPath.endsWith("/")) assetPath += "circles.html";
+        if (assetPath.endsWith("/")) assetPath += "category/home.html";
 
         try {
             InputStream input = getAssets().open(assetPath);
@@ -657,6 +658,88 @@ public class MainActivity extends AppCompatActivity {
                 + "(document.head||document.documentElement).appendChild(s);}"
                 + "}catch(e){}})();";
         webView.evaluateJavascript(shim, null);
+    }
+
+
+    /**
+     * Pull-to-refresh: drag down from the very top of a page to reload it.
+     * A small orange indicator follows the finger (damped), spins after release
+     * past the threshold, then the page does a full reload. Arms only when the
+     * page is at scrollY 0, ignores horizontal swipes, games and open modals.
+     */
+    private void injectPullToRefresh() {
+        if (webView == null) return;
+        String css =
+                "#dc-ptr{position:fixed;left:50%;top:0;z-index:9999;width:38px;height:38px;margin-left:-19px;"
+                + "border-radius:50%;background:var(--surface,#fff);border:1px solid var(--border,#e7e7e7);"
+                + "box-shadow:0 4px 14px rgba(16,16,20,.18);display:grid;place-items:center;pointer-events:none;"
+                + "opacity:0;transform:translateY(-46px);transition:opacity .18s ease}"
+                + "#dc-ptr.on{opacity:1}"
+                + "#dc-ptr .ring{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--border,#e7e7e7);"
+                + "border-top-color:var(--accent,#f54e00);box-sizing:border-box}"
+                + "#dc-ptr.spin .ring{animation:dc-ptr-spin .7s linear infinite}"
+                + "#dc-ptr .arrow{position:absolute;width:0;height:0;border-left:4px solid transparent;"
+                + "border-right:4px solid transparent;border-top:6px solid var(--accent,#f54e00);"
+                + "margin-top:5px;transform-origin:center;transition:transform .12s ease}"
+                + "#dc-ptr.ready .arrow{transform:rotate(180deg)}"
+                + "#dc-ptr.spin .arrow{display:none}"
+                + "@keyframes dc-ptr-spin{to{transform:rotate(360deg)}}";
+        String js =
+                "(function(){try{"
+                + "if(window.__dcPullRefresh)return;window.__dcPullRefresh=true;"
+                + "if(window.top!==window.self)return;"
+                + "if(!document.getElementById('dc-ptr-style')){"
+                + "var st=document.createElement('style');st.id='dc-ptr-style';st.textContent='" + css.replace("'", "\\'") + "';"
+                + "(document.head||document.documentElement).appendChild(st);}"
+                + "var el=null,arrow=null,th=0;"
+                + "function build(){if(el)return;el=document.createElement('div');el.id='dc-ptr';el.setAttribute('aria-hidden','true');"
+                + "el.innerHTML='<div class=\"ring\"></div><div class=\"arrow\"></div>';"
+                + "document.body.appendChild(el);arrow=el.querySelector('.arrow');}"
+                + "var THRESH=72,MAX=118,startX=0,startY=0,drag=false,armed=false,lastD=0;"
+                + "function topY(){var bar=document.querySelector('header.topbar,header.app-header');"
+                + "var h=bar?bar.getBoundingClientRect().height:56;return Math.max(8,Math.round(h/2)-19);}"
+                + "function blocked(){"
+                + "try{if(document.body.classList.contains('game-open')||document.body.classList.contains('games-open'))return true;"
+                + "if(document.fullscreenElement)return true;"
+                + "var m=document.querySelector('.modal-overlay.active');if(m)return true;"
+                + "if(document.getElementById('maintenance-page'))return true;}catch(e){}"
+                + "return false;}"
+                + "function atTop(){var s=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;return s<=0;}"
+                + "function hide(){if(!el)return;el.classList.remove('on','spin','ready');el.style.transition='opacity .18s ease';"
+                + "el.style.transform='translateY(-46px)';}"
+                + "function damp(d){return d<=0?0:Math.min(MAX,Math.pow(d,0.82)*1.25);}"
+                + "document.addEventListener('touchstart',function(e){"
+                + "if(e.touches.length!==1||blocked()||!atTop()){armed=false;return;}"
+                + "startX=e.touches[0].clientX;startY=e.touches[0].clientY;drag=true;armed=false;lastD=0;},"
+                + "{passive:true});"
+                + "document.addEventListener('touchmove',function(e){"
+                + "if(!drag||e.touches.length!==1)return;"
+                + "var dx=e.touches[0].clientX-startX,dy=e.touches[0].clientY-startY;"
+                + "lastD=dy>0?damp(dy):0;"
+                + "if(!armed){if(dy<=4)return;if(Math.abs(dx)>Math.abs(dy)*1.3){drag=false;return;}"
+                + "if(!atTop()){drag=false;return;}armed=true;build();}"
+                + "if(!armed)return;"
+                + "if(dy<=0){el.classList.remove('on','ready');el.style.transform='translateY(-46px)';return;}"
+                + "if(e.cancelable)e.preventDefault();"
+                + "var d=damp(dy),y=topY()+d;"
+                + "el.classList.add('on');"
+                + "el.style.transition='none';"
+                + "el.style.transform='translateY('+Math.round(y)+'px)';"
+                + "el.classList.toggle('ready',d>=THRESH*0.92);"
+                + "}, {passive:false});"
+                + "function release(e){"
+                + "if(!drag)return;drag=false;if(!armed){armed=false;return;}"
+                + "if(el&&lastD>=THRESH*0.92){"
+                + "el.classList.add('on','spin');el.classList.remove('ready');"
+                + "el.style.transition='transform .18s ease';el.style.transform='translateY('+(topY()+THRESH)+'px)';"
+                + "setTimeout(function(){try{location.reload();}catch(e){}},120);return;}"
+                + "if(el){el.style.transition='transform .18s ease,opacity .18s ease';el.style.transform='translateY(-46px)';"
+                + "setTimeout(hide,200);}"
+                + "}"
+                + "document.addEventListener('touchend',release,{passive:true});"
+                + "document.addEventListener('touchcancel',function(){drag=false;armed=false;hide();},{passive:true});"
+                + "}catch(e){}})();";
+        webView.evaluateJavascript(js, null);
     }
 
     /* ---------------- Game + ads bridges ---------------- */
