@@ -27,30 +27,38 @@ function textOf(v) {
 }
 
 function getText(value) {
-  return stripHtml(textOf(value)).replace(/\s+/g, ' ').trim();
+  if (value == null) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object') {
+    if (value['#text'] != null) return String(value['#text']);
+    if (value['@_type'] === 'text/html' && value['#text']) return String(value['#text']);
+    return String(value['#text'] ?? value.value ?? '');
+  }
+  return String(value);
 }
 
 function getLink(raw) {
-  const link = raw?.link;
-  if (typeof link === 'string') return link.trim();
-  if (Array.isArray(link)) {
-    const alt = link.find((l) => (typeof l === 'object' && (l['@_rel'] === 'alternate' || !l['@_rel'])) || typeof l === 'string');
-    return textOf(alt && typeof alt === 'object' ? alt['@_href'] : alt).trim();
+  let link = '';
+  if (raw.link != null) {
+    if (typeof raw.link === 'string') link = raw.link;
+    else if (raw.link['@_href']) link = raw.link['@_href'];
+    else if (raw.link.href) link = raw.link.href;
+    else if (raw.link['#text']) link = raw.link['#text'];
+    else link = getText(raw.link);
   }
-  if (link && typeof link === 'object') return textOf(link['@_href'] || link['#text']).trim();
-  return textOf(raw?.guid || raw?.id).trim();
+  if (!link && raw.guid) link = getText(raw.guid);
+  if (!link && raw.url) link = getText(raw.url);
+  return link ? link.trim() : '';
 }
 
 function normalizeUrlForDedup(url) {
-  try {
-    const u = new URL(String(url || ''));
-    return (u.hostname.replace(/^www\./, '').replace(/^feeds\.bbci\.co\.uk$/, 'bbc.co.uk') +
-      u.pathname.replace(/\/$/, '') + u.search).toLowerCase();
-  } catch { return ''; }
+  return String(url || '').replace(/^https?:\/\//i, '').replace(/^www\./, '')
+    .replace(/^feeds\.bbci\.co\.uk\//, 'bbc.co.uk/').toLowerCase();
 }
 
 function normalizeTitleForDedup(title) {
-  return String(title || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097F]+/g, '').slice(0, 140);
+  return String(title || '').toLowerCase().replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, ' ').trim().slice(0, 140);
 }
 
 export function rankByInterests(articles, interests) {
@@ -108,98 +116,137 @@ export class NewsService {
     const root = doc?.rss || doc?.feed || {};
     const channel = root.channel || root;
     const items = channel.item || channel.entry || [];
-    return (Array.isArray(items) ? items : [items]).map((raw) => this.normalizeItem(raw, feed));
+    return (Array.isArray(items) ? items : [items]).map((raw) => this.normalizeItem(raw, feed)).filter(Boolean);
   }
 
   normalizeItem(raw, feed) {
-    let title = getText(raw?.title);
-    if (feed.id && String(feed.id).startsWith('gn-')) title = title.replace(/\s+-\s+[^-]+$/, '').trim();
-    const link = getLink(raw);
-    const dateRaw = textOf(raw?.pubDate || raw?.published || raw?.updated || raw?.['dc:date']);
-    const date = dateRaw && !isNaN(Date.parse(dateRaw)) ? new Date(dateRaw).toISOString() : null;
-    const description = getText(raw?.description || raw?.summary || raw?.content || raw?.['content:encoded']);
-    const body = summarize(description, 60);
-    const short = body || title;
-    const image = upgradeImageUrl(this.extractImage(raw)) || feed.image || null;
-    const category = (feed.defaultCategory && classify({ title, description, sourceDefault: feed.defaultCategory, url: link }))
-      || classify({ title, description, url: link }) || 'World';
-    return {
-      id: makeShortId(link || title, title),
-      title, short, body,
-      source: feed.name || textOf(channelTitle(raw, feed)) || 'News',
-      sourceId: feed.id || '',
-      lang: feed.lang || 'en',
-      sourceHome: feed.home || '',
-      category, url: link, image, date,
-      words: wordCount(short),
-      tags: [feed.defaultCategory || 'World'],
+    if (!raw) return null;
+    let title = getText(raw.title);
+    const googlePublisher = feed.google ? getText(raw.source).trim() : '';
+    if (googlePublisher && title.endsWith(` - ${googlePublisher}`)) {
+      title = title.slice(0, -(googlePublisher.length + 3)).trim();
+    }
+    const description = getText(raw.description || raw.summary || raw['content:encoded'] || raw.encoded ||
+      raw.content || raw['dc:description'] || raw.excerpt);
+    const url = getLink(raw);
+    if (!title || !url) return null;
+    const rawDate = getText(raw.pubDate || raw.published || raw.updated || raw.date);
+    const date = rawDate ? new Date(rawDate) : null;
+    const image = this.extractImage(raw);
+    const short = summarize(description || title, 60);
+    const longText = stripHtml(description || title);
+    const sourceDefault = feed.defaultCategory || 'World';
+    const category = classify({ title, description: stripHtml(short) || '', sourceDefault, url });
+    const story = {
+      id: makeShortId(url, title), title: title.replace(/\s+/g, ' ').trim(),
+      short, body: longText || short,
+      source: googlePublisher || feed.name, sourceId: feed.id,
+      lang: feed.lang || 'en', sourceHome: feed.home, category, url,
+      image: image ? upgradeImageUrl(image) : null,
+      date: date && !isNaN(date.getTime()) ? date.toISOString() : null,
+      words: wordCount(short), tags: [sourceDefault],
     };
+    if (story.date && Date.now() - new Date(story.date).getTime() > MAX_AGE_MS) return null;
+    return story;
   }
 
   extractImage(raw) {
-    const html = [textOf(raw?.['media:content']?.['@_url']),
-      textOf(raw?.['media:thumbnail']?.['@_url']),
-      textOf(raw?.enclosure?.['@_url']),
-      textOf(raw?.description || raw?.summary || raw?.content || raw?.['content:encoded']),
-      textOf(raw?.['media:group']?.['media:thumbnail']?.['@_url']),
-      textOf(raw?.['media:group']?.['media:content']?.['@_url'])].join(' ');
-    const img = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-    if (img && /^https?:\/\//i.test(img[1])) return img[1];
-    const url = html.match(/https?:\/\/[^\s"'<>)]+\.(?:jpg|jpeg|png|webp|gif)(?:\?[^\s"'<>)]*)?/i);
-    if (url) return url[0];
-    const any = html.match(/https?:\/\/[^\s"'<>)]+/i);
-    return any && /\.(?:jpg|jpeg|png|webp|gif)|image|photo|thumb|media/i.test(any[0]) ? any[0] : null;
+    if (raw.thumbnail) {
+      const t = raw.thumbnail;
+      const url = typeof t === 'string' ? t : t['@_url'] || t.url || (typeof t === 'object' ? getText(t) : '');
+      if (url) return url;
+    }
+    if (raw.thumbnails) {
+      const arr = Array.isArray(raw.thumbnails) ? raw.thumbnails : [raw.thumbnails];
+      for (const t of arr) {
+        const url = typeof t === 'string' ? t : t?.['@_url'] || t?.url;
+        if (url) return url;
+      }
+    }
+    const mediaContent = raw['media:content'] || raw.content;
+    if (mediaContent) {
+      const arr = Array.isArray(mediaContent) ? mediaContent : [mediaContent];
+      for (const mc of arr) {
+        if (!mc) continue;
+        const url = typeof mc === 'string'
+          ? (/^https?:\/\/\S+\.(?:jpe?g|png|webp|gif)(?:\?\S*)?$/i.test(mc) ? mc : '')
+          : mc['@_url'] || mc.url;
+        if (url) return url;
+      }
+    }
+    if (raw.enclosure) {
+      const enc = raw.enclosure;
+      const url = typeof enc === 'string' ? enc : enc['@_url'] || enc.url;
+      if (url) return url;
+    }
+    if (raw.image) {
+      const img = raw.image;
+      const url = typeof img === 'string' ? img : img['@_url'] || img.url || (typeof img === 'object' ? getText(img) : '');
+      if (url) return url;
+    }
+    const content = getText(raw['content:encoded'] || raw.encoded || raw.content);
+    if (content) {
+      const m = content.match(/<img[^>]+(?:data-)?src=['"]([^'"]+)['"]/i);
+      if (m && m[1] && !m[1].startsWith('undefined') && !m[1].includes('tracking')) return m[1];
+    }
+    const desc = getText(raw.description || raw.summary || raw.content);
+    const m2 = desc.match(/(https?:\/\/[^"'\s<>]+\.(?:jpg|jpeg|png|webp|gif)[^"'\s<>]*)/i);
+    if (m2) return m2[1];
+    return null;
   }
 
   deduplicate(items) {
-    const seenUrl = new Set(), seenTitle = new Set(), byId = new Map();
-    for (const a of items) {
-      const uk = normalizeUrlForDedup(a.url);
-      const tk = normalizeTitleForDedup(a.title);
-      if (!uk && !tk) continue;
-      if (tk && String(a.sourceId || '').startsWith('gn-') && seenTitle.has(tk)) continue;
-      if (uk && seenUrl.has(uk)) {
-        const prev = byId.get(uk);
-        if (prev && new Date(a.date || 0) > new Date(prev.date || 0)) {
-          byId.set(uk, a);
-          if (tk) seenTitle.add(tk);
-        }
+    const seen = new Map(), seenTitles = new Set();
+    for (const item of items) {
+      const urlKey = item.url ? normalizeUrlForDedup(item.url) : '';
+      const titleKey = normalizeTitleForDedup(item.title);
+      const key = urlKey || titleKey;
+      if (!key) continue;
+      const fromGoogle = String(item.sourceId || '').startsWith('google-news');
+      if (fromGoogle && titleKey && seenTitles.has(titleKey)) continue;
+      if (seen.has(key)) {
+        const existing = seen.get(key);
+        const newer = new Date(item.date || 0).getTime() > new Date(existing.date || 0).getTime();
+        if (newer) seen.set(key, item);
         continue;
       }
-      if (uk) seenUrl.add(uk);
-      if (tk) seenTitle.add(tk);
-      byId.set(uk || tk, a);
+      seen.set(key, item);
+      if (titleKey) seenTitles.add(titleKey);
     }
-    return [...byId.values()];
+    return [...seen.values()];
   }
 
   filter(items) {
-    const now = Date.now();
-    return items.filter((a) => {
-      if (!a.title || !a.url || !a.image) return false;
-      const t = a.title.toLowerCase();
-      if (t.startsWith('download now') || t.startsWith('find out more here')) return false;
-      if (a.date) {
-        const d = Date.parse(a.date);
-        if (d < now - MAX_AGE_MS || d > now + 6 * 3600 * 1000) return false;
+    const cutoff = Date.now() - MAX_AGE_MS;
+    return items.filter((it) => {
+      if (!it.title || !it.url || !it.image) return false;
+      const t = it.title.toLowerCase();
+      if (/^download now/.test(t)) return false;
+      if (/^find out more here/.test(t)) return false;
+      if (/^\s*$/.test(it.title)) return false;
+      if (it.date) {
+        const ts = new Date(it.date).getTime();
+        if (isNaN(ts) || ts < cutoff) return false;
+        if (ts > Date.now() + 6 * 60 * 60 * 1000) return false;
       }
       return true;
     });
   }
 
   rank(items) {
-    const sorted = items.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-    const google = sorted.filter((a) => String(a.sourceId || '').startsWith('gn-'));
-    const native = sorted.filter((a) => !String(a.sourceId || '').startsWith('gn-'));
+    const sorted = items.sort((a, b) =>
+      (b.date ? new Date(b.date).getTime() : 0) - (a.date ? new Date(a.date).getTime() : 0));
+    const isGoogle = (it) => String(it.sourceId || '').startsWith('google-news');
     const maxGoogle = Math.floor(MAX_ITEMS * 0.6);
-    const g = google.slice(0, maxGoogle);
+    const googleList = sorted.filter(isGoogle).slice(0, maxGoogle);
+    const nativeList = sorted.filter((it) => !isGoogle(it));
     const out = [];
     let gi = 0, ni = 0;
-    while (out.length < MAX_ITEMS && (gi < g.length || ni < native.length)) {
-      for (let k = 0; k < 3 && gi < g.length && out.length < MAX_ITEMS; k++) out.push(g[gi++]);
-      for (let k = 0; k < 2 && ni < native.length && out.length < MAX_ITEMS; k++) out.push(native[ni++]);
+    while (out.length < MAX_ITEMS && (gi < googleList.length || ni < nativeList.length)) {
+      for (let k = 0; k < 3 && gi < googleList.length; k++) out.push(googleList[gi++]);
+      for (let k = 0; k < 2 && ni < nativeList.length; k++) out.push(nativeList[ni++]);
     }
-    return out;
+    return out.slice(0, MAX_ITEMS);
   }
 
   async refresh({ force = false, lang = 'en' } = {}) {
@@ -234,6 +281,19 @@ export class NewsService {
         }
       });
       const ranked = this.rank(this.filter(this.deduplicate(items)));
+      // Never wipe a populated cache with an empty/rate-limited refresh.
+      if (!ranked.length) {
+        const existing = await db.prepare('SELECT COUNT(*) AS c FROM articles WHERE lang = ?').bind(l).first();
+        if ((existing?.c || 0) > 0) {
+          await db.prepare(
+            `INSERT INTO cache_meta (lang,generated_at,source_status_json,errors_json,last_refresh_at)
+             VALUES (?,?,?,?,?)
+             ON CONFLICT(lang) DO UPDATE SET source_status_json=excluded.source_status_json,
+               errors_json=excluded.errors_json, last_refresh_at=excluded.last_refresh_at`
+          ).bind(l, meta?.generated_at || null, JSON.stringify(sourceStatus), JSON.stringify(errors), Date.now()).run();
+          return this.getSnapshot(l);
+        }
+      }
       const generatedAt = new Date().toISOString();
       const stmts = [
         db.prepare('DELETE FROM articles WHERE lang = ?').bind(l),

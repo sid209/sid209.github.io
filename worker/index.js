@@ -54,9 +54,14 @@ export default {
   // Cron trigger (every 10 min): refreshes news, prompts and notification digests.
   async scheduled(_controller, env) {
     const svc = buildServices(env);
-    await Promise.allSettled([
-      handleRefresh(svc, 'en', true).then(() => svc.news.refresh({ force: true, lang: 'hi' })),
-    ]);
+    // Sequential to avoid triggering publisher rate limits across languages.
+    for (const lang of ['en', 'hi']) {
+      try {
+        await handleRefresh(svc, lang, true);
+      } catch (err) {
+        console.error(`Cron refresh failed for ${lang}:`, err?.message || err);
+      }
+    }
   },
 };
 
