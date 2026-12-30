@@ -785,6 +785,18 @@
             var mine = (feed && Array.isArray(feed.posts) ? feed.posts : []).map(function (p) {
               return { author: '@' + ((p.author && p.author.handle) || ''), body: p.title + (p.body ? ' — ' + p.body : ''), createdAt: p.createdAt };
             });
+            // Also include local pending posts that haven't been synced to the backend yet
+            try {
+              var localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
+              if (Array.isArray(localPosts)) {
+                localPosts.forEach(function (p) {
+                  var already = mine.some(function (mp) { return mp.author === ('@' + (p.author || '').replace('.circles', '')); });
+                  if (!already && (p.status || 'approved') !== 'approved') {
+                    mine.push({ author: '@' + (p.author || 'guest'), body: p.title + (p.body ? ' — ' + p.body : ''), createdAt: p.createdAt });
+                  }
+                });
+              }
+            } catch (e) {}
             if (!mine.length) { renderEmptyState(); return; }
             renderPostList(postsList, mine);
           })

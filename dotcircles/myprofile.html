@@ -582,11 +582,7 @@
 
     async function signInWithGoogle(mode) {
       if (isSignedIn()) { openAccountSheet(); return; }
-      if (isDesktopWeb()) {
-        return promptForApp(mode === 'signup'
-          ? 'Creating an account happens in the Android app.'
-          : 'Signing in happens in the Android app.');
-      }
+      // Desktop: allow Google sign-in and posting directly (not gated to app).
       var clientId = googleClientId();
       if (!clientId) { showToast('Google sign-in is not configured yet.', true); return; }
       var btns = document.querySelectorAll('#google-signin-btn, .profile-actions .btn.google');
@@ -785,28 +781,23 @@
       var guest = $('profile-guest'), acc = $('profile-account');
       if (guest) guest.hidden = signed;
       if (acc) acc.hidden = !signed;
-      var desktop = !signed && isDesktopWeb();
       var guestBtns = document.querySelectorAll('#profile-guest .btn.google');
       guestBtns.forEach(function (b) {
-        b.hidden = desktop;
-        // the desktop / native rules toggle the hidden attribute; CSS flex must not override it
-        if (desktop) { b.style.display = 'none'; } else { b.style.display = ''; }
+        // always show Google sign-in buttons; desktop does not block access
+        b.hidden = false;
+        b.style.display = '';
       });
       var guestHint = $('profile-guest-hint');
       if (guestHint) {
-        if (desktop) guestHint.textContent = 'Signing in and posting happen in the Dot Circles Android app.';
+        var clientId = googleClientId();
+        hint.textContent = !clientId
+          ? 'Google sign-in is not configured yet.'
+          : (isNativeAuth() ? 'Signing in uses your Google account on this device.' : 'Signing in uses your Google account in this browser.');
       }
       var guestText = $('profile-guest-text');
       if (guestText) {
         guestText.textContent = 'You\'re browsing as a guest' + (handle && handle !== 'guest' ? ' (@' + handle + ')' : '')
           + '. Sign in with Google to keep your posts, karma and profile on every device.';
-      }
-      var hint = $('profile-guest-hint');
-      if (hint && !desktop) {
-        var clientId = googleClientId();
-        hint.textContent = !clientId
-          ? 'Google sign-in is not configured yet.'
-          : (isNativeAuth() ? 'Signing in uses your Google account on this device.' : 'Signing in uses your Google account in this browser.');
       }
       if (signed) {
         var u = account.user || {};
@@ -977,15 +968,6 @@
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     }
 
-    function applyDesktopProfileGate() {
-      // Desktop: the profile page is disabled — replace it with the install-the-app popup.
-      if (!isDesktopWeb()) return false;
-      var view = document.getElementById('profile-view');
-      if (view) { view.classList.add('desktop-disabled'); view.setAttribute('aria-hidden', 'true'); }
-      promptForApp('Posting and signing up on Dot Circles happen in the Android app — download it to post, sign up and manage your profile.');
-      return true;
-    }
-
     document.addEventListener('DOMContentLoaded', function () {
       loadAccount();
       var saved = null;
@@ -994,7 +976,6 @@
       loadMyPosts();
       renderAll();
       if (isSignedIn()) refreshAccount();
-      applyDesktopProfileGate();
     });
   </script>
 </body>
