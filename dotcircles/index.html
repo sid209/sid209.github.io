@@ -2464,10 +2464,10 @@
           <button type="button" class="rich-editor-btn" onclick="richHeading('h1')" title="Heading 1">H1</button>
           <button type="button" class="rich-editor-btn" onclick="richHeading('h2')" title="Heading 2">H2</button>
           <button type="button" class="rich-editor-btn" onclick="richHeading('h3')" title="Heading 3">H3</button>
-          <button type="button" class="rich-editor-btn" onclick="richInsertImage()" title="Insert image">🖼</button>
+          <!-- Image insertion removed -->
           <button type="button" class="rich-editor-btn" onclick="richInsertLink()" title="Insert link">🔗</button>
         </div>
-        <div id="compose-body" class="rich-editor" contenteditable="true" data-placeholder="What's on your mind? Add headings, images, links..."></div>
+        <div id="compose-body" class="rich-editor" contenteditable="true" data-placeholder="What's on your mind? Add headings, links..."></div>
 
         <p class="compose-limit" id="compose-limit">1 free post left today</p>
         <div class="compose-reward-box" id="compose-reward-box" hidden>
@@ -5505,7 +5505,7 @@
     }
 
     function requireIdentity() {
-      if (isDesktopWeb()) return promptForApp('Posting is available in the Android app.');
+      // Desktop web supports posting directly — no app gate.
       // Username picking removed: identity is auto-generated + fixed.
       if (!hasIdentity()) { applyAndroidIdentity(); }
       return hasIdentity();
@@ -7436,14 +7436,7 @@
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
       }
-      // Desktop: the signed-out sheet only offers the app download, so replace
-      // the Google buttons block with the desktop note on first open as well.
-      if (modal && !isSignedIn() && isDesktopWeb()) {
-        const cta = modal.querySelector('#account-signed-out .acct-cta');
-        if (cta) cta.hidden = true;
-        const note = document.getElementById('acct-desktop-note');
-        if (note) note.hidden = false;
-      }
+      // The signed-out sheet offers Google sign-in on desktop as well as in-app.
     }
 
     function openMyProfile() {
@@ -7469,12 +7462,7 @@
       if (!signedOut || !signedIn) return;
       signedOut.hidden = isSignedIn();
       signedIn.hidden = !isSignedIn();
-      // On desktop the sheet does not offer accounts; it points to the app.
-      const desktop = !isSignedIn() && isDesktopWeb();
-      const desktopNote = document.getElementById('acct-desktop-note');
-      if (desktopNote) desktopNote.hidden = !desktop;
-      const cta = signedOut.querySelector('.acct-cta');
-      if (cta) cta.hidden = desktop;
+      // The account sheet offers Google sign-in on desktop as well as in-app.
 
       const hint = document.getElementById('google-hint');
       const guestId = document.getElementById('guest-id-value');
@@ -7482,9 +7470,7 @@
       if (hint && !isSignedIn()) {
         const clientId = googleClientId();
         const native = !!(window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function');
-        if (isDesktopWeb()) {
-          hint.textContent = 'Signing in happens in the Dot Circles Android app.';
-        } else if (!clientId) {
+        if (!clientId) {
           hint.textContent = native
             ? 'Google sign-in is not configured yet. Add your Google Web client ID to strings.xml (google_web_client_id).'
             : 'Google sign-in is not configured yet. Add your Google Web client ID to remote-config.js.';
@@ -7589,14 +7575,7 @@
     async function signInWithGoogle(mode) {
       const signup = mode === 'signup';
       const btn = document.getElementById('google-signin-btn');
-      // Desktop website: no accounts here — send people to the Android app.
-      if (isDesktopWeb()) {
-        closeAccountSheet();
-        promptForApp(signup
-          ? 'Creating an account happens in the Android app.'
-          : 'Signing in happens in the Android app.');
-        return;
-      }
+      // Desktop web supports Google sign-in directly; no app gate here.
       const clientId = googleClientId();
       if (btn) { btn.disabled = true; }
       if (!clientId) {

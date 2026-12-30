@@ -524,18 +524,43 @@
       author: authorName(),
       createdAt: Date.now()
     };
-    const posts = loadJson(POSTS_KEY, []);
-    const list = Array.isArray(posts) ? posts : [];
-    list.unshift(post);
-    saveJson(POSTS_KEY, list);
-    mergeThread(cat, normalizeThread(post, cat));
 
-    titleEl.value = '';
-    if (isRich) bodyEl.innerHTML = ''; else bodyEl.value = '';
-    closeComposeModal();
-    clearCategorySelection();
-    renderAll();
-    showToast('Posted to ' + (CAT_LABELS[cat] || cat) + '.');
+    // Send to backend for two-step review (harmful content → monetization)
+    apiRequest('/v1/posts', {
+      method: 'POST',
+      body: post
+    }).then(function (data) {
+      // data.id, data.createdAt, data.status='under_review', data.reviewStage='harmful_content'
+      // Add local fallback copy in pending state
+      const posts = loadJson(POSTS_KEY, []);
+      const list = Array.isArray(posts) ? posts : [];
+      // Mark as pending review locally; the server has the authoritative copy
+      const pendingPost = Object.assign({}, post, { id: data.id, status: 'under_review', reviewStage: 'harmful_content' });
+      list.unshift(pendingPost);
+      saveJson(POSTS_KEY, list);
+      mergeThread(cat, normalizeThread(pendingPost, cat));
+
+      titleEl.value = '';
+      if (isRich) bodyEl.innerHTML = ''; else bodyEl.value = '';
+      closeComposeModal();
+      clearCategorySelection();
+      renderAll();
+      showToast('Post submitted for review. Awaiting approval.');
+    }).catch(function (e) {
+      // Fallback: save locally if backend fails
+      const posts = loadJson(POSTS_KEY, []);
+      const list = Array.isArray(posts) ? posts : [];
+      list.unshift(post);
+      saveJson(POSTS_KEY, list);
+      mergeThread(cat, normalizeThread(post, cat));
+
+      titleEl.value = '';
+      if (isRich) bodyEl.innerHTML = ''; else bodyEl.value = '';
+      closeComposeModal();
+      clearCategorySelection();
+      renderAll();
+      showToast('Post saved locally. Backend error: ' + (e && e.message ? e.message : 'unknown'), true);
+    });
   }
 
   function submitReply(cat, id) {
