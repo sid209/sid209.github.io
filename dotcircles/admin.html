@@ -333,12 +333,13 @@
           : '<span class="badge under_review">Stage 1 · General review</span>';
         const label = item.kind === 'post'
           ? `<div class="post-title">${esc(item.title || '(untitled)')}</div>`
-          : `<div class="post-title">Reply on post ${esc((item.postId || '').slice(0, 8))}</div>`;
+          : `<div class="post-title">Reply on ${esc(item.postTitle || ('post ' + (item.postId || '').slice(0, 8)))}</div>`;
         const body = item.kind === 'post'
           ? `<div class="post-body">${esc((item.body || '').slice(0, 400))}</div>`
           : `<div class="post-body">${esc((item.text || '').slice(0, 400))}</div>`;
         const meta = `<span class="meta">${esc(item.kind === 'post' ? (item.category || '?') : 'reply')}</span>
            <span class="meta">by @${esc(item.author ? item.author.handle : 'unknown')}</span>
+           <span class="meta">${item.author && item.author.isGuest ? 'guest account' : 'Google account'}</span>
            <span class="meta">${esc(ago(item.createdAt))}</span>`;
         // Stage 1: harmful-content review. Approving moves the item to stage 2.
         const stage1Actions = `
