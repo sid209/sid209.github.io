@@ -98,6 +98,143 @@
     .app-gate-download:hover { background: var(--accent-hover); color: #fff; }
     .app-gate-download i { font-size: 15px; }
     .app-gate-small { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: var(--text-3); }
+
+    /* ====== Account sheet — forum palette ====== */
+    #account-modal .modal { position: relative; border-radius: 16px; }
+    #account-modal .modal::before {
+      content: ''; display: block; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    }
+    #account-modal .modal-header { padding: 20px 22px 16px; }
+    #account-modal .modal-header h2 {
+      font-size: 17px; font-weight: 750; letter-spacing: -0.01em;
+      align-items: center; gap: 10px;
+    }
+    #account-modal .modal-header h2 i {
+      width: 30px; height: 30px; border-radius: 9px; font-size: 14px;
+      display: grid; place-items: center;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+    }
+    #account-modal .modal-header p { margin-top: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+    #account-modal .modal-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; }
+    #account-modal .modal-close:hover { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    #account-modal .modal-body { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+    #account-modal [hidden] { display: none !important; }
+
+    #account-modal .account-hero {
+      display: flex; align-items: center; gap: 14px; margin: 0;
+      padding: 15px; border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface-2);
+    }
+    #account-modal .account-avatar {
+      width: 50px; height: 50px; flex: none; border-radius: 50%;
+      display: grid; place-items: center; overflow: hidden;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1.5px solid var(--accent-border); font-size: 20px;
+    }
+    #account-modal .account-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #account-modal .account-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
+    #account-modal .account-note { margin-top: 4px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+
+    #account-modal .account-signin-card {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 16px; border-radius: 14px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft);
+    }
+    #account-modal .account-cta-label {
+      margin: 0; font-size: 11px; font-weight: 750;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+    }
+    #account-modal .google-btn {
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      width: 100%; height: 46px; margin: 0; padding: 0 14px;
+      border-radius: 11px; border: 1px solid var(--accent);
+      background: var(--accent); color: #fff;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 78, 0, 0.28);
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+    #account-modal .google-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    #account-modal .google-btn:active { transform: scale(0.99); }
+    #account-modal .google-btn:disabled { opacity: 0.65; cursor: default; }
+    #account-modal .google-btn > i.fab.fa-google { color: #fff; font-size: 16px; }
+    #account-modal .account-hint { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
+    #account-modal #google-hint:empty { display: none; }
+
+    #account-modal .account-info-card {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-2);
+    }
+    #account-modal .account-info-card i { color: var(--accent); font-size: 14px; margin-top: 2px; flex: none; }
+    #account-modal .account-info-card p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-2); }
+
+    #account-modal .account-guest-id {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px;
+      background: var(--surface);
+    }
+    #account-modal .account-guest-label {
+      flex: none; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3);
+    }
+    #account-modal .account-guest-label i { color: var(--accent); font-size: 11px; }
+    #account-modal #guest-id-value {
+      flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; color: var(--text-2);
+    }
+    #account-modal .account-link {
+      flex: none; display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft);
+      color: var(--accent); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    #account-modal .account-link:hover { border-color: var(--accent); }
+
+    #account-modal .account-danger {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; margin: 0; padding: 10px 12px;
+      border: 1px solid transparent; border-radius: 10px;
+      background: transparent; color: var(--red);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    #account-modal .account-danger:hover { background: rgba(217, 48, 37, 0.08); border-color: rgba(217, 48, 37, 0.25); }
+    #account-modal .account-danger i { font-size: 12px; }
+
+    /* Signed-in view */
+    #account-modal .account-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+    #account-modal .account-stats div { text-align: center; padding: 10px 4px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); }
+    #account-modal .account-stats strong { display: block; font-size: 15px; font-weight: 750; color: var(--text); }
+    #account-modal .account-stats span { font-size: 9.5px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+    #account-modal .account-handle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    #account-modal .account-handle { font-size: 13px; font-weight: 750; color: var(--accent); }
+    #account-modal .account-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #account-modal .account-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 13px; border-radius: 999px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft);
+      color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    #account-modal .account-btn.secondary { border-color: var(--border); background: var(--surface-2); color: var(--text-2); }
+    #account-modal .account-btn.secondary:hover { border-color: var(--border-strong); color: var(--text); }
+    #account-modal #account-sync-status { text-align: center; color: var(--text-3); font-size: 11.5px; }
+
+    /* Blocked creators */
+    #account-modal .account-blocked { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); }
+    #account-modal .account-blocked-head { font-size: 11.5px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+    #account-modal .account-blocked-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    #account-modal .blocked-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: 11px; color: var(--text-2); }
+    #account-modal .blocked-chip button { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 0 2px; font-size: 10px; }
+    #account-modal .blocked-chip button:hover { color: var(--red); }
+
+    @keyframes account-sheet-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+    #account-modal.active .modal { animation: account-sheet-in 0.18s ease-out; }
+    @media (prefers-reduced-motion: reduce) { #account-modal.active .modal { animation: none; } }
 </style>
 </head>
 <body>
@@ -251,17 +388,23 @@
               <div class="account-note">Posts stay on this device only. Sign in with Google to save them to your account and see them on every device.</div>
             </div>
           </div>
-          <p class="account-cta-label" id="account-cta-label">Continue with your Google account</p>
-          <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle('signin')" data-mode="signin">
-            <i class="fab fa-google"></i> <span id="google-signin-label">Sign in with Google</span>
-          </button>
-          <p class="account-hint" id="google-hint"></p>
-          <p class="account-hint">New Google accounts get a Dot Circles profile automatically. Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays.</p>
-          <div class="account-guest-id">
-            <span id="guest-id-value">Guest ID</span>
-            <button type="button" class="account-link" onclick="copyUserId()">Copy</button>
+          <div class="account-signin-card">
+            <p class="account-cta-label" id="account-cta-label">Continue with your Google account</p>
+            <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle('signin')" data-mode="signin">
+              <i class="fab fa-google"></i> <span id="google-signin-label">Sign in with Google</span>
+            </button>
+            <p class="account-hint" id="google-hint"></p>
           </div>
-          <button type="button" class="account-danger" onclick="deleteGuestData()">Delete everything stored on this device</button>
+          <div class="account-info-card">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <p>New Google accounts get a Dot Circles profile automatically. Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays.</p>
+          </div>
+          <div class="account-guest-id">
+            <span class="account-guest-label"><i class="fas fa-fingerprint" aria-hidden="true"></i> Guest ID</span>
+            <span id="guest-id-value">Guest ID</span>
+            <button type="button" class="account-link" onclick="copyUserId()"><i class="fas fa-copy"></i> Copy</button>
+          </div>
+          <button type="button" class="account-danger" onclick="deleteGuestData()"><i class="fas fa-trash-can"></i> Delete everything stored on this device</button>
         </div>
 
         <!-- blocked creators (shown whether or not signed in) -->
@@ -294,7 +437,7 @@
             <button type="button" class="account-btn secondary" onclick="syncNow(true)"><i class="fas fa-rotate"></i> Sync now</button>
             <button type="button" class="account-btn secondary" onclick="signOut()"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</button>
           </div>
-          <button type="button" class="account-danger" onclick="deleteAccount()">Delete my account and server data</button>
+          <button type="button" class="account-danger" onclick="deleteAccount()"><i class="fas fa-trash-can"></i> Delete my account and server data</button>
           <p class="account-hint" id="account-sync-status">Synced</p>
         </div>
       </div>
