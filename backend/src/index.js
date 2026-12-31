@@ -285,6 +285,7 @@ async function feedPosts(env, { limit = 30, before = 0, authorId = null } = {}) 
     `SELECT p.id, p.client_id, p.category, p.title, p.body, p.created_at, p.views,
             u.id AS author_id, u.handle AS author, u.name AS author_name, u.picture AS author_picture,
             u.google_sub AS author_sub,
+            p.approval_mode AS approval_mode,
             (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likes,
             (SELECT COUNT(*) FROM replies r WHERE r.post_id = p.id AND r.status = 'approved') AS replies
        FROM posts p JOIN users u ON u.id = p.user_id
@@ -302,6 +303,7 @@ async function feedPosts(env, { limit = 30, before = 0, authorId = null } = {}) 
     views: r.views || 0,
     likes: r.likes || 0,
     replies: r.replies || 0,
+    approvalMode: r.approval_mode || null,
     author: {
       id: r.author_id,
       handle: r.author,

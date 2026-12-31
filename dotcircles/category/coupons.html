@@ -4297,6 +4297,7 @@
               <a href="javascript:void(0)">${escapeHtml(thread.title)}</a>
               ${pinBadge}
               ${reviewChipHtml(thread)}
+              ${monetizedTagHtml(thread)}
             </div>
             <div class="thread-meta">
               ${catChip}
@@ -5583,6 +5584,11 @@
       }
       return '<span class="review-chip pending"><i class="fas fa-hourglass-half"></i>Under review</span>';
     }
+    function monetizedTagHtml(item) {
+      // Green "Monetized" tag for posts that passed the Stage 2 monetization review.
+      if (!item || item.approvalMode !== 'monetization') return '';
+      return '<span class="monetized-tag" title="Monetized"><i class="fas fa-money-bill-wave"></i> Monetized</span>';
+    }
     function publicReplyCount(thread) {
       if (!thread) return 0;
       const approved = (Array.isArray(thread.replies) ? thread.replies : []).filter(isApprovedContent).length;
@@ -6175,6 +6181,7 @@
               <span class="activity-post-title">${title}</span>
               <span class="activity-post-meta">
                 ${reviewChip ? `<span>${reviewChip}</span>` : ''}
+                              ${monetizedTagHtml(thread) ? `<span>${monetizedTagHtml(thread)}</span>` : ''}
                 <span><i class="fas fa-layer-group"></i>${catLabel}</span>
                 <span><i class="fas fa-clock"></i>${time}</span>
                 <span><i class="fas fa-eye"></i>${views}</span>
@@ -8227,7 +8234,7 @@
           const p = (t._serverPostId && byId.get(String(t._serverPostId))) || byClient.get(String(t.id));
           if (!p) return;
           t.status = 'approved';
-          t.approvalMode = null;
+          t.approvalMode = (p && p.approvalMode) || null;
           t.reviewStage = 'monetization';
           if (p.id && t._serverPostId !== p.id) t._serverPostId = p.id;
           categoryCounts[cat] = (Number(categoryCounts[cat]) || 0) + 1;
@@ -8414,7 +8421,8 @@
           body: bodyToHtml(p.body || ''),
           replies: [],
           createdAt: Number(p.createdAt) || Date.now(),
-          status: 'approved'
+          status: 'approved',
+          approvalMode: p.approvalMode || null
         });
         known.add(p.id);
         added++;

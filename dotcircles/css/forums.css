@@ -1416,3 +1416,16 @@
   background: rgba(217, 48, 37, 0.08);
 }
 .review-banner.rejected i { color: var(--red); }
+
+/* Monetized tag: shown beside posts that passed the Stage 2 monetization review. */
+.monetized-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+  white-space: nowrap; line-height: 1.65;
+  color: var(--green); background: var(--green-soft);
+  border: 1px solid rgba(26, 127, 55, 0.35);
+}
+.monetized-tag i { font-size: 9px; }
+[data-theme="dark"] .monetized-tag { color: #4ade80; background: rgba(34, 185, 90, 0.14); border-color: rgba(74, 222, 128, 0.35); }
+[data-theme="dark"] .monetized-tag i { color: #4ade80; }
