@@ -398,6 +398,16 @@
     .review-chip.rejected { color: #d93025; background: rgba(217, 48, 37, 0.09); border: 1px solid rgba(217, 48, 37, 0.3); }
     [data-theme="dark"] .review-chip.pending { color: #fbbf24; }
     [data-theme="dark"] .review-chip.rejected { color: #ff6b61; }
+    .monetized-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+      white-space: nowrap; line-height: 1.65;
+      color: #1a7f37; background: rgba(26, 127, 55, 0.1); border: 1px solid rgba(26, 127, 55, 0.35);
+    }
+    .monetized-tag i { font-size: 9px; }
+    [data-theme="dark"] .monetized-tag { color: #4ade80; background: rgba(34, 185, 90, 0.14); border-color: rgba(74, 222, 128, 0.35); }
+    [data-theme="dark"] .monetized-tag i { color: #4ade80; }
   </style>
 </head>
 <body>
@@ -785,13 +795,17 @@
       }
       return '<span class="review-chip pending"><i class="fas fa-hourglass-half"></i>Under review</span>';
     }
+    function monetizedTagHtml(item) {
+      if (!item || item.approvalMode !== 'monetization') return '';
+      return '<span class="monetized-tag" title="Monetized"><i class="fas fa-money-bill-wave"></i> Monetized</span>';
+    }
 
     function renderPostList(postsList, list) {
       postsList.innerHTML = list.map(function (post) {
         return '<article class="post-item">' +
           '<div class="post-meta">' +
             '<span class="post-author">' + escapeHtml(post.author || 'Guest') + '</span>' +
-            reviewChipHtml(post) +
+            reviewChipHtml(post) + monetizedTagHtml(post) +
             '<span class="post-date">' + getTimeAgo(post.createdAt) + '</span>' +
           '</div>' +
           '<div class="post-content"><p>' + escapeHtml(post.body || 'No content').replace(/\n/g, '<br>') + '</p></div>' +

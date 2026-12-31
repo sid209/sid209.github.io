@@ -843,6 +843,10 @@
       }
       return '<span class="review-chip pending"><i class="fas fa-hourglass-half"></i>Under review</span>';
     }
+    function monetizedTagHtml(item) {
+      if (!item || item.approvalMode !== 'monetization') return '';
+      return '<span class="monetized-tag" title="Monetized"><i class="fas fa-money-bill-wave"></i> Monetized</span>';
+    }
     function loadMyPosts() {
       var list = [];
       var seen = {};
@@ -902,6 +906,7 @@
               return {
                 id: p.id, category: p.category, title: p.title, body: p.body, createdAt: p.createdAt,
                 views: p.views, likes: p.likes, comments: p.replies || p.comments || 0, replies: p.replies || 0,
+                approvalMode: p.approvalMode || null,
                 _serverContent: true, _serverPostId: p.id,
                 author: (p.author && p.author.handle) || handle
               };
@@ -1018,7 +1023,7 @@
         return '<div class="thread-item" onclick="window.location.href=\'circles.html\'">' +
           '<div class="thread-avatar"><i class="fas ' + CATEGORY_ICONS[cat] + '"></i></div>' +
           '<div class="thread-info">' +
-            '<div class="thread-title"><a href="javascript:void(0)">' + esc(p.title || 'Untitled') + '</a>' + reviewChipHtml(p) + '</div>' +
+            '<div class="thread-title"><a href="javascript:void(0)">' + esc(p.title || 'Untitled') + '</a>' + reviewChipHtml(p) + monetizedTagHtml(p) + '</div>' +
             '<div class="thread-meta">' +
               '<span class="thread-cat ' + css + '">' + CAT_LABELS[cat] + '</span>' +
               '<span><i class="fas fa-eye"></i> ' + formatViews(p.views) + ' views</span>' +
