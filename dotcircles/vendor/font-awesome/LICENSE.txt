@@ -1,0 +1,4 @@
+Font Awesome Free 6.0.0-beta3
+Copyright 2021 Fonticons, Inc.
+Icons: CC BY 4.0; Fonts: SIL OFL 1.1; Code: MIT License
+License: https://fontawesome.com/license/free
