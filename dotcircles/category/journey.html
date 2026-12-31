@@ -38,6 +38,7 @@
       --revenue-soft: #e8f9ee;
       --revenue-border: #b9ebc9;
       --red: #d93025;
+      --amber: #b45309;
       --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
       --shadow-md: 0 8px 24px rgba(16, 16, 20, 0.08);
       --shadow-lg: 0 24px 60px rgba(16, 16, 20, 0.18);
@@ -78,6 +79,7 @@
       --revenue-soft: #10281a;
       --revenue-border: #1f4a30;
       --red: #ff6b61;
+      --amber: #fbbf24;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
       --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
@@ -799,6 +801,40 @@
     }
     .thread-pin i { font-size: 8px; }
     .thread-item.is-pinned { background: var(--accent-soft); }
+
+    /* Moderation / review status chips */
+    .review-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+      white-space: nowrap; line-height: 1.65;
+    }
+    .review-chip i { font-size: 9px; }
+    .review-chip.pending {
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+    }
+    .review-chip.rejected {
+      color: var(--red);
+      background: rgba(217, 48, 37, 0.09);
+      border: 1px solid rgba(217, 48, 37, 0.3);
+    }
+    .review-banner {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-top: 14px; padding: 11px 13px;
+      border-radius: 10px; font-size: 12.5px; line-height: 1.55;
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      background: rgba(245, 158, 11, 0.09);
+      color: var(--text-2);
+    }
+    .review-banner i { color: var(--amber); font-size: 13px; margin-top: 2px; flex: none; }
+    .review-banner strong { color: var(--text); font-weight: 650; }
+    .review-banner.rejected {
+      border-color: rgba(217, 48, 37, 0.3);
+      background: rgba(217, 48, 37, 0.08);
+    }
+    .review-banner.rejected i { color: var(--red); }
 
 
     .pinned-post {
@@ -2625,7 +2661,7 @@
             <span class="acct-avatar"><i class="fas fa-user"></i></span>
             <div class="acct-hero-text">
               <div class="acct-title">You're browsing as a guest</div>
-              <div class="acct-note">Posts stay on this device only. Sign in with Google to save them to your account and see them on every device.</div>
+              <div class="acct-note">Guest posts and replies are synced under your anonymous Guest ID and appear after review. Sign in with Google to use your account on every device.</div>
             </div>
           </div>
 
@@ -2645,13 +2681,14 @@
             <p class="acct-hint acct-hint-live" id="google-hint"></p>
           </div>
 
-          <p class="acct-hint acct-hint-terms">New Google accounts get a Dot Circles profile automatically. Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays.</p>
+          <p class="acct-hint acct-hint-terms">New Google accounts get a Dot Circles profile automatically. Signing in uploads your posts, replies, follows and activity to your Dot Circles account (Cloudflare). You can sign out at any time; your device copy stays. Every new post and reply goes through two-stage review before it appears publicly.</p>
 
           <div class="acct-guest-id">
             <span class="acct-guest-label">Guest ID</span>
             <span class="acct-guest-value" id="guest-id-value">Guest ID</span>
             <button type="button" class="account-link acct-copy" onclick="copyUserId()"><i class="fas fa-copy"></i> Copy</button>
           </div>
+          <p class="acct-hint acct-hint-live" id="guest-sync-status">Guest posts sync automatically and appear after review.</p>
           <button type="button" class="account-danger acct-danger" onclick="deleteGuestData()"><i class="fas fa-trash-can"></i> Delete everything stored on this device</button>
         </div>
 
@@ -3721,6 +3758,7 @@
       // Backward-compatible: existing posts without `approved` field count; explicit false excludes.
       if (thread.approved === false) return 0;
       if (thread.requiresApproval && thread.approved !== true) return 0;
+      if (!isApprovedContent(thread)) return 0;
       const views = parseCount(thread.views);
       const total =
         views             * KARMA_WEIGHTS.views +
@@ -4235,6 +4273,8 @@
       const karma = calculateKarma(thread);
       const revenue = displayRevenue(thread);
       const isPinned = !!thread.pinned;
+      const approved = isApprovedContent(thread);
+      const replyCount = publicReplyCount(thread);
       const isAuthor = hasIdentity() && (thread.author || '').toLowerCase() === authorName().toLowerCase();
       const searchText = `${thread.title} ${thread.author} ${CAT_LABELS[category] || ''}`.toLowerCase();
       const catChip = showCategory
@@ -4256,6 +4296,7 @@
             <div class="thread-title">
               <a href="javascript:void(0)">${escapeHtml(thread.title)}</a>
               ${pinBadge}
+              ${reviewChipHtml(thread)}
             </div>
             <div class="thread-meta">
               ${catChip}
@@ -4265,9 +4306,9 @@
             </div>
           </div>
           <div class="thread-stats">
-            <span><i class="fas fa-comment"></i> ${thread.comments}</span>
+            <span><i class="fas fa-comment"></i> ${replyCount}</span>
             <span><i class="fas fa-heart"></i> ${thread.likes}</span>
-            ${!isPinned ? `
+            ${!isPinned && approved ? `
             <span class="earnings-badge" title="Karma from views, likes and replies">
               <i class="fas fa-star"></i> ${formatKarma(karma)}
             </span>
@@ -4327,7 +4368,7 @@
       stats.comments = Math.max(
         stats.comments,
         Number(thread.comments) || 0,
-        Array.isArray(thread.replies) ? thread.replies.length : 0
+        publicReplyCount(thread)
       );
     }
 
@@ -4387,7 +4428,7 @@
       grid.innerHTML = ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions', 'games'].map(cat => {
         const isGames = cat === 'games';
         const click = isGames ? 'showGamesView()' : `selectCategory('${cat}')`;
-        const postCount = (threads[cat] || []).filter(t => !isTestPost(t)).length;
+        const postCount = (threads[cat] || []).filter(t => !isTestPost(t) && isApprovedContent(t) && !isBlocked(t.author)).length;
       const count = isGames ? '3 games' : `${postCount} post${postCount === 1 ? '' : 's'}`;
         return `
         <button class="category-tile cat-${cat}${selectedCategory === cat ? ' active' : ''}" onclick="${click}">
@@ -4408,7 +4449,7 @@
       if (title) title.textContent = CAT_LABELS[cat] || cat;
       list.className = 'thread-list cat-' + cat;
       // Pinned posts always first
-      const sorted = [...(threads[cat] || [])].filter(t => !isTestPost(t)).sort((a, b) => {
+      const sorted = [...(threads[cat] || [])].filter(t => !isTestPost(t) && isApprovedContent(t) && !isBlocked(t.author)).sort((a, b) => {
         const ap = a.pinned ? 0 : 1;
         const bp = b.pinned ? 0 : 1;
         return ap - bp;
@@ -4451,6 +4492,7 @@
       ['general', 'journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'qa', 'competitions'].forEach(cat => {
         threads[cat].forEach(t => {
           if (isTestPost(t)) return;
+          if (!isApprovedContent(t)) return; // pending/rejected content is never public
           if (isBlocked(t.author)) return; // blocked creators are hidden everywhere
           all.push({ cat, thread: t });
         });
@@ -4708,24 +4750,26 @@
     function renderReply(reply) {
       const badgeHtml = reply.badge ? `<span class="reply-badge">${escapeHtml(reply.badge)}</span>` : '';
       const avatarIcon = reply.badge === 'OP' ? 'fa-user-tie' : (reply.badge === 'You' ? 'fa-user-astronaut' : 'fa-user');
-      // Replies are local; no external approval service is used.
-      const pendingHtml = '';
+      const approved = isApprovedContent(reply);
+      const reviewHtml = reviewChipHtml(reply);
+      const actionsHtml = approved ? `
+            <div class="reply-actions">
+              <span onclick="event.stopPropagation(); likeReply(this)"><i class="fas fa-heart"></i> Like</span>
+              <span onclick="event.stopPropagation(); replyToReply(this)"><i class="fas fa-reply"></i> Reply</span>
+              <span onclick="event.stopPropagation(); reportReply(this)"><i class="fas fa-flag"></i> Report</span>
+            </div>` : '';
       return `
-        <div class="reply-item">
+        <div class="reply-item${approved ? '' : ' is-review'}">
           <div class="reply-avatar"><i class="fas ${avatarIcon}"></i></div>
           <div class="reply-content">
             <div class="reply-top">
               <span class="reply-author">@${escapeHtml(reply.author)}</span>
               ${badgeHtml}
-              ${pendingHtml}
+              ${reviewHtml}
               <span class="reply-time"><i class="fas fa-clock"></i> ${escapeHtml(reply.time)}</span>
             </div>
             <div class="reply-text">${renderReplyText(reply.text)}</div>
-            <div class="reply-actions">
-              <span onclick="event.stopPropagation(); likeReply(this)"><i class="fas fa-heart"></i> Like</span>
-              <span onclick="event.stopPropagation(); replyToReply(this)"><i class="fas fa-reply"></i> Reply</span>
-              <span onclick="event.stopPropagation(); reportReply(this)"><i class="fas fa-flag"></i> Report</span>
-            </div>
+            ${actionsHtml}
           </div>
         </div>
       `;
@@ -4735,14 +4779,26 @@
       const thread = threads[category].find(t => t.id === id);
       if (!thread) return;
 
-      // Count a real view on backend posts (once per post per device session).
-      if (thread._serverPostId) countServerView(thread);
+      const threadApproved = isApprovedContent(thread);
+      const isAuthor = hasIdentity() && (thread.author || '').toLowerCase() === authorName().toLowerCase();
+      const replyCount = publicReplyCount(thread);
+      let statusBanner = '';
+      if (contentStatusOf(thread) === 'rejected') {
+        statusBanner = `<div class="review-banner rejected"><i class="fas fa-ban"></i><div><strong>Not approved.</strong> This post didn't pass content review, so other people can't see it.</div></div>`;
+      } else if (contentStatusOf(thread) === 'under_review') {
+        statusBanner = (thread.approvalMode === 'monetization')
+          ? `<div class="review-banner"><i class="fas fa-hourglass-half"></i><div><strong>Under review.</strong> This post passed the content check and is now waiting for monetization review. It isn't visible to other people yet.</div></div>`
+          : `<div class="review-banner"><i class="fas fa-hourglass-half"></i><div><strong>Under review.</strong> This post is waiting for content review. It isn't visible to other people until it's approved.</div></div>`;
+      }
+
+      // Count a real view on approved backend posts (once per post per device session).
+      if (threadApproved && thread._serverPostId) countServerView(thread);
 
       const repliesHtml = thread.replies.map(r => renderReply(r)).join('');
 
       let bodyHtml, replyFormHtml, repliesHeaderHtml;
       bodyHtml = thread.body;
-      replyFormHtml = `
+      replyFormHtml = !threadApproved ? '' : `
         <div class="reply-form">
           <h4><i class="fas fa-comment-dots"></i> Join the conversation</h4>
           <textarea id="reply-input" placeholder="Add your voice..."></textarea>
@@ -4762,25 +4818,25 @@
       repliesHeaderHtml = `
         <div class="replies-header">
           <i class="fas fa-comments"></i> Responses
-          <span class="reply-count" id="post-reply-count">${thread.comments}</span>
+          <span class="reply-count" id="post-reply-count">${replyCount}</span>
         </div>
-        ${thread.replies.length < thread.comments
-          ? `<div class="replies-sample" id="post-replies-sample">Showing ${thread.replies.length} of ${thread.comments} responses.</div>`
+        ${thread.replies.length < replyCount
+          ? `<div class="replies-sample" id="post-replies-sample">Showing ${thread.replies.length} of ${replyCount} responses.</div>`
           : ''}`;
 
       const memberPill = isMember
         ? `<span class="member-pill"><i class="fas fa-circle-check"></i> Member</span>`
         : '';
 
-      // Karma breakdown card
+      // Karma breakdown card (only approved, visible posts earn karma/revenue)
       const viewsNum       = parseCount(thread.views);
       const viewsKarma     = viewsNum         * KARMA_WEIGHTS.views;
       const likesKarma     = thread.likes     * KARMA_WEIGHTS.likes;
-      const commentsKarma  = thread.comments  * KARMA_WEIGHTS.comments;
+      const commentsKarma  = replyCount       * KARMA_WEIGHTS.comments;
       const bonusKarma     = thread.bonusKarma || 0;
       const totalKarma     = Math.round(viewsKarma + likesKarma + commentsKarma + bonusKarma);
 
-      const earningsCard = `
+      const earningsCard = !threadApproved ? '' : `
         <div class="earnings-card">
           <div class="earnings-card-header">
             <i class="fas fa-star"></i>
@@ -4802,7 +4858,7 @@
               </button>
             </div>
             <div class="earnings-row">
-              <span><i class="fas fa-comment"></i> Replies (<span id="post-comments-count">${thread.comments}</span>)</span>
+              <span><i class="fas fa-comment"></i> Replies (<span id="post-comments-count">${replyCount}</span>)</span>
               <span>+<span id="post-comments-karma">${commentsKarma.toLocaleString('en-US')}</span></span>
             </div>
             ${bonusKarma ? `<div class="earnings-row">
@@ -4817,7 +4873,6 @@
         </div>
       `;
 
-      const isAuthor = hasIdentity() && (thread.author || '').toLowerCase() === authorName().toLowerCase();
       const deleteBtnHtml = isAuthor && !thread.pinned
         ? `<button class="delete-btn" onclick="deletePost('${category}', '${id}')"><i class="fas fa-trash"></i> Delete</button>`
         : '';
@@ -4845,6 +4900,7 @@
         <div class="post-header">
           <div class="post-title-row">
             <h1 class="post-title">${escapeHtml(thread.title)}</h1>
+            ${reviewChipHtml(thread)}
             ${memberPill}
             ${shareBtnHtml}
             ${shareProfileBtnHtml}
@@ -4859,11 +4915,12 @@
             ${thread.pinned
               ? '<span><i class="fas fa-thumbtack"></i> Pinned post</span>'
               : `<span><i class="fas fa-clock"></i> Posted ${escapeHtml(thread.time)}</span>`}
-            <span><i class="fas fa-comment"></i> <span id="post-meta-responses">${thread.comments} responses</span></span>
+            <span><i class="fas fa-comment"></i> <span id="post-meta-responses">${replyCount} responses</span></span>
             <span><i class="fas fa-heart"></i> <span id="post-meta-likes">${thread.likes} likes</span></span>
           </div>
           ${thread.pinned ? '' : earningsCard}
         </div>
+        ${statusBanner}
         <div class="post-body">${bodyHtml}</div>
         <div class="post-replies">
           ${repliesHeaderHtml}
@@ -4886,6 +4943,70 @@
       }
       setActiveTab('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Approved server posts: pull their approved replies so conversations
+      // started on other devices show up here (local replies are kept).
+      if (threadApproved && thread._serverPostId) {
+        const serverPostId = thread._serverPostId;
+        apiRequest('/v1/posts/' + encodeURIComponent(serverPostId) + '/replies', { auth: false })
+          .then(res => {
+            if (!res || !Array.isArray(res.replies)) return;
+            if (mergeServerRepliesIntoThread(thread, res.replies)) {
+              saveState();
+              if (currentPost && currentPost.category === category && currentPost.id === id) {
+                openPost(category, id);
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    // Fold approved replies fetched from the API into a local thread. Matching
+    // local replies are linked to their server id (and approved if pending).
+    function mergeServerRepliesIntoThread(thread, serverReplies) {
+      if (!thread) return false;
+      const replies = Array.isArray(thread.replies) ? thread.replies : (thread.replies = []);
+      let changed = false;
+      serverReplies.forEach(sr => {
+        if (!sr || !sr.id) return;
+        const author = (sr.author && (sr.author.handle || sr.author.name)) || 'creator';
+        const text = String(sr.text || '').trim();
+        let localMatch = replies.find(r => r && r._serverReplyId === sr.id);
+        if (!localMatch) {
+          localMatch = replies.find(r =>
+            r && r._localUser &&
+            normalizeAccount(r.author) === normalizeAccount(author) &&
+            String(r.text || '').trim() === text);
+        }
+        if (localMatch) {
+          if (!isApprovedContent(localMatch)) {
+            localMatch.status = 'approved';
+            localMatch.approvalMode = null;
+            localMatch.reviewStage = 'monetization';
+            changed = true;
+          }
+          if (localMatch._serverReplyId !== sr.id) {
+            localMatch._serverReplyId = sr.id;
+            changed = true;
+          }
+          return;
+        }
+        replies.push({
+          id: 'srv_r_' + sr.id,
+          _serverReplyId: sr.id,
+          author: author,
+          time: timeAgoFromMs(sr.createdAt),
+          badge: '',
+          text: sr.text || '',
+          createdAt: Number(sr.createdAt) || Date.now(),
+          status: 'approved'
+        });
+        changed = true;
+      });
+      const approvedCount = replies.filter(isApprovedContent).length;
+      if (Number(thread.comments) < approvedCount) thread.comments = approvedCount;
+      return changed;
     }
 
     function showForum() {
@@ -4965,12 +5086,15 @@
       // Remember the server copy (if any) so sync can remove it too.
       if (target._serverPostId) queueServerDelete(target._serverPostId);
 
-      // Remove the thread
+      // Remove the thread. Only approved posts were counted publicly.
+      const wasApproved = isApprovedContent(target);
       threads[category] = threads[category].filter(t => t.id !== threadId);
-      categoryCounts[category] = Math.max(0, categoryCounts[category] - 1);
+      if (wasApproved) {
+        categoryCounts[category] = Math.max(0, categoryCounts[category] - 1);
+        liveStats.posts = Math.max(0, liveStats.posts - 1);
+        updateStatDisplay('posts', liveStats.posts);
+      }
       logActivity('post_deleted', { id: threadId, category: category });
-      liveStats.posts = Math.max(0, liveStats.posts - 1);
-      updateStatDisplay('posts', liveStats.posts);
 
       saveState();
       renderForum();
@@ -4991,6 +5115,12 @@
       }
       const thread = threads[category].find(t => t.id === threadId);
       if (!thread) return;
+
+      if (!isApprovedContent(thread)) {
+        showToast('This post is under review. You can reply once it is approved.', true);
+        input.focus();
+        return;
+      }
  
       // Replying to your own post is allowed for conversation continuity,
       // but it must not award karma — otherwise a single user
@@ -5002,20 +5132,19 @@
         return;
       }
  
-      const replyObj = { id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), author: authorName(), time: 'just now', badge: 'You', text: text, _localUser: true };
+      // New replies enter the same two-stage moderation queue as posts. They
+      // stay private (and don't affect public counts/karma) until approved.
+      const replyObj = {
+        id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6),
+        author: authorName(), time: 'just now', badge: 'You', text: text,
+        createdAt: Date.now(),
+        status: 'under_review', approvalMode: null, reviewStage: 'harmful_content',
+        _localUser: true
+      };
       thread.replies.push(replyObj);
-      thread.comments += 1;
-      notifyPostEngagement('replies', category, thread, 1, thread.comments);
       logActivity('reply_posted', { postId: threadId, category: category, self: false });
-      // Persist replies only in this device's local forum state.
-      bumpPublishedStats(thread);
       userActions.replies += 1;
-      thread.time = 'just now';
-      thread.lastReply = authorName();
-
-      liveStats.posts += 1;
-      updateStatDisplay('posts', liveStats.posts);
-      showToast('Response posted! Your voice is live in the conversation.');
+      showToast('Reply submitted — it will appear once it passes review.');
 
       openPost(category, threadId);
       renderForum();
@@ -5261,6 +5390,7 @@
       Object.keys(threads).forEach(cat => {
         threads[cat].forEach(thread => {
           if (thread._serverContent) return; // server-hosted engagement comes from GitHub, not local simulation
+          if (!isApprovedContent(thread)) return; // pending/rejected posts get no engagement
           // Only grow posts created in the last 7 days that aren't pinned.
           // The signed-in account's own posts are deliberately excluded: their
           // karma must grow from the slow daily accrual, not from this loop.
@@ -5349,7 +5479,7 @@
       const categories = ['journey', 'tools', 'coupons', 'testers_reviews', 'lounge', 'competitions'];
       const cat = categories[Math.floor(Math.random() * categories.length)];
       const me = hasIdentity() ? authorName().toLowerCase() : '';
-      const list = (threads[cat] || []).filter(t => !me || (t.author || '').toLowerCase() !== me);
+      const list = (threads[cat] || []).filter(t => isApprovedContent(t) && (!me || (t.author || '').toLowerCase() !== me));
       if (!list.length) return;
       const thread = list[Math.floor(Math.random() * list.length)];
       // No simulated karma/replies; only real user activity counts.
@@ -5434,6 +5564,29 @@
       const title = (t.title || '').trim().toLowerCase();
       if (title === 'test' || title === 'test post') return true;
       return false;
+    }
+
+    // ---------- Two-stage review state ----------
+    // New posts and replies are stored with status 'under_review' and stay out of
+    // every public surface until the admin finishes both review stages. Older
+    // local items without a status field predate moderation and remain approved.
+    function contentStatusOf(item) {
+      return (item && item.status) || 'approved';
+    }
+    function isApprovedContent(item) {
+      return contentStatusOf(item) === 'approved';
+    }
+    function reviewChipHtml(item) {
+      if (!item || isApprovedContent(item)) return '';
+      if (contentStatusOf(item) === 'rejected') {
+        return '<span class="review-chip rejected"><i class="fas fa-ban"></i>Not approved</span>';
+      }
+      return '<span class="review-chip pending"><i class="fas fa-hourglass-half"></i>Under review</span>';
+    }
+    function publicReplyCount(thread) {
+      if (!thread) return 0;
+      const approved = (Array.isArray(thread.replies) ? thread.replies : []).filter(isApprovedContent).length;
+      return Math.max(Number(thread.comments) || 0, approved);
     }
 
     /* ---------------- Desktop: app prompt only for posting ---------------- */
@@ -5710,7 +5863,7 @@
     // folded into a post's bonusKarma so this total always matches the sum of
     // the user's own post badges.
     function userKarma() {
-      const mine = myThreads();
+      const mine = myThreads().filter(x => isApprovedContent(x.thread));
       let total = mine.reduce((sum, x) => sum + calculateKarma(x.thread), 0);
       return total;
     }
@@ -5803,7 +5956,7 @@
       if (processUntil <= data.last) return 0;
 
       const elapsedDays = Math.max(0, (processUntil - data.last) / 86400000);
-      const mine = hasIdentity() ? myThreads() : [];
+      const mine = hasIdentity() ? myThreads().filter(x => isApprovedContent(x.thread)) : [];
       if (!mine.length || elapsedDays <= 0) {
         // Still advance the clock so we don't get stuck.
         data.last = processUntil;
@@ -5885,11 +6038,12 @@
       const thread = (threads[currentPost.category] || []).find(t => t.id === currentPost.id);
       if (!thread) return;
 
+      const replyCount    = publicReplyCount(thread);
       const viewsNum      = parseCount(thread.views);
       const viewsKarma    = viewsNum        * KARMA_WEIGHTS.views;
       const likesKarma    = thread.likes    * KARMA_WEIGHTS.likes;
-      const commentsKarma = thread.comments * KARMA_WEIGHTS.comments;
-      const totalKarma    = Math.round(viewsKarma + likesKarma + commentsKarma + (thread.bonusKarma || 0));
+      const commentsKarma = replyCount      * KARMA_WEIGHTS.comments;
+      const totalKarma    = isApprovedContent(thread) ? Math.round(viewsKarma + likesKarma + commentsKarma + (thread.bonusKarma || 0)) : 0;
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       set('post-karma-total', formatKarma(totalKarma));
@@ -5898,13 +6052,13 @@
       set('post-views-karma', Math.round(viewsKarma).toLocaleString('en-US'));
       set('post-likes-count', thread.likes);
       set('post-likes-karma', likesKarma.toLocaleString('en-US'));
-      set('post-comments-count', thread.comments);
+      set('post-comments-count', replyCount);
       set('post-comments-karma', commentsKarma.toLocaleString('en-US'));
       set('post-revenue', formatRevenue(displayRevenueFromKarma(totalKarma)));
       set('post-meta-views', formatViews(thread.views) + ' views');
-      set('post-meta-responses', thread.comments + ' responses');
+      set('post-meta-responses', replyCount + ' responses');
       set('post-meta-likes', thread.likes + ' likes');
-      set('post-reply-count', thread.comments);
+      set('post-reply-count', replyCount);
     }
 
     // One tick of the slow-burn loop: grow karma, then repaint everything the
@@ -6011,14 +6165,16 @@
         const time = escapeHtml(formatLocalPostTime(thread));
         const views = formatViews(thread.views);
         const likes = Number(thread.likes) || 0;
-        const responses = Math.max(Number(thread.comments) || 0, Array.isArray(thread.replies) ? thread.replies.length : 0);
+        const responses = publicReplyCount(thread);
         const karma = formatKarma(calculateKarma(thread));
         const revenue = formatRevenue(calculateRevenue(thread));
+        const reviewChip = reviewChipHtml(thread);
         return `
           <button class="activity-post-row" data-cat="${escapeHtml(cat)}" data-id="${escapeHtml(id)}" title="${title}">
             <span class="activity-post-main">
               <span class="activity-post-title">${title}</span>
               <span class="activity-post-meta">
+                ${reviewChip ? `<span>${reviewChip}</span>` : ''}
                 <span><i class="fas fa-layer-group"></i>${catLabel}</span>
                 <span><i class="fas fa-clock"></i>${time}</span>
                 <span><i class="fas fa-eye"></i>${views}</span>
@@ -6059,7 +6215,7 @@
         const published = publishedStatsFor(thread);
         responses += published
           ? published.comments
-          : Math.max(Number(thread.comments) || 0, Array.isArray(thread.replies) ? thread.replies.length : 0);
+          : publicReplyCount(thread);
       });
 
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -6490,17 +6646,17 @@
         createdAt: Date.now(),
         karma: 0,
         bonusKarma: 0,
+        status: 'under_review',
+        approvalMode: null,
+        reviewStage: 'harmful_content',
         _localUser: true
       };
 
-      // Publish only to this device's persistent local forum state.
+      // Queue in the local forum state. It stays private until the two-stage
+      // admin review approves it; sync uploads it as 'under_review'.
       threads[circle].unshift(newThread);
       recordPostToday();
       logActivity('post_created', { id: newThread.id, title: title, category: circle });
-      categoryCounts[circle] += 1;
-
-      liveStats.posts += 1;
-      updateStatDisplay('posts', liveStats.posts);
 
       titleEl.value = '';
       if (bodyIsRich) { bodyEl.innerHTML = ''; } else { bodyEl.value = ''; }
@@ -6509,7 +6665,7 @@
       renderForum();
       saveState();
       scheduleSync(600);
-      showToast('Conversation started — your post is live! 🎉');
+      showToast('Post submitted — it will appear once it passes review.');
       openPost(circle, newThread.id);
     }
 
@@ -7104,6 +7260,7 @@
       const out = new Map();
       const me = normalizeAccount(authorName());
       Object.keys(threads).forEach(cat => (threads[cat] || []).forEach(t => {
+        if (!t || !isApprovedContent(t)) return;
         const handle = String((t && t.author) || '').trim();
         const n = normalizeAccount(handle);
         if (!n || n === me || !n.includes(q)) return;
@@ -7366,10 +7523,17 @@
     // Local storage stays the working copy; signing in mirrors posts, replies,
     // follows and activity to the Dot Circles API and pulls the shared feed.
     const DC_ACCOUNT_KEY = 'dc_account_v1';
+    const DC_GUEST_KEY = 'dc_guest_session_v1';
+    const DC_GUEST_SECRET_KEY = 'dc_guest_secret_v1';
     const DC_ACTIVITY_CURSOR_KEY = 'dc_activity_cursor_v1';
     const DC_DEFAULT_API = 'https://dotcircles-api.dotcircles-proxy.workers.dev';
 
     let account = { token: '', user: null, counts: null };
+    // Guests get their own anonymous backend session so their posts and replies
+    // go through the same sync + two-stage review queue as Google accounts.
+    let guestSession = { token: '', user: null, handle: '' };
+    let guestAuthPromise = null;
+    let guestSyncStatusText = '';
 
     function apiBase() {
       try {
@@ -7401,18 +7565,102 @@
         const raw = JSON.parse(localStorage.getItem(DC_ACCOUNT_KEY) || 'null');
         if (raw && raw.token) account = { token: raw.token, user: raw.user || null, counts: raw.counts || null };
       } catch (e) { account = { token: '', user: null, counts: null }; }
+      try {
+        const raw = JSON.parse(localStorage.getItem(DC_GUEST_KEY) || 'null');
+        if (raw && raw.token && raw.handle) {
+          guestSession = { token: raw.token, user: raw.user || null, handle: raw.handle };
+        }
+      } catch (e) { guestSession = { token: '', user: null, handle: '' }; }
     }
 
     function saveAccount() {
       try { localStorage.setItem(DC_ACCOUNT_KEY, JSON.stringify(account)); } catch (e) {}
     }
 
+    function saveGuestSession() {
+      try { localStorage.setItem(DC_GUEST_KEY, JSON.stringify(guestSession)); } catch (e) {}
+    }
+
     function isSignedIn() { return !!(account && account.token); }
     function currentAccountHandle() { return account.user ? account.user.handle : ''; }
+    function syncToken() {
+      if (account && account.token) return account.token;
+      return (guestSession && guestSession.token) ? guestSession.token : '';
+    }
+
+    function isGuestIdentity(handle) {
+      const s = String(handle || '').trim().toLowerCase();
+      return s.length <= 64 && /^dev_[a-z0-9-]{1,52}\.circles$/.test(s);
+    }
+
+    function guestSecret() {
+      let secret = '';
+      try { secret = localStorage.getItem(DC_GUEST_SECRET_KEY) || ''; } catch (e) {}
+      if (secret.length >= 32) return secret;
+      const bytes = new Uint8Array(32);
+      try {
+        if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(bytes);
+        else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      } catch (e) {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      secret = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      try { localStorage.setItem(DC_GUEST_SECRET_KEY, secret); } catch (e) {}
+      return secret;
+    }
+
+    function regenerateGuestIdentity() {
+      const rand = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID() : ('x' + Date.now() + Math.random().toString(36).slice(2));
+      const u = 'dev_' + rand + '.circles';
+      displayName = u;
+      try { localStorage.setItem('circles_suggested_username', u); } catch (e) {}
+      if (!claimedNames.some(n => n.toLowerCase() === u.toLowerCase())) claimedNames.push(u);
+      applyIdentityUI();
+    }
+
+    async function ensureGuestSession() {
+      if (isSignedIn()) return true;
+      let handle = String(authorName() || '').trim().toLowerCase();
+      if (!isGuestIdentity(handle)) return false;
+      if (guestSession && guestSession.token && guestSession.handle === handle) return true;
+      if (guestAuthPromise) return guestAuthPromise;
+      guestAuthPromise = (async () => {
+        try {
+          const data = await apiRequest('/v1/auth/guest', {
+            method: 'POST', auth: false,
+            body: { guestId: handle, secret: guestSecret() }
+          });
+          if (!data || !data.token) return false;
+          guestSession = { token: data.token, user: data.user || null, handle: handle };
+          saveGuestSession();
+          return true;
+        } catch (e) {
+          if (e && e.status === 409) {
+            // The handle was claimed elsewhere; switch to a fresh guest ID once.
+            regenerateGuestIdentity();
+            handle = String(authorName() || '').trim().toLowerCase();
+            try {
+              const data = await apiRequest('/v1/auth/guest', {
+                method: 'POST', auth: false,
+                body: { guestId: handle, secret: guestSecret() }
+              });
+              if (!data || !data.token) return false;
+              guestSession = { token: data.token, user: data.user || null, handle: handle };
+              saveGuestSession();
+              return true;
+            } catch (e2) { return false; }
+          }
+          return false;
+        }
+      })().finally(() => { guestAuthPromise = null; });
+      return guestAuthPromise;
+    }
 
     async function apiRequest(path, options = {}) {
       const headers = { 'content-type': 'application/json' };
-      if (options.auth !== false && account.token) headers.authorization = 'Bearer ' + account.token;
+      const token = syncToken();
+      if (options.auth !== false && token) headers.authorization = 'Bearer ' + token;
       const res = await fetch(apiBase() + path, {
         method: options.method || 'GET',
         headers,
@@ -7467,6 +7715,10 @@
       const hint = document.getElementById('google-hint');
       const guestId = document.getElementById('guest-id-value');
       if (guestId) guestId.textContent = hasIdentity() ? authorName() : 'dev_guest-viewer.circles';
+      const guestSyncEl = document.getElementById('guest-sync-status');
+      if (guestSyncEl && !isSignedIn()) {
+        guestSyncEl.textContent = guestSyncStatusText || 'Guest posts sync automatically and appear after review.';
+      }
       if (hint && !isSignedIn()) {
         const clientId = googleClientId();
         const native = !!(window.AndroidAuth && typeof window.AndroidAuth.signIn === 'function');
@@ -7502,6 +7754,14 @@
     function setSyncStatus(text) {
       const el = document.getElementById('account-sync-status');
       if (el) el.textContent = text;
+    }
+
+    function setGuestSyncStatus(text) {
+      if (text) guestSyncStatusText = text;
+      if (!isSignedIn()) {
+        const el = document.getElementById('guest-sync-status');
+        if (el) el.textContent = text || guestSyncStatusText || 'Guest posts sync automatically and appear after review.';
+      }
     }
 
     // ---------- Google sign-in ----------
@@ -7609,6 +7869,15 @@
 
     async function completeGoogleSignIn(idToken, signup) {
       setSyncStatus(signup ? 'Creating account…' : 'Signing in…');
+      // Flush any pending guest content under the guest identity first, so
+      // signing in with Google cannot upload the same local items twice.
+      try {
+        if (!isSignedIn() && await ensureGuestSession()) {
+          await syncNow(false);
+          await waitForSyncIdle();
+          await syncNow(false);
+        }
+      } catch (e) {}
       const data = await apiRequest('/v1/auth/google', { method: 'POST', auth: false, body: { idToken } });
       account = { token: data.token, user: data.user, counts: null };
       saveAccount();
@@ -7662,12 +7931,16 @@
       try { if (window.AndroidAuth && typeof window.AndroidAuth.signOut === 'function') window.AndroidAuth.signOut(); } catch (e) {}
       account = { token: '', user: null, counts: null };
       saveAccount();
-      // Back to the local guest identity.
+      // Back to the local guest identity with a fresh guest session.
+      guestSession = { token: '', user: null, handle: '' };
+      saveGuestSession();
+      guestSyncStatusText = '';
       try { localStorage.removeItem('circles_suggested_username'); } catch (e) {}
       displayName = '';
       applyAndroidIdentity();
       renderAccountSheet();
       renderForum();
+      scheduleSync(400);
       showToast('Signed out. This device keeps its local copy.');
     }
 
@@ -7699,6 +7972,7 @@
       applyAndroidIdentity();
       renderAccountSheet();
       renderForum();
+      scheduleSync(400);
       showToast('Account deleted. You are now a guest on this device.');
     }
 
@@ -7724,25 +7998,32 @@
       const seenPosts = new Set();
       Object.keys(threads).forEach(cat => {
         (threads[cat] || []).forEach(t => {
-          if (!t || t._serverContent) return;
-          const isMine = t._localUser === true || normalizeAccount(t.author) === normalizeAccount(authorName());
-          if (isMine && !seenPosts.has(t.id)) {
-            seenPosts.add(t.id);
-            posts.push({
-              clientId: String(t.id),
-              category: cat,
-              title: t.title || 'Untitled',
-              body: plainBody(t.body),
-              createdAt: Number(t.createdAt) || Date.now()
-            });
+          if (!t) return;
+          if (!t._serverContent) {
+            const isMine = t._localUser === true || normalizeAccount(t.author) === normalizeAccount(authorName());
+            // Items already linked to a server record are never re-pushed, so
+            // signing in with Google after guest sync cannot duplicate them.
+            if (isMine && !t._serverPostId && !seenPosts.has(t.id)) {
+              seenPosts.add(t.id);
+              posts.push({
+                clientId: String(t.id),
+                category: cat,
+                title: t.title || 'Untitled',
+                body: plainBody(t.body),
+                createdAt: Number(t.createdAt) || Date.now()
+              });
+            }
           }
+          // Replies live on both local posts and server posts; sync every local
+          // reply that isn't linked to a server reply yet.
+          if (!isApprovedContent(t)) return;
           (t.replies || []).forEach(r => {
-            if (!r || !r._localUser) return;
+            if (!r || !r._localUser || r._serverReplyId) return;
             replies.push({
               clientId: String(r.id),
               postClientId: String(t.id),
               text: String(r.text || ''),
-              createdAt: Date.now()
+              createdAt: Number(r.createdAt) || Date.now()
             });
           });
         });
@@ -7851,6 +8132,10 @@
       const found = findThreadById(threadId);
       if (!found) return;
       const { thread } = found;
+      if (!isApprovedContent(thread)) {
+        showToast('This post is under review and cannot be liked yet.', true);
+        return;
+      }
       if ((thread.author || '').toLowerCase() === authorName().toLowerCase()) {
         showToast("You can't like your own post.", true);
         return;
@@ -7885,17 +8170,21 @@
       }
       refreshThreadBadges();
 
-      // Push to the backend for posts that live there.
-      if (isSignedIn() && ref) {
-        apiRequest('/v1/posts/' + encodeURIComponent(ref.replace(/^srv_/, '')) + '/like', {
-          method: nowLiked ? 'POST' : 'DELETE'
-        }).then(res => {
-          if (res && typeof res.likes === 'number' && thread._serverContent) {
-            thread.likes = res.likes;
-            refreshPostStats();
-            refreshThreadBadges();
-          }
-        }).catch(() => {});
+      // Push to the backend for approved posts that live there.
+      if (ref && (isSignedIn() || guestSession.token || hasIdentity())) {
+        (async () => {
+          try {
+            if (!syncToken() && !(await ensureGuestSession())) return;
+            const res = await apiRequest('/v1/posts/' + encodeURIComponent(ref.replace(/^srv_/, '')) + '/like', {
+              method: nowLiked ? 'POST' : 'DELETE'
+            });
+            if (res && typeof res.likes === 'number' && thread._serverContent) {
+              thread.likes = res.likes;
+              refreshPostStats();
+              refreshThreadBadges();
+            }
+          } catch (e) {}
+        })();
       }
     }
 
@@ -7903,20 +8192,133 @@
     let syncQueued = false;
     let syncTimer = null;
 
+    function waitForSyncIdle() {
+      return new Promise(resolve => {
+        let tries = 0;
+        (function check() {
+          if (!syncInFlight || tries++ > 50) return resolve();
+          setTimeout(check, 100);
+        })();
+      });
+    }
+
     function scheduleSync(delay = 1500) {
-      if (!isSignedIn()) return;
+      if (!isSignedIn() && !hasIdentity()) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => { syncNow(false); }, delay);
     }
 
+    // A pending local post that now appears in the public (approved) feed was
+    // released by the admin. This also covers guest posts that were flushed
+    // before a Google sign-in and therefore live under the guest account.
+    function reconcilePublicFeedPosts(posts) {
+      if (!Array.isArray(posts) || !posts.length) return false;
+      const byId = new Map();
+      const byClient = new Map();
+      posts.forEach(p => {
+        if (!p) return;
+        if (p.id) byId.set(String(p.id), p);
+        if (p.clientId) byClient.set(String(p.clientId), p);
+      });
+      let changed = false;
+      Object.keys(threads).forEach(cat => {
+        (threads[cat] || []).forEach(t => {
+          if (!t || t._serverContent || isApprovedContent(t)) return;
+          const p = (t._serverPostId && byId.get(String(t._serverPostId))) || byClient.get(String(t.id));
+          if (!p) return;
+          t.status = 'approved';
+          t.approvalMode = null;
+          t.reviewStage = 'monetization';
+          if (p.id && t._serverPostId !== p.id) t._serverPostId = p.id;
+          categoryCounts[cat] = (Number(categoryCounts[cat]) || 0) + 1;
+          liveStats.posts = (Number(liveStats.posts) || 0) + 1;
+          updateStatDisplay('posts', liveStats.posts);
+          changed = true;
+        });
+      });
+      return changed;
+    }
+
+    // Reconcile local posts/replies against the server's `mine` list so authors
+    // see live review state (under review / stage 2 / approved / not approved).
+    function reconcileMine(mine) {
+      if (!mine) return false;
+      let changed = false;
+      const serverPosts = Array.isArray(mine.posts) ? mine.posts : [];
+      const serverReplies = Array.isArray(mine.replies) ? mine.replies : [];
+      if (serverPosts.length) {
+        Object.keys(threads).forEach(cat => {
+          (threads[cat] || []).forEach(t => {
+            if (!t || t._serverContent) return;
+            const hit = serverPosts.find(p =>
+              (p.clientId && String(p.clientId) === String(t.id)) ||
+              (t._serverPostId && p.id === t._serverPostId));
+            if (!hit) return;
+            const wasApproved = isApprovedContent(t);
+            if (hit.id && t._serverPostId !== hit.id) { t._serverPostId = hit.id; changed = true; }
+            const newStatus = hit.status || 'under_review';
+            const newMode = hit.approvalMode || null;
+            if (contentStatusOf(t) !== newStatus || (t.approvalMode || null) !== newMode) {
+              t.status = newStatus;
+              t.approvalMode = newMode;
+              t.reviewStage = hit.reviewStage || (newMode === 'monetization' ? 'monetization' : 'harmful_content');
+              changed = true;
+              if (!wasApproved && newStatus === 'approved') {
+                // Newly public: count it in the live stats exactly once.
+                categoryCounts[cat] = (Number(categoryCounts[cat]) || 0) + 1;
+                liveStats.posts = (Number(liveStats.posts) || 0) + 1;
+                updateStatDisplay('posts', liveStats.posts);
+              }
+            }
+          });
+        });
+      }
+      if (serverReplies.length) {
+        Object.keys(threads).forEach(cat => {
+          (threads[cat] || []).forEach(t => {
+            (t.replies || []).forEach(r => {
+              if (!r) return;
+              const hit = serverReplies.find(x =>
+                (x.clientId && String(x.clientId) === String(r.id)) ||
+                (r._serverReplyId && x.id === r._serverReplyId));
+              if (!hit) return;
+              const wasApproved = isApprovedContent(r);
+              if (hit.id && r._serverReplyId !== hit.id) { r._serverReplyId = hit.id; changed = true; }
+              const newStatus = hit.status || 'under_review';
+              const newMode = hit.approvalMode || null;
+              if (contentStatusOf(r) !== newStatus || (r.approvalMode || null) !== newMode) {
+                r.status = newStatus;
+                r.approvalMode = newMode;
+                r.reviewStage = hit.reviewStage || (newMode === 'monetization' ? 'monetization' : 'harmful_content');
+                changed = true;
+                if (!wasApproved && newStatus === 'approved') {
+                  const approvedCount = (t.replies || []).filter(isApprovedContent).length;
+                  t.comments = Math.max(Number(t.comments) || 0, approvedCount);
+                  bumpPublishedStats(t);
+                }
+              }
+            });
+          });
+        });
+      }
+      return changed;
+    }
+
     async function syncNow(manual) {
       if (!isSignedIn()) {
-        if (manual) showToast('Sign in to sync.', true);
-        return;
+        const ok = await ensureGuestSession();
+        if (!ok) {
+          if (manual) showToast('Could not start guest sync. Check your connection and try again.', true);
+          return;
+        }
       }
+      const wasSignedIn = isSignedIn();
       if (syncInFlight) { syncQueued = true; return; }
       syncInFlight = true;
-      if (manual) setSyncStatus('Syncing…');
+      if (manual) {
+        if (wasSignedIn) setSyncStatus('Syncing…');
+        else setGuestSyncStatus('Syncing guest posts…');
+      }
       try {
         const payload = collectLocalSyncPayload();
         const nextCursor = payload.__nextCursor;
@@ -7931,24 +8333,42 @@
           pendingDeletes = pendingDeletes.filter(id => !payload.deletes.includes(id));
           persistDeletes();
         }
-        if (data.user) account.user = data.user;
-        if (Array.isArray(data.followingIds)) account.followingIds = data.followingIds;
-        saveAccount();
-        applyAccountIdentity();
+        if (wasSignedIn) {
+          if (data.user) account.user = data.user;
+          if (Array.isArray(data.followingIds)) account.followingIds = data.followingIds;
+          saveAccount();
+          applyAccountIdentity();
+        } else if (data.user) {
+          guestSession.user = data.user;
+          saveGuestSession();
+        }
         const added = mergeServerPosts(data.posts || []);
-        const me = await apiRequest('/v1/me');
-        account.counts = me.counts || null;
-        saveAccount();
-        renderAccountSheet();
+        const feedChanged = reconcilePublicFeedPosts(data.posts || []);
+        const mineChanged = reconcileMine(data.mine);
+        if (feedChanged || mineChanged) saveState();
+        if (wasSignedIn) {
+          const me = await apiRequest('/v1/me');
+          account.counts = me.counts || null;
+          saveAccount();
+          renderAccountSheet();
+        }
         renderForum();
         const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        setSyncStatus('Synced ' + stamp + (added ? ' · ' + added + ' new' : ''));
+        const statusText = 'Synced ' + stamp + (added ? ' · ' + added + ' new' : '');
+        if (wasSignedIn) setSyncStatus(statusText);
+        else setGuestSyncStatus(statusText + ' · New posts appear after review.');
       } catch (e) {
-        setSyncStatus('Sync failed: ' + (e.message || 'error'));
+        if (wasSignedIn) setSyncStatus('Sync failed: ' + (e.message || 'error'));
+        else setGuestSyncStatus('Guest sync failed: ' + (e.message || 'error'));
         if (manual) showToast('Sync failed: ' + (e.message || 'error'), true);
         if (e.status === 401) {
-          account = { token: '', user: null, counts: null };
-          saveAccount();
+          if (wasSignedIn) {
+            account = { token: '', user: null, counts: null };
+            saveAccount();
+          } else {
+            guestSession = { token: '', user: null, handle: '' };
+            saveGuestSession();
+          }
           renderAccountSheet();
         }
       } finally {
@@ -7993,7 +8413,8 @@
           memberOnly: false,
           body: bodyToHtml(p.body || ''),
           replies: [],
-          createdAt: Number(p.createdAt) || Date.now()
+          createdAt: Number(p.createdAt) || Date.now(),
+          status: 'approved'
         });
         known.add(p.id);
         added++;
@@ -8116,6 +8537,9 @@
       renderAccountSheet();
       if (isSignedIn()) {
         applyAccountIdentity();
+        syncNow(false);
+      } else if (hasIdentity()) {
+        // Guests sync too so their posts/replies enter the same review queue.
         syncNow(false);
       }
       // Grow the user's karma/revenue a little at a time while the app is open,

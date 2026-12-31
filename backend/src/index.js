@@ -111,6 +111,24 @@ function cleanHandle(raw) {
     .slice(0, 32);
 }
 
+// Guest identities are generated on the device as `dev_<uuid>.circles` and can
+// be up to 64 characters. cleanHandle() truncates to 32, so guests use this
+// validator instead. Returns null when the value is not a valid guest handle.
+function cleanGuestHandle(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s.length > 64) return null;
+  if (!/^dev_[a-z0-9-]{1,52}\.circles$/.test(s)) return null;
+  return s;
+}
+
+function isGuestUser(u) {
+  return !!(u && typeof u.google_sub === 'string' && u.google_sub.startsWith('guest:'));
+}
+
+function reviewStageOf(approvalMode) {
+  return approvalMode === 'monetization' ? 'monetization' : 'harmful_content';
+}
+
 async function uniqueHandle(env, base) {
   let root = cleanHandle(base) || 'creator';
   if (root.length < 3) root = root + Math.random().toString(36).slice(2, 6);
@@ -245,7 +263,8 @@ function publicUser(u) {
     name: u.name || u.handle,
     email: u.email || null,
     picture: u.picture || null,
-    createdAt: u.created_at
+    createdAt: u.created_at,
+    isGuest: isGuestUser(u)
   };
 }
 
@@ -265,6 +284,7 @@ async function feedPosts(env, { limit = 30, before = 0, authorId = null } = {}) 
   const rows = await env.DB.prepare(
     `SELECT p.id, p.client_id, p.category, p.title, p.body, p.created_at, p.views,
             u.id AS author_id, u.handle AS author, u.name AS author_name, u.picture AS author_picture,
+            u.google_sub AS author_sub,
             (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likes,
             (SELECT COUNT(*) FROM replies r WHERE r.post_id = p.id AND r.status = 'approved') AS replies
        FROM posts p JOIN users u ON u.id = p.user_id
@@ -282,7 +302,13 @@ async function feedPosts(env, { limit = 30, before = 0, authorId = null } = {}) 
     views: r.views || 0,
     likes: r.likes || 0,
     replies: r.replies || 0,
-    author: { id: r.author_id, handle: r.author, name: r.author_name || r.author, picture: r.author_picture || null }
+    author: {
+      id: r.author_id,
+      handle: r.author,
+      name: r.author_name || r.author,
+      picture: r.author_picture || null,
+      isGuest: String(r.author_sub || '').startsWith('guest:')
+    }
   }));
 }
 
@@ -303,31 +329,46 @@ async function enforceRateLimit(env, userId, action, maxPerWindow = 20, windowMs
 
 async function handleAdminPending(request, env) {
   const postRows = await env.DB.prepare(
-    `SELECT p.id, p.category, p.title, p.body, p.created_at,
-            u.id AS author_id, u.handle AS author, u.name AS author_name
+    `SELECT p.id, p.category, p.title, p.body, p.created_at, p.status, p.approval_mode,
+            u.id AS author_id, u.handle AS author, u.name AS author_name, u.google_sub AS author_sub
        FROM posts p JOIN users u ON u.id = p.user_id
       WHERE p.status = 'under_review' AND p.deleted_at IS NULL
       ORDER BY p.created_at DESC`
   ).all();
   const replyRows = await env.DB.prepare(
-    `SELECT r.id, r.text, r.created_at, r.post_id,
-            u.id AS author_id, u.handle AS author, u.name AS author_name
+    `SELECT r.id, r.text, r.created_at, r.post_id, r.status, r.approval_mode,
+            u.id AS author_id, u.handle AS author, u.name AS author_name, u.google_sub AS author_sub,
+            p.title AS post_title, p.status AS post_status
        FROM replies r JOIN users u ON u.id = r.user_id
+       LEFT JOIN posts p ON p.id = r.post_id
       WHERE r.status = 'under_review'
       ORDER BY r.created_at DESC`
   ).all();
   return json({
-    posts: (postRows.results || []).map(r => ({
-      kind: 'post', id: r.id, category: r.category, title: r.title, body: r.body,
-      createdAt: r.created_at,
-      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author },
-      reviewStage: 'harmful_content', approvalMode: 'harmful_content'
-    })),
-    replies: (replyRows.results || []).map(r => ({
-      kind: 'reply', id: r.id, text: r.text, createdAt: r.created_at, postId: r.post_id,
-      author: { id: r.author_id, handle: r.author, name: r.author_name || r.author },
-      reviewStage: 'harmful_content', approvalMode: 'harmful_content'
-    }))
+    posts: (postRows.results || []).map(r => {
+      const mode = r.approval_mode || null;
+      return {
+        kind: 'post', id: r.id, category: r.category, title: r.title, body: r.body,
+        createdAt: r.created_at,
+        author: {
+          id: r.author_id, handle: r.author, name: r.author_name || r.author,
+          isGuest: String(r.author_sub || '').startsWith('guest:')
+        },
+        reviewStage: reviewStageOf(mode), approvalMode: mode
+      };
+    }),
+    replies: (replyRows.results || []).map(r => {
+      const mode = r.approval_mode || null;
+      return {
+        kind: 'reply', id: r.id, text: r.text, createdAt: r.created_at, postId: r.post_id,
+        postTitle: r.post_title || null, postStatus: r.post_status || null,
+        author: {
+          id: r.author_id, handle: r.author, name: r.author_name || r.author,
+          isGuest: String(r.author_sub || '').startsWith('guest:')
+        },
+        reviewStage: reviewStageOf(mode), approvalMode: mode
+      };
+    })
   });
 }
 
@@ -335,59 +376,54 @@ async function handleAdminItemAction(request, env, id, kind) {
   const body = await readJson(request);
   const action = String(body.action || '');
   const table = kind === 'post' ? 'posts' : 'replies';
-  const row = await env.DB.prepare(`SELECT id, status FROM ${table} WHERE id = ?`).bind(id).first();
+  const row = await env.DB.prepare(`SELECT id, status, approval_mode FROM ${table} WHERE id = ?`).bind(id).first();
   if (!row) return json({ error: 'not_found' }, 404);
   const status = String(row.status || '');
+  const mode = row.approval_mode || null;
+  const stage = reviewStageOf(mode);
+  const isPending = status === 'under_review';
+
+  // Legacy single-step actions are gone: every item must pass both stages in order.
+  if (action === 'approve-simple' || action === 'reject' || action === 'rejected') {
+    return json({ error: 'legacy_action_disabled' }, 400);
+  }
 
   // --- Stage 1: general review (harmful content) ---
   // Approving the content moves the item to Stage 2: it stays in the pending queue
   // as status 'under_review' with approval_mode 'monetization'.
-  if (action === 'approved') {
-    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
-    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('under_review', 'monetization', id).run();
-    return json({ ok: true, id, status: 'under_review', approvalMode: 'monetization', reviewStage: 'monetization' });
-  }
-  if (action === 'reject-content') {
-    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
-    await env.DB.prepare('UPDATE ' + table + ' SET status = ? WHERE id = ?').bind('rejected', id).run();
-    if (kind === 'post') {
-      await env.DB.prepare("UPDATE replies SET status = 'rejected' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+  if (action === 'approved' || action === 'reject-content') {
+    if (!isPending) return json({ error: 'not_pending' }, 404);
+    if (stage !== 'harmful_content') {
+      return json({ error: 'wrong_stage', message: 'Stage 1 (harmful-content) review is already complete for this item.' }, 409);
     }
-    return json({ ok: true, id, status: 'rejected' });
+    if (action === 'approved') {
+      await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('under_review', 'monetization', id).run();
+      return json({ ok: true, id, status: 'under_review', approvalMode: 'monetization', reviewStage: 'monetization' });
+    }
+    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = NULL WHERE id = ?').bind('rejected', id).run();
+    if (kind === 'post') {
+      // Replies to a rejected post can never be shown; close out any still-pending
+      // replies so they do not linger in the moderation queue.
+      await env.DB.prepare("UPDATE replies SET status = 'rejected', approval_mode = NULL WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+    }
+    return json({ ok: true, id, status: 'rejected', approvalMode: null });
   }
 
   // --- Stage 2: monetization review ---
-  if (action === 'approve-monetization') {
-    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
-    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('approved', 'monetization', id).run();
-    if (kind === 'post') {
-      await env.DB.prepare("UPDATE replies SET status = 'approved', approval_mode = 'monetization' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
+  if (action === 'approve-monetization' || action === 'reject-monetization') {
+    if (!isPending) return json({ error: 'not_pending' }, 404);
+    if (stage !== 'monetization') {
+      return json({ error: 'wrong_stage', message: 'Stage 1 (harmful-content) review must be completed before monetization review.' }, 409);
     }
-    return json({ ok: true, id, status: 'approved', approvalMode: 'monetization' });
-  }
-  if (action === 'reject-monetization') {
-    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
+    if (action === 'approve-monetization') {
+      // Replies are reviewed independently; never bulk-approve them here.
+      await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = ? WHERE id = ?').bind('approved', 'monetization', id).run();
+      return json({ ok: true, id, status: 'approved', approvalMode: 'monetization', reviewStage: 'monetization' });
+    }
     await env.DB.prepare('UPDATE ' + table + " SET status = 'approved', approval_mode = 'rejected_monetization' WHERE id = ?").bind(id).run();
-    return json({ ok: true, id, status: 'approved', approvalMode: 'rejected_monetization', monetized: false });
+    return json({ ok: true, id, status: 'approved', approvalMode: 'rejected_monetization', monetized: false, reviewStage: 'monetization' });
   }
 
-  // Back-compat: the old single-step actions.
-  if (action === 'approve-simple') {
-    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
-    await env.DB.prepare('UPDATE ' + table + ' SET status = ?, approval_mode = NULL WHERE id = ?').bind('approved', id).run();
-    if (kind === 'post') {
-      await env.DB.prepare("UPDATE replies SET status = 'approved' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
-    }
-    return json({ ok: true, id, status: 'approved', approvalMode: null });
-  }
-  if (action === 'reject' || action === 'rejected') {
-    if (status !== 'under_review') return json({ error: 'not_pending' }, 404);
-    await env.DB.prepare('UPDATE ' + table + ' SET status = ? WHERE id = ?').bind('rejected', id).run();
-    if (kind === 'post') {
-      await env.DB.prepare("UPDATE replies SET status = 'rejected' WHERE post_id = ? AND status = 'under_review'").bind(id).run();
-    }
-    return json({ ok: true, id, status: 'rejected' });
-  }
   return json({ error: 'unknown_action' }, 400);
 }
 
@@ -420,6 +456,47 @@ async function handleGoogleAuth(request, env) {
 
   const token = await createSession(env, user.id, request);
   return json({ token, user: publicUser(user), isNew });
+}
+
+/**
+ * Guest session exchange.
+ *
+ * The browser/device already owns a local `dev_<uuid>.circles` identity and a
+ * randomly generated secret. The server derives a stable subject from both and
+ * returns a normal bearer session, so guest posts/replies enter the same
+ * sync + two-stage moderation pipeline as Google accounts.
+ */
+async function handleGuestAuth(request, env) {
+  const ip = String(request.headers.get('cf-connecting-ip')
+    || (request.headers.get('x-forwarded-for') || '').split(',')[0]
+    || 'unknown').trim().slice(0, 80);
+  await enforceRateLimit(env, 'guest-auth:' + ip, 'auth', 30, 60000);
+  const body = await readJson(request);
+  const handle = cleanGuestHandle(body.guestId);
+  const secret = String(body.secret || '');
+  if (!handle) return json({ error: 'invalid_guest_id' }, 400);
+  if (secret.length < 16 || secret.length > 256) return json({ error: 'invalid_guest_secret' }, 400);
+
+  const sub = 'guest:' + await sha256Hex(handle + ':' + secret);
+  const now = nowMs();
+  let user = await env.DB.prepare('SELECT * FROM users WHERE google_sub = ?').bind(sub).first();
+  let created = false;
+  if (!user) {
+    const existingHandle = await env.DB.prepare('SELECT id FROM users WHERE handle = ?').bind(handle).first();
+    if (existingHandle) return json({ error: 'guest_identity_taken' }, 409);
+    const id = crypto.randomUUID();
+    const picture = generatedAvatar(handle);
+    await env.DB.prepare(
+      'INSERT INTO users (id, google_sub, email, name, picture, handle, created_at, last_seen_at) VALUES (?,?,?,?,?,?,?,?)'
+    ).bind(id, sub, null, handle, picture, handle, now, now).run();
+    user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
+    created = true;
+  } else {
+    await env.DB.prepare('UPDATE users SET last_seen_at = ? WHERE id = ?').bind(now, user.id).run();
+  }
+
+  const token = await createSession(env, user.id, request);
+  return json({ token, user: publicUser(user), isNew: created });
 }
 
 async function handleMe(request, env) {
@@ -536,7 +613,7 @@ async function handleView(request, env, postId) {
 
 async function handleReplies(request, env, url, postId) {
   if (request.method === 'GET') {
-    const post = await env.DB.prepare('SELECT id FROM posts WHERE id = ? AND status = ?').bind(postId, 'approved').first();
+    const post = await env.DB.prepare("SELECT id FROM posts WHERE id = ? AND status = 'approved' AND deleted_at IS NULL").bind(postId).first();
     if (!post) return json({ replies: [] });
     const rows = await env.DB.prepare(
       `SELECT r.id, r.text, r.created_at, u.id AS author_id, u.handle AS author, u.name AS author_name
@@ -566,12 +643,14 @@ async function handleReplies(request, env, url, postId) {
   const now = nowMs();
   await env.DB.prepare('INSERT INTO replies (id, post_id, user_id, client_id, text, created_at, status, approval_mode) VALUES (?,?,?,?,?,?,?,?)')
     .bind(id, postId, me.id, clientId, text, now, 'under_review', null).run();
-  return json({ id, createdAt: now, status: 'under_review' });
+  return json({ id, createdAt: now, status: 'under_review', approvalMode: null, reviewStage: 'harmful_content' });
 }
 
 async function handleLike(request, env, postId) {
   const me = await currentUser(request, env);
   if (!me) return json({ error: 'unauthorized' }, 401);
+  const target = await env.DB.prepare("SELECT id FROM posts WHERE id = ? AND status = 'approved' AND deleted_at IS NULL").bind(postId).first();
+  if (!target) return json({ error: 'not_found' }, 404);
   if (request.method === 'DELETE') {
     await env.DB.prepare('DELETE FROM likes WHERE post_id = ? AND user_id = ?').bind(postId, me.id).run();
   } else {
@@ -766,13 +845,14 @@ async function handleSync(request, env) {
     if (!postRef || !text) continue;
     // Accept either a local client id, a server id, or the client's "srv_<id>"
     // mirror of a post that lives on the server (other people's posts).
+    // Replies can only attach to approved, visible posts.
     const candidates = [postRef];
     if (postRef.startsWith('srv_')) candidates.push(postRef.slice(4));
     let post = null;
     for (const ref of candidates) {
-      post = await env.DB.prepare('SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL').bind(ref).first();
+      post = await env.DB.prepare("SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL AND status = 'approved'").bind(ref).first();
       if (post) break;
-      post = await env.DB.prepare('SELECT id FROM posts WHERE client_id = ?').bind(ref).first();
+      post = await env.DB.prepare("SELECT id FROM posts WHERE user_id = ? AND client_id = ? AND deleted_at IS NULL AND status = 'approved'").bind(me.id, ref).first();
       if (post) break;
     }
     if (!post) continue;
@@ -794,9 +874,9 @@ async function handleSync(request, env) {
     const refs = rawRef.startsWith('srv_') ? [rawRef, rawRef.slice(4)] : [rawRef];
     let post = null;
     for (const ref of refs) {
-      post = await env.DB.prepare('SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL').bind(ref).first();
+      post = await env.DB.prepare("SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL AND status = 'approved'").bind(ref).first();
       if (post) break;
-      post = await env.DB.prepare('SELECT id FROM posts WHERE client_id = ?').bind(ref).first();
+      post = await env.DB.prepare("SELECT id FROM posts WHERE user_id = ? AND client_id = ? AND deleted_at IS NULL AND status = 'approved'").bind(me.id, ref).first();
       if (post) break;
     }
     if (!post) continue;
@@ -832,11 +912,45 @@ async function handleSync(request, env) {
   const posts = await feedPosts(env, { limit: 50 });
   const follows = await env.DB.prepare('SELECT creator_id FROM follows WHERE follower_id = ?').bind(me.id).all();
   const fresh = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).first();
+
+  // Return the caller's own content (including pending/rejected items) so the
+  // client can reconcile local post/reply review state after syncing.
+  const myPostRows = await env.DB.prepare(
+    `SELECT id, client_id, category, title, created_at, status, approval_mode
+       FROM posts
+      WHERE user_id = ? AND deleted_at IS NULL
+      ORDER BY created_at DESC LIMIT 200`
+  ).bind(me.id).all();
+  const myReplyRows = await env.DB.prepare(
+    `SELECT r.id, r.client_id, r.post_id, r.text, r.created_at, r.status, r.approval_mode,
+            p.client_id AS post_client_id
+       FROM replies r JOIN posts p ON p.id = r.post_id
+      WHERE r.user_id = ? AND p.deleted_at IS NULL
+      ORDER BY r.created_at DESC LIMIT 300`
+  ).bind(me.id).all();
+
   return json({
     user: publicUser(fresh),
     accepted: results,
     posts,
     followingIds: (follows.results || []).map(r => r.creator_id),
+    mine: {
+      posts: (myPostRows.results || []).map(p => {
+        const mode = p.approval_mode || null;
+        return {
+          id: p.id, clientId: p.client_id || null, category: p.category, title: p.title,
+          createdAt: p.created_at, status: p.status, approvalMode: mode, reviewStage: reviewStageOf(mode)
+        };
+      }),
+      replies: (myReplyRows.results || []).map(r => {
+        const mode = r.approval_mode || null;
+        return {
+          id: r.id, clientId: r.client_id || null, postId: r.post_id,
+          postClientId: r.post_client_id || null, text: r.text, createdAt: r.created_at,
+          status: r.status, approvalMode: mode, reviewStage: reviewStageOf(mode)
+        };
+      })
+    },
     serverTime: now
   });
 }
@@ -864,6 +978,7 @@ export default {
       }
 
       if (path === '/v1/auth/google' && method === 'POST') return send(await handleGoogleAuth(request, env));
+      if (path === '/v1/auth/guest' && method === 'POST') return send(await handleGuestAuth(request, env));
 
       if (path === '/v1/auth/logout' && method === 'POST') {
         const header = request.headers.get('authorization') || '';

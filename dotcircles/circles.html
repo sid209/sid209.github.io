@@ -388,6 +388,16 @@
       background: #161618; color: #fff; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
     .app-message.app-message-error { background: #d93025; }
+    .review-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+      white-space: nowrap; line-height: 1.65;
+    }
+    .review-chip.pending { color: #b45309; background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.34); }
+    .review-chip.rejected { color: #d93025; background: rgba(217, 48, 37, 0.09); border: 1px solid rgba(217, 48, 37, 0.3); }
+    [data-theme="dark"] .review-chip.pending { color: #fbbf24; }
+    [data-theme="dark"] .review-chip.rejected { color: #ff6b61; }
   </style>
 </head>
 <body>
@@ -765,11 +775,23 @@
         '</div>';
     }
 
+    function contentStatusOf(item) {
+      return (item && item.status) || 'approved';
+    }
+    function reviewChipHtml(item) {
+      if (!item || contentStatusOf(item) === 'approved') return '';
+      if (contentStatusOf(item) === 'rejected') {
+        return '<span class="review-chip rejected"><i class="fas fa-ban"></i>Not approved</span>';
+      }
+      return '<span class="review-chip pending"><i class="fas fa-hourglass-half"></i>Under review</span>';
+    }
+
     function renderPostList(postsList, list) {
       postsList.innerHTML = list.map(function (post) {
         return '<article class="post-item">' +
           '<div class="post-meta">' +
             '<span class="post-author">' + escapeHtml(post.author || 'Guest') + '</span>' +
+            reviewChipHtml(post) +
             '<span class="post-date">' + getTimeAgo(post.createdAt) + '</span>' +
           '</div>' +
           '<div class="post-content"><p>' + escapeHtml(post.body || 'No content').replace(/\n/g, '<br>') + '</p></div>' +
@@ -777,36 +799,109 @@
       }).join('');
     }
 
+    function guestHandle() {
+      var h = '';
+      try { h = localStorage.getItem('circles_suggested_username') || ''; } catch (e) {}
+      if (!h) {
+        try { h = localStorage.getItem('dotcircles_identity_name') || ''; } catch (e) {}
+      }
+      return String(h || '').trim();
+    }
+
+    // Author's own local posts from the forum snapshot (guest or unsynced).
+    function localThreadPosts(me) {
+      var out = [];
+      var snap = null;
+      try { snap = JSON.parse(localStorage.getItem('circles_threads_v1') || 'null'); } catch (e) { snap = null; }
+      if (!snap || !snap.threads || typeof snap.threads !== 'object') return out;
+      var lower = String(me || '').toLowerCase();
+      Object.keys(snap.threads).forEach(function (cat) {
+        (snap.threads[cat] || []).forEach(function (t) {
+          if (!t || t._serverContent) return;
+          var mine = t._localUser === true || (lower && String(t.author || '').toLowerCase() === lower);
+          if (!mine) return;
+          out.push({
+            title: t.title || 'Untitled',
+            author: '@' + (t.author || me || 'guest'),
+            body: (t.title || 'Untitled') + (t.body ? ' ' + String(t.body).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : ''),
+            createdAt: t.createdAt,
+            status: t.status || 'approved',
+            approvalMode: t.approvalMode || null,
+            reviewStage: t.reviewStage || null
+          });
+        });
+      });
+      return out;
+    }
+
     function loadPosts() {
       var postsList = document.getElementById('posts-list');
       if (isSignedIn()) {
-        apiRequest('/v1/feed?limit=50&author=' + encodeURIComponent(account.user && account.user.handle ? account.user.handle : ''))
-          .then(function (feed) {
-            var mine = (feed && Array.isArray(feed.posts) ? feed.posts : []).map(function (p) {
-              return { author: '@' + ((p.author && p.author.handle) || ''), body: p.title + (p.body ? ' — ' + p.body : ''), createdAt: p.createdAt };
+        var handle = (account.user && account.user.handle) || '';
+        Promise.all([
+          apiRequest('/v1/feed?limit=50&author=' + encodeURIComponent(handle)).catch(function () { return null; }),
+          // Two-stage review: /v1/sync `mine` also returns this account's
+          // pending and rejected posts so the author can see their status.
+          apiRequest('/v1/sync', { method: 'POST', body: { posts: [], replies: [], likes: [], follows: [], activity: [] } }).catch(function () { return null; })
+        ]).then(function (results) {
+          var feed = results[0] || {};
+          var synced = results[1] || {};
+          var byKey = {};
+          var mine = [];
+          function add(p) {
+            if (!p) return;
+            var titleKey = 't|' + (p.title || '') + '|' + (p.createdAt || 0);
+            var idKey = p.id ? ('id|' + p.id) : '';
+            if (byKey[titleKey] || (idKey && byKey[idKey])) return;
+            byKey[titleKey] = true;
+            if (idKey) byKey[idKey] = true;
+            mine.push(p);
+          }
+          (synced.mine && Array.isArray(synced.mine.posts) ? synced.mine.posts : []).forEach(function (p) {
+            add({
+              id: p.id, title: p.title || 'Untitled', author: '@' + (handle || 'you'),
+              body: (p.title || 'Untitled') + (p.body ? ' \u2014 ' + p.body : ''),
+              createdAt: p.createdAt, status: p.status || 'approved',
+              approvalMode: p.approvalMode || null, reviewStage: p.reviewStage || null
             });
-            // Also include local pending posts that haven't been synced to the backend yet
-            try {
-              var localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
-              if (Array.isArray(localPosts)) {
-                localPosts.forEach(function (p) {
-                  var already = mine.some(function (mp) { return mp.author === ('@' + (p.author || '').replace('.circles', '')); });
-                  if (!already && (p.status || 'approved') !== 'approved') {
-                    mine.push({ author: '@' + (p.author || 'guest'), body: p.title + (p.body ? ' — ' + p.body : ''), createdAt: p.createdAt });
-                  }
-                });
-              }
-            } catch (e) {}
-            if (!mine.length) { renderEmptyState(); return; }
-            renderPostList(postsList, mine);
-          })
-          .catch(function () { renderEmptyState(); });
+          });
+          (Array.isArray(feed.posts) ? feed.posts : []).forEach(function (p) {
+            add({
+              id: p.id, title: p.title || 'Untitled', author: '@' + ((p.author && p.author.handle) || handle || 'you'),
+              body: (p.title || 'Untitled') + (p.body ? ' \u2014 ' + p.body : ''),
+              createdAt: p.createdAt, status: 'approved'
+            });
+          });
+          // Local posts that have not reached the server yet.
+          localThreadPosts(handle).forEach(function (p) {
+            if (p.status !== 'approved') add(p);
+          });
+          mine.sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+          if (!mine.length) { renderEmptyState(); return; }
+          renderPostList(postsList, mine);
+        }).catch(function () { renderEmptyState(); });
         return;
       }
-      var localPosts = [];
-      try { localPosts = JSON.parse(localStorage.getItem('my_local_posts') || '[]'); } catch (e) { localPosts = []; }
-      if (!Array.isArray(localPosts) || localPosts.length === 0) { renderEmptyState(); return; }
-      renderPostList(postsList, localPosts);
+      // Guest: show this device's own posts (under review / not approved / approved).
+      var list = localThreadPosts(guestHandle());
+      try {
+        var legacy = JSON.parse(localStorage.getItem('my_local_posts') || '[]');
+        if (Array.isArray(legacy)) {
+          legacy.forEach(function (p) {
+            if (!p) return;
+            list.push({
+              title: p.title || 'Untitled',
+              author: p.author || 'Guest',
+              body: (p.title || 'Untitled') + (p.body ? ' \u2014 ' + p.body : ''),
+              createdAt: p.createdAt,
+              status: p.status || 'approved'
+            });
+          });
+        }
+      } catch (e) {}
+      list.sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+      if (list.length === 0) { renderEmptyState(); return; }
+      renderPostList(postsList, list);
     }
 
     // Hamburger menu (left drawer) toggle
