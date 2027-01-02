@@ -462,7 +462,7 @@
 
       <label for="linkOutput"><i class="fas fa-link" style="margin-right:6px; color:var(--accent);"></i>Your affiliate link</label>
       <div class="link-box">
-        <input type="text" id="linkOutput" readonly onclick="this.select()">
+        <input type="text" id="linkOutput" readonly title="Click to open offer link">
         <button class="copy-btn" id="copyBtn">
           <i class="fas fa-copy"></i> <span id="copyBtnText">Copy</span>
         </button>
@@ -844,13 +844,15 @@
     return Math.abs(h);
   }
   function buildLink(offer, subId) {
-    const base    = NETWORK_DOMAINS[offer.network] || "https://go.affvault.io";
     const offerId = hashCode(offer.name).toString(36).toUpperCase().slice(0, 8);
     const params  = new URLSearchParams({
       oid: offerId, net: offer.network, type: offer.type,
       traffic: offer.traffic, aff: "YOUR_PUB_ID", sub: subId || "sub1"
     });
-    return `${base}/c?${params.toString()}`;
+    // Every offer link resolves to the restricted page — this page cannot be viewed by members.
+    const restrictedUrl = new URL("member-restricted.html", window.location.href);
+    restrictedUrl.search = params.toString();
+    return restrictedUrl.href;
   }
 
   /* ---------- State ---------- */
@@ -1140,6 +1142,10 @@
   subIdInput.addEventListener("input", updateLink);
   copyBtn.addEventListener("click", copyLink);
   linkOutput.addEventListener("focus", () => linkOutput.select());
+  linkOutput.addEventListener("click", () => {
+    // Clicking an offer link opens the restricted page — the page cannot be viewed by members.
+    if (linkOutput.value) window.location.href = linkOutput.value;
+  });
 
   /* ============================================================
      DASHBOARD LIVE SIMULATION

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>This page cannot be viewed by members · OfferVault</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --bg:#0b101a; --surface:#151e2e; --surface-elevated:#1b253a;
+      --border:#1e2a40; --border-strong:#263040;
+      --text:#eef2f8; --text-heading:#cedcf5; --text-muted:#8699bb; --text-dim:#6f88b2; --text-faint:#5f75a0;
+      --accent:#4f9aff; --red:#f25e7a; --green:#2ee6a0;
+      --icon-bg:#1c2538; --badge-bg:#1f2a3f; --badge-border:#2f3b55;
+      --amber:#f5b86e;
+    }
+    body.light {
+      --bg:#f1f5fa; --surface:#ffffff; --surface-elevated:#eef3f9;
+      --border:#e4eaf2; --border-strong:#d8e1ec;
+      --text:#16202e; --text-heading:#1e293b; --text-muted:#64748b; --text-dim:#7b8aa0; --text-faint:#94a3b8;
+      --accent:#2563eb; --red:#dc2626; --green:#16a34a;
+      --icon-bg:#eef3f9; --badge-bg:#eef3f9; --badge-border:#d8e1ec;
+      --amber:#d97706;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
+    body {
+      min-height:100vh; background:var(--bg); color:var(--text);
+      display:flex; align-items:center; justify-content:center; padding:24px;
+      transition:background-color .25s ease, color .25s ease;
+    }
+    .restricted-card {
+      background:var(--surface); border:1px solid var(--border-strong);
+      border-radius:28px; padding:46px 38px 36px; max-width:560px; width:100%;
+      text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35);
+      animation:cardIn .3s ease;
+    }
+    @keyframes cardIn { 0%{opacity:0; transform:translateY(10px);} 100%{opacity:1; transform:translateY(0);} }
+    .restricted-icon {
+      width:86px; height:86px; margin:0 auto 22px; border-radius:26px;
+      background:var(--icon-bg); border:1px solid var(--badge-border);
+      display:flex; align-items:center; justify-content:center;
+      font-size:36px; color:var(--red); box-shadow:0 0 0 6px rgba(242,94,122,.08);
+    }
+    .restricted-badge {
+      display:inline-flex; align-items:center; gap:8px; padding:6px 16px; border-radius:40px;
+      font-size:11px; font-weight:700; letter-spacing:.8px; text-transform:uppercase;
+      color:var(--red); background:var(--badge-bg); border:1px solid var(--badge-border);
+      margin-bottom:18px;
+    }
+    .restricted-card h1 {
+      font-size:25px; font-weight:600; color:var(--text-heading);
+      line-height:1.35; letter-spacing:-.3px; margin-bottom:12px;
+    }
+    .restricted-card p { color:var(--text-muted); font-size:14.5px; line-height:1.65; }
+    .offer-ref {
+      display:none; margin:22px 0 4px; padding:13px 18px; border-radius:14px;
+      background:var(--surface-elevated); border:1px solid var(--border);
+      font-size:12.5px; color:var(--text-dim);
+    }
+    .offer-ref code { color:var(--accent); font-family:'SF Mono',Menlo,Consolas,monospace; font-size:12.5px; }
+    .back-btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      margin-top:26px; background:linear-gradient(135deg,#3f7eff,#4f9aff); color:#fff;
+      text-decoration:none; padding:12px 24px; border-radius:12px; font-weight:600;
+      font-size:14px; transition:.18s;
+    }
+    .back-btn:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(79,154,255,.4); }
+    .restricted-foot { margin-top:22px; color:var(--text-faint); font-size:12.5px; }
+    .restricted-foot i { color:var(--accent); margin-right:6px; }
+  </style>
+</head>
+<body>
+<script>
+  try { if (localStorage.getItem('cpa-theme') === 'light') document.body.classList.add('light'); } catch(e) {}
+</script>
+<main class="restricted-card" role="alert">
+  <div class="restricted-icon"><i class="fas fa-lock"></i></div>
+  <div class="restricted-badge"><i class="fas fa-ban"></i> Access restricted</div>
+  <h1>This page cannot be viewed by members</h1>
+  <p>The offer link you followed is restricted. Offer pages cannot be viewed by members, so this link has been blocked.</p>
+  <div class="offer-ref" id="offerRef"></div>
+  <a class="back-btn" href="DEEP_OFFERS_NETWORK.html"><i class="fas fa-arrow-left"></i> Back to OfferVault</a>
+  <div class="restricted-foot"><i class="fas fa-shield-alt"></i> OfferVault · Deep Offers Network</div>
+</main>
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var oid = params.get("oid");
+    var net = params.get("net");
+    var ref = document.getElementById("offerRef");
+    if (!oid && !net) return;
+    function addPart(label, value) {
+      if (!value) return;
+      if (ref.childNodes.length) ref.appendChild(document.createTextNode("  ·  "));
+      ref.appendChild(document.createTextNode(label + " "));
+      var code = document.createElement("code");
+      code.textContent = value;
+      ref.appendChild(code);
+    }
+    addPart("Offer ID", oid);
+    addPart("Network", net);
+    ref.style.display = "block";
+  })();
+</script>
+</body>
+</html>
