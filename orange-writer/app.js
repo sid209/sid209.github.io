@@ -16,7 +16,10 @@ function relTime(ts){const d=Date.now()-ts;const m=Math.floor(d/60000);if(m<1)re
 function richText(t){let s=esc(t==null?"":t);s=s.replace(/(https?:\/\/[^\s<]+)/g,function(m){let trail="";while(/[.,;:!?)]$/.test(m)){trail=m.slice(-1)+trail;m=m.slice(0,-1);}return '<a href="'+m+'" target="_blank" rel="noopener noreferrer">'+m+"</a>"+trail;});return s.replace(/\n/g,"<br>");}
 function addLinkAtCursor(ta){const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??ta.value.length;const before=ta.value.slice(0,s);const sep=(s>0&&!/\s$/.test(before))?" ":"";ta.value=before+sep+"https://"+ta.value.slice(e);const p=s+sep.length+"https://".length;ta.focus();ta.setSelectionRange(p,p);}
 /* ---------- author ---------- */
-function currentAuthor(){return "You";}
+let authorName="";
+function currentAuthor(){return authorName||"You";}
+function loadAuthorName(){try{authorName=localStorage.getItem("ow_name")||"";}catch(e){authorName="";}}
+function saveAuthorName(){try{if(authorName)localStorage.setItem("ow_name",authorName);else localStorage.removeItem("ow_name");}catch(e){}}
 function dataLoad(){try{articles=JSON.parse(localStorage.getItem("ow_articles")||"[]");}catch(e){}try{threads=JSON.parse(localStorage.getItem("ow_threads")||"[]");}catch(e){}try{commentsStore=JSON.parse(localStorage.getItem("ow_comments")||"{}");}catch(e){}}
 function dataSave(){localStorage.setItem("ow_articles",JSON.stringify(articles));localStorage.setItem("ow_threads",JSON.stringify(threads));localStorage.setItem("ow_comments",JSON.stringify(commentsStore));}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
@@ -141,7 +144,7 @@ function renderProfile(){
   const u=currentAuthor();
   const mine=articles.filter(a=>a.author===u);
   let body=`
-  <div class="profile-head"><div class="profile-avatar" style="background:${colorOf(u)}">${esc(initials(u))}</div><h2>${esc(u)}</h2><p>${esc(u==="You"?"Guest user":"@"+u.toLowerCase())}</p></div>
+  <div class="profile-head"><div class="profile-avatar" style="background:${colorOf(u)}">${esc(initials(u))}</div><h2>${esc(u)}</h2><p>${esc(u==="You"?"Guest user":"@"+u.toLowerCase())}</p><button class="profile-edit" data-open-name><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4.2L19 9.2a2.3 2.3 0 0 0-3.2-3.2L5 16.8V20z"/><path d="M14.6 7.4l3 3"/></svg>Edit username</button></div>
   <div class="profile-stats"><div class="pstat"><b>${mine.length}</b><span>Stories</span></div><div class="pstat"><b>${compact(totals().views)}</b><span>Views</span></div><div class="pstat"><b>${money(totals().earnings)}</b><span>Earned</span></div></div>
   <div class="panel"><div class="panel-label">Your stories</div>`;
   if(mine.length){
@@ -208,6 +211,45 @@ function submitWrite(){const title=document.getElementById("wTitle").value.trim(
 function openThreadSheet(){document.getElementById("tTitle").value="";document.getElementById("tBody").value="";selectedCategory="Writing";renderCategoryPills();openSheet("threadSheet");}
 function renderCategoryPills(){const el=document.getElementById("tCats");el.innerHTML=CATEGORIES.map(function(c){return `<button class="chip${c===selectedCategory?" active":""}" data-cat="${c}">${c}</button>`;}).join("");}
 function submitThread(){const title=document.getElementById("tTitle").value.trim();if(!title){toast("Add a title");return;}const body=document.getElementById("tBody").value.trim();threads.unshift({id:Date.now(),title,body:body||"No text yet",category:selectedCategory,author:currentAuthor(),createdAt:Date.now(),views:0,replies:[]});dataSave();closeSheet("threadSheet");currentThreadId=threads[0].id;setView("thread");renderThreadView();toast("Conversation started");}
+/* ---------- edit username ---------- */
+function openNameSheet(){
+  document.getElementById("nInput").value=authorName;
+  document.getElementById("nHint").textContent="3–20 characters — letters, numbers or underscores.";
+  document.getElementById("nHint").classList.remove("bad");
+  openSheet("nameSheet");
+  setTimeout(function(){document.getElementById("nInput").focus();},320);
+}
+function submitName(){
+  const inp=document.getElementById("nInput");
+  const hint=document.getElementById("nHint");
+  const name=inp.value.trim();
+  if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){
+    hint.textContent="Use 3–20 letters, numbers or underscores (no spaces).";
+    hint.classList.add("bad");
+    inp.focus();
+    return;
+  }
+  const old=currentAuthor();
+  if(name===old){closeSheet("nameSheet");toast("That is already your username");return;}
+  authorName=name;
+  saveAuthorName();
+  // rename everything the writer already published
+  let changed=0;
+  articles.forEach(function(a){if(a.author===old){a.author=name;changed++;}});
+  threads.forEach(function(t){
+    if(t.author===old){t.author=name;changed++;}
+    (t.replies||[]).forEach(function(r){if(r.author===old){r.author=name;changed++;}});
+  });
+  Object.keys(commentsStore).forEach(function(k){
+    (commentsStore[k]||[]).forEach(function(c){if(c.author===old){c.author=name;changed++;}});
+  });
+  dataSave();
+  closeSheet("nameSheet");
+  renderAll();
+  if(document.body.classList.contains("view-article"))renderArticleView();
+  toast("Username changed to "+name);
+}
+
 /* ---------- read a story (writer view) ---------- */
 let currentArticleId=null;
 function openArticle(id){
@@ -372,7 +414,7 @@ document.getElementById("searchBtn").addEventListener("click",openSearch);
 document.getElementById("searchCloseBtn").addEventListener("click",closeSearch);
 document.getElementById("searchInput").addEventListener("input",function(){renderSearch(this.value);});
 /* backdrops */
-["writeBackdrop","commentBackdrop","threadBackdrop","shareBackdrop","editBackdrop","deleteBackdrop"].forEach(function(id){
+["writeBackdrop","commentBackdrop","threadBackdrop","shareBackdrop","editBackdrop","deleteBackdrop","nameBackdrop"].forEach(function(id){
   document.getElementById(id).addEventListener("click",function(){closeSheet(id.replace("Backdrop","Sheet"));});
 });
 /* share sheet actions */
@@ -412,6 +454,7 @@ document.addEventListener("click",function(e){
   }
   const editBtn=t.closest("[data-edit]");if(editBtn){openEditSheet(Number(editBtn.dataset.edit));return;}
   const delBtn=t.closest("[data-delete]");if(delBtn){openDeleteSheet(Number(delBtn.dataset.delete));return;}
+  const nameBtn=t.closest("[data-open-name]");if(nameBtn){openNameSheet();return;}
   const share=t.closest("[data-share]");if(share){
     const a=articles.find(x=>x.id===Number(share.dataset.share));
     if(a){a.shares++;dataSave();renderFeed();if(document.body.classList.contains("view-profile"))renderProfile();openShareSheet(a);}
@@ -438,6 +481,8 @@ document.addEventListener("click",function(e){
   if(t.id==="editSave"){submitEdit();return;}
   if(t.id==="deleteClose"||t.id==="deleteCancel"){closeSheet("deleteSheet");return;}
   if(t.id==="deleteConfirm"){confirmDelete();return;}
+  if(t.id==="nameClose"){closeSheet("nameSheet");return;}
+  if(t.id==="nameSave"){submitName();return;}
   if(t.id==="avatarBtn"){setView("profile");return;}
 });
 /* insert link */
@@ -452,6 +497,7 @@ function renderAll(){renderFeed();renderForumList();renderThreadView();renderWal
   const params=new URLSearchParams(location.search);
   const shared=params.get("story")||(location.hash.indexOf("#story=")===0?location.hash.slice(7):"");
   if(shared){renderReader(shared);return;}
+  loadAuthorName();
   dataLoad();
   document.body.classList.add("authed");
   setView("home");
