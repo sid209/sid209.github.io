@@ -733,6 +733,91 @@ button.stat:focus-visible{outline-offset:-2px;}
 .toast.show{transform:translate(-50%,0);opacity:1;}
 
 /* ==========================================================
+   READER VIEW (shared story, no app shell)
+   ========================================================== */
+.reader-view{display:none;}
+body.reader-mode .reader-view{display:block;min-height:100vh;background:var(--surface);}
+body.reader-mode .app-shell{display:none;}
+body.reader-mode .auth-screen{display:none;}
+
+.reader-bar{
+  max-width:var(--shell);margin:0 auto;padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-bottom:1px solid var(--line);
+  background:rgba(251,248,246,.86);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.reader-bar .logo-text{font-family:var(--serif);font-size:17px;font-weight:700;}
+.reader-bar .logo-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+.reader-home{
+  font-size:12.5px;font-weight:650;color:var(--orange-deep);
+  padding:7px 14px;border-radius:var(--r-pill);
+  background:var(--orange-soft);border:1px solid var(--orange-line);
+  text-decoration:none;transition:.16s var(--ease);white-space:nowrap;
+}
+.reader-home:hover{background:#FFE7D6;}
+
+.reader-article{max-width:660px;margin:0 auto;padding:34px 22px 72px;}
+.reader-kicker{
+  display:flex;align-items:center;gap:9px;margin-bottom:18px;
+  font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted-2);
+}
+.reader-kicker::before{content:"";width:16px;height:2px;background:var(--orange);border-radius:2px;display:block;}
+.reader-title{
+  font-family:var(--serif);font-size:37px;font-weight:700;line-height:1.16;
+  letter-spacing:-.03em;margin-bottom:14px;color:var(--ink);
+}
+.reader-sub{
+  font-size:16px;line-height:1.5;color:var(--muted);
+  margin-bottom:22px;max-width:48ch;
+}
+.reader-byline{display:flex;align-items:center;gap:10px;margin-bottom:26px;}
+.reader-byline .avatar{
+  width:34px;height:34px;border-radius:var(--r-pill);flex:0 0 auto;
+  display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;
+}
+.reader-byline .bname{font-size:13px;font-weight:700;color:var(--ink-2);}
+.reader-byline .bmeta{font-size:12.5px;color:var(--muted-2);}
+.reader-byline .bmeta::before{content:"·";margin-right:7px;color:var(--line);}
+.reader-body{
+  font-family:var(--serif);font-size:18px;line-height:1.72;color:var(--ink-2);
+  padding-top:22px;border-top:1px solid var(--line);
+}
+.reader-body a{
+  color:var(--orange-deep);text-decoration:underline;
+  text-decoration-color:rgba(255,107,0,.4);word-break:break-word;
+}
+.reader-foot{
+  margin-top:42px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+}
+.reader-foot p{font-size:12.5px;color:var(--muted-2);}
+.reader-foot a{
+  font-size:13px;font-weight:650;color:var(--orange-deep);
+  padding:9px 16px;border-radius:var(--r-pill);
+  background:var(--orange-soft);border:1px solid var(--orange-line);
+  text-decoration:none;
+}
+.reader-missing{text-align:center;padding:70px 20px;}
+.reader-missing h2{font-family:var(--serif);font-size:24px;font-weight:700;margin-bottom:8px;}
+.reader-missing p{font-size:13.5px;color:var(--muted);}
+
+/* share sheet */
+.share-note{font-size:13px;line-height:1.55;color:var(--muted);margin-bottom:14px;max-width:42ch;}
+.share-link{
+  border-radius:var(--r-md);border:1px solid var(--line);
+  background:var(--surface);padding:10px 12px;
+}
+.share-link textarea{
+  display:block;width:100%;resize:none;border:none;background:none;outline:none;
+  font-family:var(--sans);font-size:12.5px;line-height:1.5;color:var(--ink-2);
+  word-break:break-all;overflow:auto;
+}
+.share-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.share-actions .btn{flex:1;padding:12px;font-size:13px;}
+
+/* ==========================================================
    DESKTOP
    ========================================================== */
 @media (min-width:900px){
@@ -750,6 +835,8 @@ button.stat:focus-visible{outline-offset:-2px;}
   .td-title{font-size:29px;}
   .toast{bottom:104px;}
   .auth-card{max-width:420px;padding:38px 32px 30px;}
+  .reader-title{font-size:44px;}
+  .reader-article{padding:46px 24px 84px;}
 }
 @media (max-width:430px){
   .card-title{font-size:19px;}

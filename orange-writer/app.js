@@ -193,6 +193,52 @@ function submitWrite(){const title=document.getElementById("wTitle").value.trim(
 function openThreadSheet(){document.getElementById("tTitle").value="";document.getElementById("tBody").value="";selectedCategory="Writing";renderCategoryPills();openSheet("threadSheet");}
 function renderCategoryPills(){const el=document.getElementById("tCats");el.innerHTML=CATEGORIES.map(function(c){return `<button class="chip${c===selectedCategory?" active":""}" data-cat="${c}">${c}</button>`;}).join("");}
 function submitThread(){const title=document.getElementById("tTitle").value.trim();if(!title){toast("Add a title");return;}const body=document.getElementById("tBody").value.trim();threads.unshift({id:Date.now(),title,body:body||"No text yet",category:selectedCategory,author:currentAuthor(),createdAt:Date.now(),views:0,replies:[]});dataSave();closeSheet("threadSheet");currentThreadId=threads[0].id;setView("thread");renderThreadView();toast("Conversation started");}
+/* ---------- sharing ---------- */
+function b64urlEncode(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin="";
+  for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(s){
+  let t=String(s).replace(/-/g,"+").replace(/_/g,"/");
+  while(t.length%4)t+="=";
+  const bin=atob(t);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function readerLink(a){
+  const payload={v:1,t:a.title,s:a.sub||"",b:a.body||"",au:a.author||"You",c:a.createdAt||Date.now(),m:a.minutes||0};
+  return location.origin+location.pathname+"?story="+b64urlEncode(JSON.stringify(payload));
+}
+let shareTarget="";
+function openShareSheet(a){
+  shareTarget=readerLink(a);
+  document.getElementById("shareLink").value=shareTarget;
+  openSheet("shareSheet");
+}
+function renderReader(raw){
+  document.body.classList.add("reader-mode");
+  const el=document.getElementById("readerArticle");
+  let st=null;
+  try{st=JSON.parse(b64urlDecode(raw));}catch(e){}
+  if(!st||!st.t){
+    el.innerHTML='<div class="reader-missing"><h2>Story not found</h2><p>This link looks incomplete. Ask the writer to send it again.</p></div>';
+    return;
+  }
+  document.title=st.t+" — Orange Writer";
+  const words=String(st.b||st.s||"").trim().split(/\s+/).filter(Boolean).length;
+  const mins=Math.max(1,Math.round(words/200));
+  el.innerHTML='<div class="reader-kicker">Shared story</div>'
+    +'<h1 class="reader-title">'+esc(st.t)+'</h1>'
+    +(st.s?'<p class="reader-sub">'+esc(st.s)+'</p>':'')
+    +'<div class="reader-byline"><span class="avatar" style="background:'+colorOf(st.au)+'">'+esc(initials(st.au))+'</span>'
+    +'<span class="bname">'+esc(st.au)+'</span><span class="bmeta">'+esc(relTime(st.c))+'</span><span class="bmeta">'+mins+' min read</span></div>'
+    +'<div class="reader-body">'+richText(st.b||st.s||"")+'</div>'
+    +'<div class="reader-foot"><p>Shared from Orange Writer</p><a href="./">Read more stories →</a></div>';
+}
+
 /* search */
 function renderSearch(q){
   const query=q.trim().toLowerCase();
@@ -218,8 +264,34 @@ document.getElementById("searchBtn").addEventListener("click",openSearch);
 document.getElementById("searchCloseBtn").addEventListener("click",closeSearch);
 document.getElementById("searchInput").addEventListener("input",function(){renderSearch(this.value);});
 /* backdrops */
-["writeBackdrop","commentBackdrop","threadBackdrop"].forEach(function(id){
+["writeBackdrop","commentBackdrop","threadBackdrop","shareBackdrop"].forEach(function(id){
   document.getElementById(id).addEventListener("click",function(){closeSheet(id.replace("Backdrop","Sheet"));});
+});
+/* share sheet actions */
+document.getElementById("shareClose").addEventListener("click",function(){closeSheet("shareSheet");});
+function copyText(text){
+  try{
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.setAttribute("readonly","");
+    ta.style.position="fixed";ta.style.top="-1000px";ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.select();ta.setSelectionRange(0,text.length);
+    const ok=document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){return false;}
+}
+document.getElementById("shareCopy").addEventListener("click",function(){
+  const link=shareTarget;
+  const el=document.getElementById("shareLink");
+  if(!link){toast("No link yet");return;}
+  const ok=copyText(link);
+  if(ok){toast("Link copied — readers see only this story");return;}
+  el.focus();el.select();
+  toast("Link selected — press Copy or use your copy shortcut");
+});
+document.getElementById("shareOpen").addEventListener("click",function(){
+  if(shareTarget)window.open(shareTarget,"_blank","noopener");
 });
 /* main delegated click */
 document.addEventListener("click",function(e){
@@ -232,7 +304,7 @@ document.addEventListener("click",function(e){
   }
   const share=t.closest("[data-share]");if(share){
     const a=articles.find(x=>x.id===Number(share.dataset.share));
-    if(a){a.shares++;dataSave();renderFeed();toast("Share counted (+$0.15)");}
+    if(a){a.shares++;dataSave();renderFeed();openShareSheet(a);}
     return;
   }
   const cmt=t.closest("[data-comment]");if(cmt){openComments(Number(cmt.dataset.comment));return;}
@@ -262,6 +334,9 @@ function renderAll(){renderFeed();renderForumList();renderThreadView();renderWal
 
 /* boot */
 (function boot(){
+  const params=new URLSearchParams(location.search);
+  const shared=params.get("story")||(location.hash.indexOf("#story=")===0?location.hash.slice(7):"");
+  if(shared){renderReader(shared);return;}
   dataLoad();
   document.body.classList.add("authed");
   setView("home");

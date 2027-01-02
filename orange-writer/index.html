@@ -7,6 +7,15 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- READER VIEW (shared story only, no writer console) -->
+<div class="reader-view" id="readerView">
+  <div class="reader-bar">
+    <div class="logo"><span class="logo-mark">O</span><span class="logo-text">Orange Writer</span></div>
+    <a class="reader-home" id="readerHome" href="./">Open Orange Writer</a>
+  </div>
+  <article class="reader-article" id="readerArticle"></article>
+</div>
+
 <!-- APP SHELL -->
 <div id="appShell" class="app-shell">
   <header class="app-header">
@@ -85,6 +94,19 @@
     <div class="category-pills" id="tCats"></div>
     <textarea class="f-body" id="tBody" placeholder="Share your thoughts…"></textarea>
     <div class="sheet-foot"><button class="btn btn-primary sheet-publish" id="threadPost">Post conversation</button></div>
+  </div>
+
+  <!-- SHARE SHEET -->
+  <div class="sheet-backdrop" id="shareBackdrop"></div>
+  <div class="sheet" id="shareSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>Share this story</h3><button class="sheet-close" id="shareClose">&#215;</button></div>
+    <p class="share-note">Readers open a clean reading page with just this story — not your wallet, profile or forum.</p>
+    <div class="share-link"><textarea id="shareLink" readonly rows="2" spellcheck="false"></textarea></div>
+    <div class="share-actions">
+      <button class="btn btn-outline" id="shareCopy">Copy link</button>
+      <button class="btn btn-primary" id="shareOpen">Preview</button>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
