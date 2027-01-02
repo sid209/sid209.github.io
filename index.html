@@ -325,6 +325,13 @@
     .community-pill .dot { display: none; }
     .community-card p { max-width: 560px; }
     .community-card .btn { margin-top: 24px; }
+    .community-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .community-pill .ow-mark {
+      width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center;
+      background: linear-gradient(145deg, #ff9147, #e0560b); color: #fff;
+      font: 700 12px/1 Georgia, "Times New Roman", serif;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
 
     /* Contact */
     .contact-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
@@ -389,6 +396,7 @@
         <a href="#what-we-do">What We Do</a>
         <a href="#about">About Us</a>
         <a href="#community">Community</a>
+        <a href="/orange-writer/">Orange Writer</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="topbar-actions">
@@ -413,6 +421,7 @@
             <a class="btn btn-primary" href="/dotcircles/">Explore Dot Circles forum
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
             </a>
+            <a class="btn btn-secondary" href="/orange-writer/">Orange Writer</a>
             <a class="btn btn-secondary" href="#contact">Get in touch</a>
           </div>
         </div>
@@ -493,15 +502,27 @@
 
     <section class="section" id="community">
       <div class="container">
-        <div class="community-card">
-          <div class="community-top">
-            <span class="community-pill"><span class="brand-mark" aria-hidden="true"></span> Dot Circles forum</span>
+        <div class="community-grid">
+          <div class="community-card">
+            <div class="community-top">
+              <span class="community-pill"><span class="brand-mark" aria-hidden="true"></span> Dot Circles forum</span>
+            </div>
+            <h2>Community</h2>
+            <p>Visit <a href="/dotcircles/" style="color: var(--accent); font-weight: 700;">Dot Circles forum</a> to explore discussions and community features.</p>
+            <a class="btn btn-primary" href="/dotcircles/">Join the conversation
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
           </div>
-          <h2>Community</h2>
-          <p>Visit <a href="/dotcircles/" style="color: var(--accent); font-weight: 700;">Dot Circles forum</a> to explore discussions and community features.</p>
-          <a class="btn btn-primary" href="/dotcircles/">Join the conversation
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </a>
+          <div class="community-card">
+            <div class="community-top">
+              <span class="community-pill"><span class="ow-mark" aria-hidden="true">O</span> Stories &amp; earnings</span>
+            </div>
+            <h2>Orange Writer</h2>
+            <p>Write stories, share them with readers, talk shop in the forum and earn from every view, like, comment, share and minute read.</p>
+            <a class="btn btn-primary" href="/orange-writer/">Visit Orange Writer
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -529,7 +550,10 @@
   <footer>
     <div class="container footer-inner">
       <p>&copy; 2026 Dreamers and Doers. All rights reserved.</p>
-      <a href="/dotcircles/">Visit Dot Circles forum</a>
+      <div class="footer-links">
+        <a href="/dotcircles/">Visit Dot Circles forum</a>
+        <a href="/orange-writer/">Visit Orange Writer</a>
+      </div>
     </div>
   </footer>
 
