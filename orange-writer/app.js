@@ -46,7 +46,7 @@ function cardHTML(a){
       <div class="byline">
         <span class="avatar" style="background:${colorOf(a.author)}">${esc(initials(a.author))}</span>
         <span class="bname">${esc(a.author)}</span>
-        <span class="bmeta">${esc(relTime(a.createdAt))}</span>
+        <span class="bmeta">${esc(relTime(a.createdAt))}</span>${a.editedAt?'<span class="bmeta">edited '+esc(relTime(a.editedAt))+'</span>':''}
       </div>
       <h2 class="card-title">${esc(a.title)}${a.isNew?'<span class="badge-new">New</span>':''}</h2>
       <p class="card-sub">${esc(a.sub||a.title)}</p>
@@ -153,7 +153,10 @@ function renderProfile(){
     </div>
     <div class="pstory-actions">
       <div class="earn">${money(articleEarnings(a))}</div>
-      <button class="pstory-share" data-share="${a.id}" title="Share this story" aria-label="Share ${esc(a.title)}">
+      <button class="pstory-btn" data-edit="${a.id}" title="Edit story" aria-label="Edit ${esc(a.title)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4.2L19 9.2a2.3 2.3 0 0 0-3.2-3.2L5 16.8V20z"/><path d="M14.6 7.4l3 3"/></svg>
+      </button>
+      <button class="pstory-btn" data-share="${a.id}" title="Share this story" aria-label="Share ${esc(a.title)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4.5"/><path d="M8.3 8.2 12 4.5l3.7 3.7"/><path d="M5.5 13.5v4.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4.5"/></svg>
       </button>
     </div>
@@ -201,6 +204,36 @@ function submitWrite(){const title=document.getElementById("wTitle").value.trim(
 function openThreadSheet(){document.getElementById("tTitle").value="";document.getElementById("tBody").value="";selectedCategory="Writing";renderCategoryPills();openSheet("threadSheet");}
 function renderCategoryPills(){const el=document.getElementById("tCats");el.innerHTML=CATEGORIES.map(function(c){return `<button class="chip${c===selectedCategory?" active":""}" data-cat="${c}">${c}</button>`;}).join("");}
 function submitThread(){const title=document.getElementById("tTitle").value.trim();if(!title){toast("Add a title");return;}const body=document.getElementById("tBody").value.trim();threads.unshift({id:Date.now(),title,body:body||"No text yet",category:selectedCategory,author:currentAuthor(),createdAt:Date.now(),views:0,replies:[]});dataSave();closeSheet("threadSheet");currentThreadId=threads[0].id;setView("thread");renderThreadView();toast("Conversation started");}
+/* ---------- edit story ---------- */
+let editingArticleId=null;
+function openEditSheet(id){
+  const a=articles.find(x=>x.id===id);
+  if(!a)return;
+  editingArticleId=id;
+  document.getElementById("eTitle").value=a.title||"";
+  document.getElementById("eSub").value=a.sub||"";
+  document.getElementById("eBody").value=a.body||"";
+  openSheet("editSheet");
+  setTimeout(function(){document.getElementById("eTitle").focus();},320);
+}
+function submitEdit(){
+  const a=articles.find(x=>x.id===editingArticleId);
+  if(!a)return;
+  const title=document.getElementById("eTitle").value.trim();
+  if(!title){toast("Add a title");return;}
+  const sub=document.getElementById("eSub").value.trim();
+  const body=document.getElementById("eBody").value.trim();
+  a.title=title;
+  a.sub=sub||title;
+  a.body=body;
+  a.editedAt=Date.now();
+  dataSave();
+  closeSheet("editSheet");
+  renderFeed();
+  renderProfile();
+  toast("Story updated");
+}
+
 /* ---------- sharing ---------- */
 function b64urlEncode(str){
   const bytes=new TextEncoder().encode(str);
@@ -217,7 +250,7 @@ function b64urlDecode(s){
   return new TextDecoder().decode(bytes);
 }
 function readerLink(a){
-  const payload={v:1,t:a.title,s:a.sub||"",b:a.body||"",au:a.author||"You",c:a.createdAt||Date.now(),m:a.minutes||0};
+  const payload={v:1,t:a.title,s:a.sub||"",b:a.body||"",au:a.author||"You",c:a.createdAt||Date.now(),m:a.minutes||0,e:a.editedAt||0};
   return location.origin+location.pathname+"?story="+b64urlEncode(JSON.stringify(payload));
 }
 let shareTarget="";
@@ -242,7 +275,7 @@ function renderReader(raw){
     +'<h1 class="reader-title">'+esc(st.t)+'</h1>'
     +(st.s?'<p class="reader-sub">'+esc(st.s)+'</p>':'')
     +'<div class="reader-byline"><span class="avatar" style="background:'+colorOf(st.au)+'">'+esc(initials(st.au))+'</span>'
-    +'<span class="bname">'+esc(st.au)+'</span><span class="bmeta">'+esc(relTime(st.c))+'</span><span class="bmeta">'+mins+' min read</span></div>'
+    +'<span class="bname">'+esc(st.au)+'</span><span class="bmeta">'+esc(relTime(st.c))+'</span>'+(st.e?'<span class="bmeta">edited</span>':'')+'<span class="bmeta">'+mins+' min read</span></div>'
     +'<div class="reader-body">'+richText(st.b||st.s||"")+'</div>'
     +'<div class="reader-foot"><p>Shared from Orange Writer</p><a href="./">Read more stories →</a></div>';
 }
@@ -272,7 +305,7 @@ document.getElementById("searchBtn").addEventListener("click",openSearch);
 document.getElementById("searchCloseBtn").addEventListener("click",closeSearch);
 document.getElementById("searchInput").addEventListener("input",function(){renderSearch(this.value);});
 /* backdrops */
-["writeBackdrop","commentBackdrop","threadBackdrop","shareBackdrop"].forEach(function(id){
+["writeBackdrop","commentBackdrop","threadBackdrop","shareBackdrop","editBackdrop"].forEach(function(id){
   document.getElementById(id).addEventListener("click",function(){closeSheet(id.replace("Backdrop","Sheet"));});
 });
 /* share sheet actions */
@@ -310,6 +343,7 @@ document.addEventListener("click",function(e){
     if(a){if(a.liked){a.likes--;a.liked=false;}else{a.likes++;a.liked=true;}dataSave();renderFeed();}
     return;
   }
+  const editBtn=t.closest("[data-edit]");if(editBtn){openEditSheet(Number(editBtn.dataset.edit));return;}
   const share=t.closest("[data-share]");if(share){
     const a=articles.find(x=>x.id===Number(share.dataset.share));
     if(a){a.shares++;dataSave();renderFeed();if(document.body.classList.contains("view-profile"))renderProfile();openShareSheet(a);}
@@ -330,6 +364,8 @@ document.addEventListener("click",function(e){
   if(t.id==="cPost"){submitComment();return;}
   if(t.id==="threadPost"){submitThread();return;}
   if(t.id==="writePublish"){submitWrite();return;}
+  if(t.id==="editClose"){closeSheet("editSheet");return;}
+  if(t.id==="editSave"){submitEdit();return;}
   
   if(t.id==="avatarBtn"){setView("profile");return;}
 });

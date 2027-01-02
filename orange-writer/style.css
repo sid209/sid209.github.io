@@ -604,21 +604,21 @@ button.stat:focus-visible{outline-offset:-2px;}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch;
 }
 .pstory-m{font-size:11.5px;color:var(--muted-2);margin-top:3px;}
-.pstory-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
-.pstory-share{
+.pstory-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
+.pstory-btn{
   width:34px;height:34px;border-radius:var(--r-pill);
   display:grid;place-items:center;
   background:var(--white);border:1px solid var(--line);color:var(--muted);
   transition:.16s var(--ease);flex:0 0 auto;
 }
-.pstory-share svg{
+.pstory-btn svg{
   width:16px;height:16px;fill:none;stroke:currentColor;
   stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
 }
-.pstory-share:hover{
+.pstory-btn:hover{
   background:var(--orange-soft);border-color:var(--orange-line);color:var(--orange-deep);
 }
-.pstory-share:active{transform:scale(.94);}
+.pstory-btn:active{transform:scale(.94);}
 #profileView .btn-outline{width:100%;margin-top:14px;padding:13px;}
 
 /* ==========================================================

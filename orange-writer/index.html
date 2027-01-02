@@ -96,6 +96,17 @@
     <div class="sheet-foot"><button class="btn btn-primary sheet-publish" id="threadPost">Post conversation</button></div>
   </div>
 
+  <!-- EDIT SHEET -->
+  <div class="sheet-backdrop" id="editBackdrop"></div>
+  <div class="sheet" id="editSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>Edit story</h3><button class="sheet-close" id="editClose">&#215;</button></div>
+    <input class="f-title" id="eTitle" placeholder="Title" maxlength="90">
+    <input class="f-sub" id="eSub" placeholder="Tell readers what it's about" maxlength="140">
+    <textarea class="f-body" id="eBody" placeholder="Tell your story…"></textarea>
+    <div class="sheet-foot"><button class="btn btn-primary sheet-publish" id="editSave">Save changes</button></div>
+  </div>
+
   <!-- SHARE SHEET -->
   <div class="sheet-backdrop" id="shareBackdrop"></div>
   <div class="sheet" id="shareSheet">
