@@ -97,6 +97,7 @@ img{max-width:100%;display:block;}
   transition:.16s var(--ease);
 }
 .icon-btn:hover{background:var(--orange-soft);border-color:var(--orange-line);color:var(--orange-deep);}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
 
 /* ==========================================================
    AUTH SCREEN
@@ -220,18 +221,31 @@ main{max-width:var(--shell);margin:0 auto;padding:0 16px calc(var(--nav-h) + 30p
   border-top:1px solid var(--line);
 }
 .nav-item{
-  flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  padding:8px 4px;border-radius:var(--r-md);
-  font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:6px 4px;border-radius:var(--r-md);
+  font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
   color:var(--muted-2);transition:.18s var(--ease);
 }
+.nav-ico{display:grid;place-items:center;height:20px;}
+.nav-ico svg{
+  width:20px;height:20px;fill:none;stroke:currentColor;
+  stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  transition:stroke-width .18s var(--ease);
+}
+.nav-label{line-height:1;}
+.nav-item:hover{color:var(--ink-2);}
 .nav-item.active{color:var(--orange-deep);background:var(--orange-soft);}
+.nav-item.active .nav-ico svg{stroke-width:2.15;}
 .nav-write{
   flex:0 0 auto;width:52px;height:52px;margin-top:-22px;border-radius:var(--r-pill);
   display:grid;place-items:center;
-  font-size:26px;font-weight:400;line-height:1;color:#fff;
+  color:#fff;
   background:linear-gradient(145deg,var(--orange-2),var(--orange) 55%,var(--orange-deep));
   box-shadow:var(--glow);transition:.18s var(--ease);
+}
+.nav-write svg{
+  width:23px;height:23px;fill:none;stroke:currentColor;
+  stroke-width:2.3;stroke-linecap:round;
 }
 .nav-write:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(255,107,0,.38);}
 .nav-write:active{transform:scale(.94);}
@@ -730,7 +744,8 @@ button.stat:focus-visible{outline-offset:-2px;}
     border:1px solid var(--line);border-radius:var(--r-pill);
     box-shadow:var(--sh-3);
   }
-  .nav-write{margin-top:0;width:46px;height:46px;font-size:23px;}
+  .nav-write{margin-top:0;width:46px;height:46px;}
+  .nav-write svg{width:21px;height:21px;}
   .card-title{font-size:23px;}
   .td-title{font-size:29px;}
   .toast{bottom:104px;}
