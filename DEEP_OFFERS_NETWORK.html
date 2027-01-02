@@ -849,10 +849,8 @@
       oid: offerId, net: offer.network, type: offer.type,
       traffic: offer.traffic, aff: "YOUR_PUB_ID", sub: subId || "sub1"
     });
-    // Every offer link resolves to the restricted page — this page cannot be viewed by members.
-    const restrictedUrl = new URL("member-restricted.html", window.location.href);
-    restrictedUrl.search = params.toString();
-    return restrictedUrl.href;
+    // All offer/affiliate links now use the custom domain.
+    return `https://dreamersanddoersdevs.com/DEEP_OFFERS_NETWORK.html?${params.toString()}`;
   }
 
   /* ---------- State ---------- */
