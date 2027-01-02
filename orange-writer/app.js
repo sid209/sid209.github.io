@@ -147,8 +147,16 @@ function renderProfile(){
     mine.forEach(function(a){
       body+=`
   <div class="pstory">
-    <div><div class="pstory-t">${esc(a.title)}</div><div class="pstory-m">${compact(a.views)} views · ${compact(a.likes)} likes · ${compact(a.comments)} comments</div></div>
-    <div class="earn">${money(articleEarnings(a))}</div>
+    <div class="pstory-main">
+      <div class="pstory-t">${esc(a.title)}</div>
+      <div class="pstory-m">${compact(a.views)} ${plural(a.views,'view','views')} · ${compact(a.likes)} ${plural(a.likes,'like','likes')} · ${compact(a.comments)} ${plural(a.comments,'comment','comments')} · ${compact(a.shares)} ${plural(a.shares,'share','shares')}</div>
+    </div>
+    <div class="pstory-actions">
+      <div class="earn">${money(articleEarnings(a))}</div>
+      <button class="pstory-share" data-share="${a.id}" title="Share this story" aria-label="Share ${esc(a.title)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4.5"/><path d="M8.3 8.2 12 4.5l3.7 3.7"/><path d="M5.5 13.5v4.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4.5"/></svg>
+      </button>
+    </div>
   </div>`;
     });
   }else{
@@ -304,7 +312,7 @@ document.addEventListener("click",function(e){
   }
   const share=t.closest("[data-share]");if(share){
     const a=articles.find(x=>x.id===Number(share.dataset.share));
-    if(a){a.shares++;dataSave();renderFeed();openShareSheet(a);}
+    if(a){a.shares++;dataSave();renderFeed();if(document.body.classList.contains("view-profile"))renderProfile();openShareSheet(a);}
     return;
   }
   const cmt=t.closest("[data-comment]");if(cmt){openComments(Number(cmt.dataset.comment));return;}
