@@ -30,6 +30,7 @@
 
   <main>
     <section id="homeView" class="view-panel active"></section>
+    <section id="articleView" class="view-panel"></section>
     <section id="forumView" class="view-panel"></section>
     <section id="threadView" class="view-panel"></section>
     <section id="walletView" class="view-panel"></section>
@@ -105,6 +106,18 @@
     <input class="f-sub" id="eSub" placeholder="Tell readers what it's about" maxlength="140">
     <textarea class="f-body" id="eBody" placeholder="Tell your story…"></textarea>
     <div class="sheet-foot"><button class="btn btn-primary sheet-publish" id="editSave">Save changes</button></div>
+  </div>
+
+  <!-- DELETE CONFIRM SHEET -->
+  <div class="sheet-backdrop" id="deleteBackdrop"></div>
+  <div class="sheet" id="deleteSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>Delete this story?</h3><button class="sheet-close" id="deleteClose">&#215;</button></div>
+    <p class="share-note" id="deleteNote">This removes the story, its comments and its earnings from your dashboard. Readers with an old shared link will still see their copy.</p>
+    <div class="share-actions">
+      <button class="btn btn-outline" id="deleteCancel">Keep it</button>
+      <button class="btn btn-danger" id="deleteConfirm">Delete story</button>
+    </div>
   </div>
 
   <!-- SHARE SHEET -->

@@ -41,7 +41,7 @@ function totals(){let views=0,likes=0,comments=0,shares=0,followers=0,minutes=0;
 /* ---------- render feed ---------- */
 function cardHTML(a){
   return `
-  <article class="card" data-id="${a.id}">
+  <article class="card" data-id="${a.id}" data-open-article="${a.id}" title="Read this story">
     <div class="card-body">
       <div class="byline">
         <span class="avatar" style="background:${colorOf(a.author)}">${esc(initials(a.author))}</span>
@@ -92,7 +92,7 @@ function renderForumList(){
 }
 /* ---------- view switching ---------- */
 function setView(v){
-  document.body.classList.remove("view-home","view-forum","view-thread","view-wallet","view-profile");
+  document.body.classList.remove("view-home","view-forum","view-thread","view-wallet","view-profile","view-article");
   document.body.classList.add("view-"+v);
   document.querySelectorAll(".view-panel").forEach(function(p){p.classList.toggle("active",p.id===v+"View");});
   document.querySelectorAll(".nav-item").forEach(function(n){n.classList.toggle("active",n.dataset.nav===v);});
@@ -100,6 +100,7 @@ function setView(v){
   if(v==="thread")renderThreadView();
   if(v==="wallet")renderWallet();
   if(v==="profile")renderProfile();
+  if(v==="article")renderArticleView();
 }
 /* ---------- wallet ---------- */
 function renderWallet(){
@@ -147,7 +148,7 @@ function renderProfile(){
     mine.forEach(function(a){
       body+=`
   <div class="pstory">
-    <div class="pstory-main">
+    <div class="pstory-main" data-open-article="${a.id}" role="button" tabindex="0" title="Read this story">
       <div class="pstory-t">${esc(a.title)}</div>
       <div class="pstory-m">${compact(a.views)} ${plural(a.views,'view','views')} · ${compact(a.likes)} ${plural(a.likes,'like','likes')} · ${compact(a.comments)} ${plural(a.comments,'comment','comments')} · ${compact(a.shares)} ${plural(a.shares,'share','shares')}</div>
     </div>
@@ -158,6 +159,9 @@ function renderProfile(){
       </button>
       <button class="pstory-btn" data-share="${a.id}" title="Share this story" aria-label="Share ${esc(a.title)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4.5"/><path d="M8.3 8.2 12 4.5l3.7 3.7"/><path d="M5.5 13.5v4.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4.5"/></svg>
+      </button>
+      <button class="pstory-btn pstory-del" data-delete="${a.id}" title="Delete story" aria-label="Delete ${esc(a.title)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.9 11.2a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10.2 10.8v5.4M13.8 10.8v5.4"/></svg>
       </button>
     </div>
   </div>`;
@@ -204,6 +208,68 @@ function submitWrite(){const title=document.getElementById("wTitle").value.trim(
 function openThreadSheet(){document.getElementById("tTitle").value="";document.getElementById("tBody").value="";selectedCategory="Writing";renderCategoryPills();openSheet("threadSheet");}
 function renderCategoryPills(){const el=document.getElementById("tCats");el.innerHTML=CATEGORIES.map(function(c){return `<button class="chip${c===selectedCategory?" active":""}" data-cat="${c}">${c}</button>`;}).join("");}
 function submitThread(){const title=document.getElementById("tTitle").value.trim();if(!title){toast("Add a title");return;}const body=document.getElementById("tBody").value.trim();threads.unshift({id:Date.now(),title,body:body||"No text yet",category:selectedCategory,author:currentAuthor(),createdAt:Date.now(),views:0,replies:[]});dataSave();closeSheet("threadSheet");currentThreadId=threads[0].id;setView("thread");renderThreadView();toast("Conversation started");}
+/* ---------- read a story (writer view) ---------- */
+let currentArticleId=null;
+function openArticle(id){
+  const a=articles.find(x=>x.id===id);
+  if(!a)return;
+  currentArticleId=id;
+  if(!viewedArticles.has(id)){viewedArticles.add(id);a.views++;dataSave();}
+  setView("article");
+  window.scrollTo(0,0);
+}
+function renderArticleView(){
+  const el=document.getElementById("articleView");
+  const a=articles.find(x=>x.id===currentArticleId);
+  if(!a){el.innerHTML='<div class="empty-state"><h3>Story not found</h3><p>It may have been deleted.</p><button class="btn btn-outline" data-open-dashboard>Back to dashboard</button></div>';return;}
+  const words=String(a.body||a.sub||"").trim().split(/\s+/).filter(Boolean).length;
+  const mins=Math.max(1,Math.round(words/200));
+  el.innerHTML='<div class="thread-back" data-open-dashboard>&larr; Back to dashboard</div>'
+    +'<article class="reader-article in-app">'
+    +'<div class="reader-kicker">Your story</div>'
+    +'<h1 class="reader-title">'+esc(a.title)+'</h1>'
+    +(a.sub?'<p class="reader-sub">'+esc(a.sub)+'</p>':'')
+    +'<div class="reader-byline"><span class="avatar" style="background:'+colorOf(a.author)+'">'+esc(initials(a.author))+'</span>'
+    +'<span class="bname">'+esc(a.author)+'</span><span class="bmeta">'+esc(relTime(a.createdAt))+'</span>'
+    +(a.editedAt?'<span class="bmeta">edited '+esc(relTime(a.editedAt))+'</span>':'')
+    +'<span class="bmeta">'+mins+' min read</span></div>'
+    +'<div class="reader-body rich-text">'+richText(a.body||a.sub||"")+'</div>'
+    +'<div class="article-stats"><span class="ts"><b>'+a.views+'</b> '+plural(a.views,'view','views')+'</span>'
+    +'<span class="ts"><b>'+a.likes+'</b> '+plural(a.likes,'like','likes')+'</span>'
+    +'<span class="ts"><b>'+a.comments+'</b> '+plural(a.comments,'comment','comments')+'</span>'
+    +'<span class="ts"><b>'+a.shares+'</b> '+plural(a.shares,'share','shares')+'</span>'
+    +'<span class="earn" style="margin-left:auto">'+money(articleEarnings(a))+'</span></div>'
+    +'<div class="article-actions">'
+    +'<button class="btn btn-outline" data-edit="'+a.id+'">Edit</button>'
+    +'<button class="btn btn-outline" data-share="'+a.id+'">Share</button>'
+    +'<button class="btn btn-outline btn-danger-line" data-delete="'+a.id+'">Delete</button>'
+    +'</div></article>';
+}
+
+/* ---------- delete story ---------- */
+let deletingArticleId=null;
+function openDeleteSheet(id){
+  const a=articles.find(x=>x.id===id);
+  if(!a)return;
+  deletingArticleId=id;
+  document.getElementById("deleteNote").textContent='\u201C'+a.title+'\u201D and its comments and earnings will be removed from your dashboard.';
+  openSheet("deleteSheet");
+}
+function confirmDelete(){
+  const id=deletingArticleId;
+  const i=articles.findIndex(x=>x.id===id);
+  if(i<0){closeSheet("deleteSheet");return;}
+  articles.splice(i,1);
+  delete commentsStore[id];
+  dataSave();
+  closeSheet("deleteSheet");
+  const wasReading=currentArticleId===id;
+  if(wasReading)currentArticleId=null;
+  if(wasReading||document.body.classList.contains("view-profile"))setView("profile");
+  renderFeed();renderWallet();renderProfile();
+  toast("Story deleted");
+}
+
 /* ---------- edit story ---------- */
 let editingArticleId=null;
 function openEditSheet(id){
@@ -231,6 +297,7 @@ function submitEdit(){
   closeSheet("editSheet");
   renderFeed();
   renderProfile();
+  if(document.body.classList.contains("view-article"))renderArticleView();
   toast("Story updated");
 }
 
@@ -305,7 +372,7 @@ document.getElementById("searchBtn").addEventListener("click",openSearch);
 document.getElementById("searchCloseBtn").addEventListener("click",closeSearch);
 document.getElementById("searchInput").addEventListener("input",function(){renderSearch(this.value);});
 /* backdrops */
-["writeBackdrop","commentBackdrop","threadBackdrop","shareBackdrop","editBackdrop"].forEach(function(id){
+["writeBackdrop","commentBackdrop","threadBackdrop","shareBackdrop","editBackdrop","deleteBackdrop"].forEach(function(id){
   document.getElementById(id).addEventListener("click",function(){closeSheet(id.replace("Backdrop","Sheet"));});
 });
 /* share sheet actions */
@@ -344,6 +411,7 @@ document.addEventListener("click",function(e){
     return;
   }
   const editBtn=t.closest("[data-edit]");if(editBtn){openEditSheet(Number(editBtn.dataset.edit));return;}
+  const delBtn=t.closest("[data-delete]");if(delBtn){openDeleteSheet(Number(delBtn.dataset.delete));return;}
   const share=t.closest("[data-share]");if(share){
     const a=articles.find(x=>x.id===Number(share.dataset.share));
     if(a){a.shares++;dataSave();renderFeed();if(document.body.classList.contains("view-profile"))renderProfile();openShareSheet(a);}
@@ -356,6 +424,8 @@ document.addEventListener("click",function(e){
   const rsub=t.closest("[data-reply-submit]");if(rsub){submitReply();return;}
   const rlike=t.closest("[data-reply-like]");if(rlike){toggleReplyLike(Number(rlike.dataset.replyLike));return;}
   const back=t.closest("[data-back-to-forum]");if(back){setView("forum");return;}
+  const dash=t.closest("[data-open-dashboard]");if(dash){setView("profile");return;}
+  const artOpen=t.closest("[data-open-article]");if(artOpen){openArticle(Number(artOpen.dataset.openArticle));return;}
   const cat=t.closest("[data-cat]");if(cat){selectedCategory=cat.dataset.cat;renderCategoryPills();return;}
   const nav=t.closest("[data-nav]");if(nav){const v=nav.dataset.nav;if(v==="write"){openWriteSheet();return;}setView(v);return;}
   if(t.id==="writeClose"){closeSheet("writeSheet");return;}
@@ -366,7 +436,8 @@ document.addEventListener("click",function(e){
   if(t.id==="writePublish"){submitWrite();return;}
   if(t.id==="editClose"){closeSheet("editSheet");return;}
   if(t.id==="editSave"){submitEdit();return;}
-  
+  if(t.id==="deleteClose"||t.id==="deleteCancel"){closeSheet("deleteSheet");return;}
+  if(t.id==="deleteConfirm"){confirmDelete();return;}
   if(t.id==="avatarBtn"){setView("profile");return;}
 });
 /* insert link */
