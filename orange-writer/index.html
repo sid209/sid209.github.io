@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orange Writer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="boot">
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="logo-mark">O</span><span class="logo-text">Orange Writer</span></div>
+    <p class="auth-tagline">Where your words earn their keep.</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-at="login">Log in</button>
+      <button class="auth-tab" data-at="signup">Sign up</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label class="auth-field"><span>Username</span><input id="au" type="text" maxlength="20" placeholder="e.g. maya"></label>
+      <label class="auth-field"><span>Password</span><input id="ap" type="password" maxlength="64" placeholder="At least 4 characters"></label>
+      <div id="ae" class="auth-error"></div>
+      <button class="btn btn-primary" id="authSubmit" type="submit">Log in</button>
+    </form>
+    <button class="btn btn-outline auth-guest" id="guestBtn">Continue as guest</button>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appShell" class="app-shell">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo"><span class="logo-mark">O</span><span class="logo-text">Orange Writer</span></div>
+      <div class="header-actions">
+        <button class="icon-btn" id="searchBtn" aria-label="Search">&#128269;</button>
+        <button class="avatar" id="avatarBtn" aria-label="Profile">YO</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="homeView" class="view-panel active"></section>
+    <section id="forumView" class="view-panel"></section>
+    <section id="threadView" class="view-panel"></section>
+    <section id="walletView" class="view-panel"></section>
+    <section id="profileView" class="view-panel"></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" data-nav="home">Home</button>
+    <button class="nav-item" data-nav="forum">Forum</button>
+    <button class="nav-write" data-nav="write">+</button>
+    <button class="nav-item" data-nav="wallet">Wallet</button>
+    <button class="nav-item" data-nav="profile">Profile</button>
+  </nav>
+
+  <!-- WRITE SHEET -->
+  <div class="sheet-backdrop" id="writeBackdrop"></div>
+  <div class="sheet" id="writeSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>New story</h3><button class="sheet-close" id="writeClose">&#215;</button></div>
+    <input class="f-title" id="wTitle" placeholder="Title" maxlength="90">
+    <input class="f-sub" id="wSub" placeholder="Tell readers what it's about" maxlength="140">
+    <textarea class="f-body" id="wBody" placeholder="Tell your story…"></textarea>
+    <div class="sheet-foot"><button class="btn btn-primary sheet-publish" id="writePublish">Publish story</button></div>
+  </div>
+
+  <!-- COMMENT SHEET -->
+  <div class="sheet-backdrop" id="commentBackdrop"></div>
+  <div class="sheet" id="commentSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>Comments</h3><button class="sheet-close" id="commentClose">&#215;</button></div>
+    <div id="commentPreview"></div>
+    <div id="commentList"></div>
+    <div class="comment-form">
+      <textarea id="cInput" placeholder="Add a comment…"></textarea>
+      <div class="comment-form-foot">
+        <button class="link-btn" id="cAddLink" data-insert-link="cInput">&#128279; Add link</button>
+        <button class="btn btn-primary" id="cPost">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREAD SHEET -->
+  <div class="sheet-backdrop" id="threadBackdrop"></div>
+  <div class="sheet" id="threadSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>Start a conversation</h3><button class="sheet-close" id="threadClose">&#215;</button></div>
+    <input class="f-title" id="tTitle" placeholder="What's on your mind?" maxlength="110">
+    <div class="category-pills" id="tCats"></div>
+    <textarea class="f-body" id="tBody" placeholder="Share your thoughts…"></textarea>
+    <div class="sheet-foot"><button class="btn btn-primary sheet-publish" id="threadPost">Post conversation</button></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<div id="searchOverlay" class="search-overlay">
+  <div class="search-bar">
+    <button class="icon-btn" id="searchCloseBtn" aria-label="Close search">&#10006;</button>
+    <input id="searchInput" type="text" placeholder="Search stories, writers, topics">
+  </div>
+  <div id="searchBody" class="search-body"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
