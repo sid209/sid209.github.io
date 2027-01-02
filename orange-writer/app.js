@@ -15,10 +15,8 @@ function colorOf(n){let h=0;const s=String(n||"?");for(let i=0;i<s.length;i++)h=
 function relTime(ts){const d=Date.now()-ts;const m=Math.floor(d/60000);if(m<1)return "just now";if(m<60)return m+"m ago";const h=Math.floor(m/60);if(h<24)return h+"h ago";const dd=Math.floor(h/24);if(dd<7)return dd+"d ago";return new Date(ts).toLocaleDateString("en-US",{month:"short",day:"numeric"});}
 function richText(t){let s=esc(t==null?"":t);s=s.replace(/(https?:\/\/[^\s<]+)/g,function(m){let trail="";while(/[.,;:!?)]$/.test(m)){trail=m.slice(-1)+trail;m=m.slice(0,-1);}return '<a href="'+m+'" target="_blank" rel="noopener noreferrer">'+m+"</a>"+trail;});return s.replace(/\n/g,"<br>");}
 function addLinkAtCursor(ta){const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??ta.value.length;const before=ta.value.slice(0,s);const sep=(s>0&&!/\s$/.test(before))?" ":"";ta.value=before+sep+"https://"+ta.value.slice(e);const p=s+sep.length+"https://".length;ta.focus();ta.setSelectionRange(p,p);}
-/* ---------- auth ---------- */
-function authLoad(){try{Auth.users=JSON.parse(localStorage.getItem("ow_users")||"[]");}catch(e){}try{Auth.session=localStorage.getItem("ow_session");}catch(e){}}
-function authSave(){localStorage.setItem("ow_users",JSON.stringify(Auth.users));if(Auth.session)localStorage.setItem("ow_session",Auth.session);else localStorage.removeItem("ow_session");}
-function currentAuthor(){return Auth.session||"You";}
+/* ---------- author ---------- */
+function currentAuthor(){return "You";}
 function dataLoad(){try{articles=JSON.parse(localStorage.getItem("ow_articles")||"[]");}catch(e){}try{threads=JSON.parse(localStorage.getItem("ow_threads")||"[]");}catch(e){}try{commentsStore=JSON.parse(localStorage.getItem("ow_comments")||"{}");}catch(e){}}
 function dataSave(){localStorage.setItem("ow_articles",JSON.stringify(articles));localStorage.setItem("ow_threads",JSON.stringify(threads));localStorage.setItem("ow_comments",JSON.stringify(commentsStore));}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
@@ -156,7 +154,7 @@ function renderProfile(){
   }else{
     body+='<p style="font-family:var(--sans);font-size:13px;color:var(--muted)">Nothing published yet.</p>';
   }
-  body+=`</div><button class='btn btn-outline' id='logoutBtn'>Log out</button>`;
+  
   document.getElementById("profileView").innerHTML=body;
 }
 /* ---------- thread view ---------- */
@@ -195,44 +193,6 @@ function submitWrite(){const title=document.getElementById("wTitle").value.trim(
 function openThreadSheet(){document.getElementById("tTitle").value="";document.getElementById("tBody").value="";selectedCategory="Writing";renderCategoryPills();openSheet("threadSheet");}
 function renderCategoryPills(){const el=document.getElementById("tCats");el.innerHTML=CATEGORIES.map(function(c){return `<button class="chip${c===selectedCategory?" active":""}" data-cat="${c}">${c}</button>`;}).join("");}
 function submitThread(){const title=document.getElementById("tTitle").value.trim();if(!title){toast("Add a title");return;}const body=document.getElementById("tBody").value.trim();threads.unshift({id:Date.now(),title,body:body||"No text yet",category:selectedCategory,author:currentAuthor(),createdAt:Date.now(),views:0,replies:[]});dataSave();closeSheet("threadSheet");currentThreadId=threads[0].id;setView("thread");renderThreadView();toast("Conversation started");}
-/* ---------- auth UI ---------- */
-let authMode="login";
-function showApp(){document.body.classList.add("authed");document.body.classList.remove("boot");document.getElementById("authScreen").style.display="";setView("home");renderAll();}
-function showAuth(){document.body.classList.remove("authed");document.getElementById("authScreen").style.display="";}
-document.querySelectorAll(".auth-tab").forEach(function(b){
-  b.addEventListener("click",function(){
-    document.querySelectorAll(".auth-tab").forEach(function(x){x.classList.remove("active");});
-    b.classList.add("active");
-    authMode=b.dataset.at;
-    document.getElementById("authSubmit").textContent=authMode==="signup"?"Create account":"Log in";
-    document.getElementById("ae").textContent="";
-  });
-});
-document.getElementById("authForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  const au=document.getElementById("au").value.trim();
-  const ap=document.getElementById("ap").value;
-  const err=document.getElementById("ae");
-  err.textContent="";
-  try{
-    if(authMode==="signup"){
-      if(!/^[a-zA-Z0-9_]{3,20}$/.test(au))throw new Error("Username must be 3-20 letters, numbers or underscores.");
-      if(ap.length<4)throw new Error("Password needs at least 4 characters.");
-      if(Auth.users.some(u=>u.username.toLowerCase()===au.toLowerCase()))throw new Error("That username is taken.");
-      Auth.users.push({username:au,password:ap});
-      Auth.session=au;
-    }else{
-      const u=Auth.users.find(u=>u.username.toLowerCase()===au.toLowerCase());
-      if(!u)throw new Error("No account with that username.");
-      if(u.password!==ap)throw new Error("Wrong password.");
-      Auth.session=u.username;
-    }
-    authSave();
-    showApp();
-    toast("Welcome!");
-  }catch(ex){err.textContent=ex.message;}
-});
-document.getElementById("guestBtn").addEventListener("click",function(){showApp();toast("Guest mode");});
 /* search */
 function renderSearch(q){
   const query=q.trim().toLowerCase();
@@ -290,7 +250,7 @@ document.addEventListener("click",function(e){
   if(t.id==="cPost"){submitComment();return;}
   if(t.id==="threadPost"){submitThread();return;}
   if(t.id==="writePublish"){submitWrite();return;}
-  if(t.id==="logoutBtn"){Auth.session=null;authSave();showAuth();return;}
+  
   if(t.id==="avatarBtn"){setView("profile");return;}
 });
 /* insert link */
@@ -299,9 +259,11 @@ document.addEventListener("click",function(e){
   if(b){const ta=document.getElementById(b.dataset.insertLink);if(ta)addLinkAtCursor(ta);}
 });
 function renderAll(){renderFeed();renderForumList();renderThreadView();renderWallet();renderProfile();const av=document.getElementById("avatarBtn");if(av)av.textContent=initials(currentAuthor());}
+
 /* boot */
 (function boot(){
-  authLoad();
   dataLoad();
-  if(Auth.session){showApp();}else{showAuth();}
+  document.body.classList.add("authed");
+  setView("home");
+  renderAll();
 })();
